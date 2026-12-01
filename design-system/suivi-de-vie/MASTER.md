@@ -22,25 +22,27 @@ Three layers. **Components read layers 2 and 3 only.** A raw hex, px colour or d
 | 2 · Semantic | Roles | `--text-secondary`, `--surface`, `--tint`, `--danger-text`, `--cat-perso` |
 | 3 · Component | Per-component settings | `--cell-pad-y`, `--btn-h`, `--chip-h`, `--dockh`, `--sheet-radius` |
 
-### 2.1 Colour roles (all text pairs measured on white `#fff` and on `--bg #f2f2f7`)
+### 2.1 Colour roles (text pairs measured on `--surface #fffdfa` / `--bg #f2ede7`)
+
+Identity: **Éphéméride** — warm paper neutrals (brown-grey hue, never cream-yellow) under the unchanged iOS indigo tint. Structure, type and components stay iOS.
 
 | Role | Value | Use | Contrast |
 |---|---|---|---|
-| `--text` | #000 | Primary text | 21:1 |
-| `--text-secondary` | #6c6c70 | Dates, subtitles, footnotes, counts | 5.2:1 / 4.7:1 |
-| `--text-placeholder` | #737378 | Placeholders on white | 4.7:1 |
-| `--text-placeholder-on-fill` | #636368 | Search placeholder on grey fill | 4.7:1 |
-| `--control-border` | #8e8e93 | Checkbox ring, chevrons | 3.3:1 (non-text) |
-| `--tint` | #5856d6 | Actions, selection, links, focus ring | 5.6:1 |
-| `--danger-text` | #d70015 | "en retard", "Supprimer", errors | 5.4:1 |
+| `--text` | #211d1a | Primary text | 16.5:1 / 14.4:1 |
+| `--text-secondary` | #665e57 | Dates, subtitles, footnotes, counts | 6.3:1 / 5.5:1 |
+| `--text-placeholder` | #776e66 | Placeholders on `--surface` only | 4.9:1 |
+| `--text-placeholder-on-fill` | #6a625b | Search placeholder on fill over `--bg` | 4.7:1 |
+| `--control-border` | #8f867c | Checkbox ring, chevrons | 3.5:1 / 3.1:1 (non-text) |
+| `--tint` | #5856d6 | Actions, selection, links, focus ring, the day numeral | 5.6:1 / 4.9:1 |
+| `--danger-text` | #d70015 | "en retard", "Supprimer", errors | 5.3:1 / 4.6:1 |
 | `--success-strong` | #1f7a35 | "Journée bouclée", planned-session ring, white-on-green button | 5.4:1 |
 | `--success-text` | #1f7a35 | Session meta line | 5.4:1 |
-| `--warning-text` | #c75100 | "!" priority, pin, offline cloud | 4.6:1 |
+| `--warning-text` | #ad4500 | "!" priority, pin, offline cloud | 5.7:1 / 5.0:1 |
 | `--danger` / `--success` / `--warning` | iOS system red / green / orange | **Fills only**, never text | — |
 | `--cat-perso` / `--cat-relations` / `--cat-pro` / `--cat-cadre` | green / pink / cyan / purple | Wheel-of-life rings, legend dots and factor sliders only | decorative |
-| `--surface`, `--surface-hover`, `--surface-pressed` | #fff, #f7f7fa, #e5e5ea | Cell states | — |
-| `--fill`, `--fill-strong` | grey 12 % / 20 % | Controls, tracks, chips | — |
-| `--separator` | rgba(60,60,67,.18) | Hairlines (0.5 px) | — |
+| `--surface`, `--surface-hover`, `--surface-pressed` | #fffdfa, #f8f4ef, #e9e2d9 | Cell states | — |
+| `--fill`, `--fill-strong` | warm grey rgba(120,104,88) 12 % / 20 % | Controls, tracks, chips | — |
+| `--separator` | rgba(70,55,40,.18) | Hairlines (0.5 px), the sheet's perforation | — |
 
 **Rule:** colour never carries meaning alone. "En retard" is written in words, priority shows "!", and each ring has a legend row with its values.
 
@@ -103,6 +105,7 @@ List motion: a completed task is struck through in place (250 ms) before the lis
 
 | Component | Class | Rules |
 |---|---|---|
+| Day sheet (signature) | `.eph` | Aujourd'hui only. Surface card, `--r-lg`, dotted perforation on the top edge. Weekday (subhead semibold, tint), day numeral (4.5rem bold, tracking −0.04em, tint; 3.75rem ≤ 360 px; 3rem beside the weekday in landscape), month + year (body, secondary). The `<h1>` reads « Aujourd'hui, mardi 1 décembre 2026 » to screen readers. Data button top right. Holds `.dayprog`. Other tabs keep `.lt`. |
 | Large title | `.lt` | Date line (footnote, secondary) above title. Data button on the right, 44 px hit area: cloud (synced), phone (local only, orange `.badge` when the last backup is over 7 days old), crossed cloud (sync failed). It opens the « Tes données » sheet. |
 | Section header | `.hdr` (`role=heading aria-level=2`) / `.hdr2` | Title 3 with optional count on the right (subhead secondary). `.hdr2` is a quiet sub-label (date groups, pinned ideas). |
 | Grouped list | `.group` > `.cell` | White, `--r-md`, hairline separators inset 16 px. Single-line cells are 48 px or taller. The whole row is the tap target (`.rowbtn`). |
@@ -118,7 +121,7 @@ List motion: a completed task is struck through in place (250 ms) before the lis
 | Toast | `.toast` | Dark glass, `--r-lg`, above the dock, `role=status`. Never wider than the screen minus the gutters; wraps to two lines; action button 44 px tall. While a sheet is open it moves to the top of the screen so it never covers the sheet. 1.8 s, or 5 s with an action (« Annuler », « Rétablir », « Sauvegarder »). Stays while touched or hovered, then 2.5 s. Never steals focus. |
 | Dock | `.dock` | 4 labelled tabs plus a separate "+" (long press: new idea). Tab labels never go below 11 px; under 360 px the first column widens (1.3fr) to fit « Aujourd'hui ». `aria-current="page"` on the active tab. Compact (icons only, still labelled for screen readers) in landscape under 500 px tall. |
 | Session action | `.sessact.anchored` | Today's « Marquer comme faite » is fixed just above the tab bar on Sport (thumb reach); a `.sessgap` keeps the last row clear; hidden while typing. |
-| Progress | `.dayprog` / `.track` | 6 px track. Tint while in progress, success when complete. Counter in subhead with a semibold numeral. |
+| Progress | `.dayprog` / `.segs` / `.track` | One 6 px segment per planned item (`.segs`, up to 12), tint when done, all success when the day is closed. Over 12 items: the continuous `.track`. Counter in subhead with a semibold numeral. |
 | Week strip | `.week` / `.wd` | Exposed as a list with visually hidden full labels. Today is ringed in tint, planned days have a green ring, done days a green fill with a check. |
 | Rings | `.ring` | Wheel of life: four fixed pillars, outside in: Vie personnelle et bien-être, Relations et entourage, Vie professionnelle et matérielle, Épanouissement et cadre de vie. Current level only (no target). A pillar is the mean of its factors (2, 3, 2 and 2, each 0–100). Centre = score global, the mean of the four pillars (100 % when every ring is full). A pillar row opens a sheet with one slider per factor; changes apply live. "À travailler" lists the three lowest rated factors under 100 %, only once 5 or more factors are rated. A pillar with unrated factors draws its arc at 45 % opacity. Values migrated from the old circle carry `mig` and read « Reprise de l'ancien cercle, à confirmer » until touched or passed in the guided flow. The guided sheet shows « Pilier k sur 4 »; its button reads « Passer ce pilier » until the pillar is fully rated, then « Suivant : X » / « Terminer », and the flow ends on the wheel with the score in the toast. A tap on an unrated slider at its resting value records that value. A factor is « Pas encore évalué » until its slider is touched (no invented default): the centre shows « — » and « N sur 9 évalués » until all nine are rated, and unrated sliders carry `.unset` (ringed knob, « À évaluer »). « Évaluer mes 9 facteurs » opens a guided sheet that walks the unrated pillars (« Suivant : X », then « Terminer »). A footer gives « Dernière mise à jour … ». |
 | Data sheet | « Tes données » | Where the data lives, « Exporter une sauvegarde » (JSON via the Android share sheet, else a download), last backup date, « Restaurer une sauvegarde… » (validated, replaces everything, undoable from the toast). « Réessayer la synchronisation » only when a backend exists and failed. A weekly reminder (« Aucune sauvegarde depuis N jours ») appears 2.6 s after a capture, never at launch. |
@@ -148,6 +151,8 @@ French, informal "tu", sentence case. Controls name their action ("Marquer comme
 | Give a new action a sheet path as well as a gesture | Ship a swipe-only or hover-only action |
 | Keep one primary button per screen | Add a second filled button beside it |
 | Celebrate rare milestones only | Animate routine taps beyond the check and strike |
+| Keep the warm neutrals brown-grey | Drift to cream, beige-yellow or a second accent hue |
+| Keep the day sheet to Aujourd'hui | Repeat the giant numeral on other tabs |
 
 ## 7. Accessibility checklist (verified at system level)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#f2ede7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -15,9 +15,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, personal; Apple Human Interface style
-   IDEA a native iOS app: large titles, inset grouped lists, Liquid-Glass tab bar, spring sheets, swipe actions
+   IDEA a native iOS app opened on the day's tear-off calendar sheet (Éphéméride): large titles, inset grouped lists, Liquid-Glass tab bar, spring sheets, swipe actions
    PICTURE the four Activity-style rings of the wheel of life
-   COLOUR systemGroupedBackground #f2f2f7, white cells, indigo tint #5856d6, system green/pink/cyan/purple for the four pillar rings
+   COLOUR warm paper #f2ede7, off-white cells #fffdfa, indigo tint #5856d6, system green/pink/cyan/purple for the four pillar rings
    TYPE SF Pro via -apple-system, Inter elsewhere; 34 large title, 17 body, 13 footnote
    LAYOUT one 560px column centred; fixed glass tab bar; collapsing navigation bar */
 /* ==========================================================================
@@ -34,12 +34,14 @@
  /* ---- 1. primitives ---- */
  --white:#fff;--black:#000;
  --gray-50:#f2f2f7;--gray-75:#f7f7fa;--gray-100:#e5e5ea;--gray-400:#8e8e93;--gray-500:#737378;--gray-600:#6c6c70;--gray-650:#636368;--gray-900:#1c1c1e;
+ /* warm neutrals: paper of a tear-off calendar, never cream-yellow */
+ --warm-25:#fffdfa;--warm-50:#f2ede7;--warm-75:#f8f4ef;--warm-100:#e9e2d9;--warm-400:#8f867c;--warm-500:#776e66;--warm-600:#665e57;--warm-650:#6a625b;--warm-900:#211d1a;
  --indigo-300:#a5a4ff;--indigo-500:#5856d6;
  --red-500:#ff3b30;--red-700:#d70015;
- --orange-500:#ff9500;--orange-700:#c75100;
+ --orange-500:#ff9500;--orange-700:#ad4500;
  --green-500:#34c759;--green-800:#1f7a35;
  --purple-500:#af52de;--pink-500:#ff2d55;--cyan-500:#32ade6;
- --a-fill:rgba(118,118,128,.12);--a-fill-2:rgba(118,118,128,.2);--a-sep:rgba(60,60,67,.18);--a-faint:rgba(60,60,67,.3);
+ --a-fill:rgba(120,104,88,.12);--a-fill-2:rgba(120,104,88,.2);--a-sep:rgba(70,55,40,.18);--a-faint:rgba(70,55,40,.3);
  /* spacing — 4-pt scale (2 and 6 are optical half-steps) */
  --sp-0-5:2px;--sp-1:4px;--sp-1-5:6px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;
  /* radius */
@@ -67,18 +69,18 @@
  --z-raised:1;--z-sticky:2;--z-navbar:15;--z-dock:20;--z-scrim:30;--z-sheet:31;--z-toast:40;
 
  /* ---- 2. semantic ---- */
- --bg:var(--gray-50);                 /* grouped background */
- --surface:var(--white);              /* cells, cards */
- --surface-hover:var(--gray-75);
- --surface-pressed:var(--gray-100);
+ --bg:var(--warm-50);                 /* grouped background */
+ --surface:var(--warm-25);              /* cells, cards */
+ --surface-hover:var(--warm-75);
+ --surface-pressed:var(--warm-100);
  --fill:var(--a-fill);--fill-strong:var(--a-fill-2);
  --separator:var(--a-sep);
- --text:var(--black);
- --text-secondary:var(--gray-600);    /* ≥4.5:1 on white and on --bg */
- --text-placeholder:var(--gray-500);  /* ≥4.5:1 on white */
- --text-placeholder-on-fill:var(--gray-650);
+ --text:var(--warm-900);
+ --text-secondary:var(--warm-600);    /* ≥4.5:1 on white and on --bg */
+ --text-placeholder:var(--warm-500);  /* ≥4.5:1 on white */
+ --text-placeholder-on-fill:var(--warm-650);
  --text-on-tint:var(--white);
- --control-border:var(--gray-400);    /* ≥3:1 non-text */
+ --control-border:var(--warm-400);    /* ≥3:1 non-text */
  --strike:var(--a-faint);--grabber:var(--a-faint);
  --tint:var(--indigo-500);--tint-on-dark:var(--indigo-300);
  --tint-selection:rgba(88,86,214,.22);
@@ -91,8 +93,8 @@
  --warning-text:var(--orange-700);
  --cat-perso:var(--green-500);--cat-relations:var(--pink-500);--cat-pro:var(--cyan-500);--cat-cadre:var(--purple-500);
  --scrim:rgba(0,0,0,.28);
- --glass:rgba(255,255,255,.72);--glass-bar:rgba(249,249,251,.78);--glass-sticky:rgba(255,255,255,.86);
- --toast-bg:rgba(28,28,30,.86);--toast-solid:var(--gray-900);
+ --glass:rgba(255,253,250,.74);--glass-bar:rgba(250,247,243,.8);--glass-sticky:rgba(255,253,250,.88);
+ --toast-bg:rgba(33,29,26,.88);--toast-solid:var(--warm-900);
  --focus-ring:var(--tint);
 
  /* ---- 3. component ---- */
@@ -128,6 +130,21 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 
 /* ---------- navigation: large title, collapsing bar ---------- */
 .lt{display:flex;align-items:flex-end;gap:var(--sp-3);margin:var(--sp-2) var(--sp-1) var(--sp-4)}
+/* Éphéméride: Aujourd'hui opens on the day's sheet */
+.eph{position:relative;margin:var(--sp-2) 0 var(--sp-4);padding:var(--sp-4) var(--sp-4) var(--sp-4);background:var(--surface);border-radius:var(--r-lg);box-shadow:0 1px 2px rgba(70,55,40,.06)}
+.eph::before{content:"";position:absolute;left:var(--sp-4);right:var(--sp-4);top:0;border-top:2px dotted var(--separator)}
+.eph-top{display:flex;align-items:flex-start;gap:var(--sp-3)}
+.eph-top>div{flex:1;min-width:0}
+.eph-wd{display:block;font-size:var(--fs-subhead);line-height:var(--lh-subhead);font-weight:var(--fw-semibold);color:var(--tint)}
+.eph h1{margin:0;font-size:4.5rem;line-height:1;font-weight:var(--fw-bold);letter-spacing:-.04em;color:var(--tint);font-variant-numeric:tabular-nums}
+.eph-mo{display:block;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-secondary);margin-top:var(--sp-0-5)}
+.eph .cloud{margin:0;background:var(--bg)}
+.eph .dayprog{margin:var(--sp-4) 0 0}
+.eph .dayprog .row{margin-bottom:var(--sp-1-5)}
+.segs{display:flex;gap:var(--sp-1)}
+.segs i{flex:1;height:6px;border-radius:var(--r-full);background:var(--fill);transition:background-color var(--dur-base) var(--ease-out)}
+.segs i.on{background:var(--tint)}
+.dayprog.ok .segs i{background:var(--success)}
 .lt div{flex:1}
 .lt small{display:block;font-size:var(--fs-footnote);font-weight:var(--fw-semibold);color:var(--text-secondary);letter-spacing:var(--track-small)}
 .lt h1{margin:var(--sp-0-5) 0 0;font-size:var(--fs-large-title);line-height:var(--lh-large-title);font-weight:var(--fw-bold);letter-spacing:var(--track-display)}
@@ -372,12 +389,12 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 
 /* ---------- environment adaptations ---------- */
 @media(hover:hover) and (pointer:fine){button.cell:hover,.sw .fg:hover,.cell.pinrow:hover{background:var(--surface-hover)}.chip:hover{background:var(--fill-strong)}.chip.on:hover{background:var(--tint)}}
-@media(orientation:landscape) and (max-height:500px){:root{--dockh:46px}.tb span{display:none}.tb{padding:9px 0}.lt{margin-bottom:var(--sp-2)}.lt h1{font-size:1.75rem}}
-@media(max-width:360px){.lt h1{font-size:1.875rem}.tb span{letter-spacing:-.02em}.tabs{grid-template-columns:1.3fr repeat(3,1fr)}}
+@media(orientation:landscape) and (max-height:500px){:root{--dockh:46px}.eph{padding:var(--sp-3) var(--sp-4)}.eph-top>div{display:grid;grid-template-columns:auto 1fr;column-gap:var(--sp-3);align-items:end}.eph h1{grid-row:1/3;grid-column:1;font-size:3rem}.eph-wd,.eph-mo{grid-column:2;margin:0}.eph .dayprog{margin-top:var(--sp-3)}.tb span{display:none}.tb{padding:9px 0}.lt{margin-bottom:var(--sp-2)}.lt h1{font-size:1.75rem}}
+@media(max-width:360px){.lt h1{font-size:1.875rem}.eph h1{font-size:3.75rem}.tb span{letter-spacing:-.02em}.tabs{grid-template-columns:1.3fr repeat(3,1fr)}}
 @keyframes fade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity,color,background-color,border-color!important;animation:none!important}.dayprog .row b.bump,.dayprog.arrive .row{animation:fade var(--dur-fast) ease-out both!important}}
 @media(prefers-reduced-transparency:reduce){.glass,.navbar,.toast,.sessact{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}.toast{background:var(--toast-solid)}}
-@media(prefers-contrast:more){:root{--separator:rgba(60,60,67,.45);--control-border:var(--gray-600);--fill:rgba(118,118,128,.24)}}
+@media(prefers-contrast:more){:root{--separator:rgba(70,55,40,.45);--control-border:var(--warm-600);--fill:rgba(120,104,88,.24)}}
 </style>
 </head>
 <body>
@@ -544,6 +561,8 @@ function velocity(hist){const n=hist.length;if(n<2)return 0;const a=hist[0],b=hi
 const segGo=s=>{const t=s.querySelector('.thumb');if(t)void t.offsetWidth;if(t)t.style.transform=`translateX(${s.dataset.to*100}%)`};
 function seg(key,items,cur,attr){const i=items.findIndex(x=>x[0]===cur);const from=segPrev[key]??i;segPrev[key]=i;
  return `<div class="seg" role="group" data-seg="${key}" data-to="${i}" style="--n:${items.length}"><span class="thumb" style="transform:translateX(${from*100}%)"></span>${items.map(([k,l])=>`<button type="button" class="${k===cur?'on':''}" ${attr}="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
+function ephSheet(prog){const d=new Date(),wd=d.toLocaleDateString('fr-FR',{weekday:'long'}),mo=d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ return `<section class="eph" aria-label="Aujourd'hui"><div class="eph-top"><div><span class="eph-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><h1><span class="vh">Aujourd'hui, ${esc(wd)} </span>${d.getDate()}<span class="vh"> ${esc(mo)}</span></h1><span class="eph-mo" aria-hidden="true">${esc(mo)}</span></div>${cloudBtn()}</div>${prog}</section>`}
 function largeTitle(t){const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  return `<div class="lt"><div><small>${esc(date.charAt(0).toUpperCase()+date.slice(1))}</small><h1>${esc(t)}</h1></div>${cloudBtn()}</div>`}
 function swipeRow(kind,id,lead,inner,cls=''){return `<div class="sw" data-kind="${kind}" data-id="${esc(id)}">
@@ -572,13 +591,13 @@ function vTodos(){
  const showChips=!!(document.activeElement?.id==='taskIn'||$('#taskIn')?.value||draft.due!==tdy||draft.prio==='h');
  const due=draft.due,pick=due&&due!==tdy&&due!==plusDays(1);
  const bump=prevDayDone!==null&&done>prevDayDone,arrive=complete&&prevComplete===false;prevDayDone=done;prevComplete=complete;
- const prog=total?`<div class="dayprog ${complete?'ok':''} ${arrive?'arrive':''}" role="status"><div class="row">${complete?ic('check')+'Journée bouclée':`<span><b class="${bump?'bump':''}">${done}</b> sur ${total} terminée${total>1?'s':''}</span>`}</div><div class="track" aria-hidden="true"><div data-p="${Math.round(done/total*100)}" style="transform:translateX(${(prevPct??Math.round(done/total*100))-100}%)"></div></div></div>`:'';
+ const prog=total?`<div class="dayprog ${complete?'ok':''} ${arrive?'arrive':''}" role="status"><div class="row">${complete?ic('check')+'Journée bouclée':`<span><b class="${bump?'bump':''}">${done}</b> sur ${total} terminée${total>1?'s':''}</span>`}</div>${total<=12?`<div class="segs" aria-hidden="true">${Array.from({length:total},(_,k)=>`<i class="${k<done?'on':''}"></i>`).join('')}</div>`:`<div class="track" aria-hidden="true"><div data-p="${Math.round(done/total*100)}" style="transform:translateX(${(prevPct??Math.round(done/total*100))-100}%)"></div></div>`}</div>`:'';
  const sessRow=hasSess?`<div class="cell sessrow ${sessDone?'done':''} ${sessDone&&justDone==='sess'?'justdone':''}"><button class="chk sessck ${sessDone?'on':''}" data-act="sessdone" data-i="${i}" aria-pressed="${sessDone}" aria-label="${sessDone?'Séance faite, décocher':'Marquer la séance comme faite'}">${ic('check')}</button>
    <button class="main rowbtn" data-act="opensess" aria-label="Séance ${esc(sd.title)}, ${sd.items.length} exercices. Voir le détail"><span class="tx"><span class="st">${esc(sd.title)}</span></span><small>Séance de sport${sd.items.length?' · '+sd.items.length+' exercice'+(sd.items.length>1?'s':''):''}</small></button></div>`:'';
  const pins=S.notes.items.filter(n=>n.pin).sort((a,b)=>b.ts-a.ts).slice(0,3);
  const groups={};later.forEach(t=>(groups[t.due]=groups[t.due]||[]).push(t));
  const CAP=50,fin=showAllDone?finished:finished.slice(0,CAP);
- return largeTitle("Aujourd'hui")+prog+
+ return ephSheet(prog)+
  `<div class="group"><form class="cell addrow" id="ftask"><span class="plus">${ic('plus')}</span><input id="taskIn" dir="auto" maxlength="300" placeholder="Nouvelle tâche" autocomplete="off" enterkeyhint="done" aria-label="Nouvelle tâche"></form>
   <div class="chips" id="chips" ${showChips?'':'hidden'}>
    <button type="button" class="chip ${due===tdy?'on':''}" data-due="${tdy}" aria-pressed="${due===tdy}">Aujourd'hui</button>
