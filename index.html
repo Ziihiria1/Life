@@ -379,6 +379,11 @@ body.typing .sessact.anchored{display:none}
 .fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
 
 body.typing .dock{display:none}
+/* the + steps aside while a time picker is open or when it would sit on a page's primary button */
+.fab{transition:transform var(--dur-press) var(--ease-standard),opacity var(--dur-fast) var(--ease-out)}
+body.tp-on .fab,.fab.aside{opacity:0;pointer-events:none;transform:scale(.9)}
+.lifecta{margin:0 0 var(--sp-5)}
+.lifecta .ftr{margin-top:var(--sp-2)}
 
 /* ---------- sheet ---------- */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:var(--z-scrim);opacity:0}
@@ -614,7 +619,7 @@ function tpBody(){const {h,m}=tp,two=v=>String(v).padStart(2,'0');
   <div class="tp-lbl">Minutes</div><div class="tp-grid">${Array.from({length:12},(_,i)=>i*5).map(v=>`<button type="button" class="${v===m?'on':''}" data-tpm="${v}" aria-pressed="${v===m}">${two(v)}</button>`).join('')}</div>
   <div class="tp-act"><button type="button" data-tpx="0">Annuler</button><button type="button" class="tp-ok" data-tpx="1" ${h==null?'disabled':''}>Définir</button></div></div>`}
 const tpSlot=w=>`<div class="tpslot" id="tp-${w}">${tp&&tp.w===w?tpBody():''}</div>`;
-function tpRender(w){const el=$('#tp-'+w);if(el)el.innerHTML=tp&&tp.w===w?tpBody():'';const c=$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w]);if(c)c.setAttribute('aria-expanded',!!(tp&&tp.w===w))}
+function tpRender(w){document.body.classList.toggle('tp-on',!!tp);const el=$('#tp-'+w);if(el)el.innerHTML=tp&&tp.w===w?tpBody():'';fabSoon();const c=$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w]);if(c)c.setAttribute('aria-expanded',!!(tp&&tp.w===w))}
 function tpSet(w,v){if(w==='d'){draft.time=v;if(v&&!draft.rep&&!draft.due)draft.due=today();render()}
  else if(w==='q'&&sheet){quick.time=v;if(v&&!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips()}
  else if(w==='e'&&edit){edit.time=v;if(v&&edit.kind==='task'&&!edit.due)edit.due=today();$('#eChips').innerHTML=eChips()}}
@@ -694,12 +699,12 @@ function legendRows(){return LIFE.map(p=>{const c=avg(p,'cur'),k=p.factors.filte
  return `<button class="cell tap rl" data-act="pillar" data-id="${p.id}" aria-label="${esc(p.name)} : ${c==null?'pas encore évalué':c+' %'}${sub&&k?', '+sub:''}. Évaluer"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}${sub?`<small>${sub}</small>`:''}</span><span class="trail">${c==null?'—':c+' %'}</span>${chev}</button>`}).join('')}
 function focusRows(){if(ratedN()<5)return'';const L=LIFE.flatMap(p=>p.factors.map(([id,name])=>({id,name,p,cur:S.life.f[id].cur}))).filter(x=>x.cur!=null&&x.cur<100).sort((a,b)=>a.cur-b.cur).slice(0,3);
  return L.length?`<div class="hdr" role="heading" aria-level="2">À travailler</div><div class="group">${L.map(x=>`<button class="cell tap rf" data-act="pillar" data-id="${x.p.id}" aria-label="${esc(x.name)}, ${esc(x.p.short)} : ${x.cur} %. Évaluer"><span class="dot" style="background:${x.p.col}"></span><span class="main">${esc(x.name)}<small>${esc(x.p.short)}</small></span><span class="trail">${x.cur} %</span>${chev}</button>`).join('')}</div><p class="ftr">${L.length>1?`Tes ${L.length===3?'trois':'deux'} facteurs les plus bas.`:'Le seul facteur sous 100 %.'}</p>`:''}
-function vLife(){const intro=introRing;introRing=false;const n=ratedN(),lr=lastRated();
+function vLife(){const intro=introRing;introRing=false;const n=ratedN(),lr=lastRated(),todo=n<NF||migN();
  return largeTitle('Roue de la vie')+
+ (todo?`<div class="lifecta"><button class="btn" data-act="lifeguide">${n<NF?(n?'Terminer mon évaluation':`Évaluer mes ${NF} facteurs`):'Confirmer les valeurs reprises'}</button>
+  <p class="ftr">${n<NF?`Environ une minute : un curseur par facteur, pilier par pilier. Le score global apparaît quand les ${NF} sont notés.`:'Certaines valeurs viennent de l\'ancien cercle : vérifie qu\'elles te ressemblent encore.'}</p></div>`:'')+
  `<div class="group"><div class="ring ${intro?'intro':''}" id="ringBox">${rings()}</div><div id="legend">${legendRows()}</div></div>
-  ${n<NF||migN()?`<div style="margin-top:var(--sp-4)"><button class="btn" data-act="lifeguide">${n<NF?(n?'Terminer mon évaluation':`Évaluer mes ${NF} facteurs`):'Confirmer les valeurs reprises'}</button></div>
-  <p class="ftr">${n<NF?`Environ une minute : un curseur par facteur, pilier par pilier. Le score global apparaît quand les ${NF} sont notés.`:'Certaines valeurs viennent de l\'ancien cercle : vérifie qu\'elles te ressemblent encore.'}</p>`
-  :`<p class="ftr">${lr?`Dernière mise à jour ${ago(lr)}. `:''}Chaque pilier est la moyenne de ses facteurs ; le score global, la moyenne des quatre piliers. Touche un pilier pour l'évaluer.</p>`}
+  ${todo?'':`<p class="ftr">${lr?`Dernière mise à jour ${ago(lr)}. `:''}Chaque pilier est la moyenne de ses facteurs ; le score global, la moyenne des quatre piliers. Touche un pilier pour l'évaluer.</p>`}
   ${focusRows()}`}
 const pend=id=>{const f=S.life.f[id];return f.cur==null||!!f.mig},migN=()=>LIFE.reduce((a,p)=>a+p.factors.filter(([id])=>S.life.f[id].mig).length,0);
 const nextPillar=p=>{const i=LIFE.indexOf(p);return LIFE.slice(i+1).find(q=>q.factors.some(([id])=>pend(id)))||null};
@@ -731,6 +736,11 @@ function vNotes(){
 
 const TABS=[['todos',"Aujourd'hui",'cal'],['sport','Sport','sport'],['life','Vie','ring'],['notes','Idées','idea']];
 const TITLES={todos:"Aujourd'hui",sport:'Sport',life:'Roue de la vie',notes:'Idées'};
+// hides the + while it covers a page-level primary button (Vie's evaluation, a time picker's Définir)
+let fabT=0;function fabCheck(){fabT=0;document.body.classList.toggle('tp-on',!!tp);const f=$('.fab');if(!f)return;f.classList.remove('aside');const r=f.getBoundingClientRect();
+ const hit=[...document.querySelectorAll('main .btn,main .tp-act button')].some(b=>{if(b.closest('.sessact.anchored'))return false;const q=b.getBoundingClientRect();return q.width&&q.right>r.left-4&&q.left<r.right+4&&q.bottom>r.top-4&&q.top<r.bottom+4});
+ f.classList.toggle('aside',hit)}
+const fabSoon=()=>{if(!fabT)fabT=requestAnimationFrame(fabCheck)};addEventListener('scroll',fabSoon,{passive:true});addEventListener('resize',fabSoon);
 function render(){
  const wasComplete=prevComplete;
  const focusId=document.activeElement?.id,sel=document.activeElement?.selectionStart;
@@ -741,7 +751,7 @@ function render(){
  requestAnimationFrame(()=>{document.querySelectorAll('.seg').forEach(segGo);const bar=$('.dayprog .track div');if(bar){void bar.offsetWidth;bar.style.transform=`translateX(${bar.dataset.p-100}%)`}prevPct=bar?+bar.dataset.p:null});
  for(const k in keep){const el=$('#'+k);if(el&&keep[k]){el.value=keep[k];if(k==='noteIn')$('#noteBar').hidden=false}}
  if(focusId==='noteQ'||focusId==='taskIn'){const el=$('#'+focusId);if(el){el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
- onScroll();
+ onScroll();fabSoon();
  dayJustClosed=tab==='todos'&&wasComplete===false&&prevComplete===true;if(dayJustClosed)tick([10,70,22]);
  justDone=null;
 }
@@ -792,7 +802,7 @@ function openSheet({title,left='Annuler',right,rightAct,body,commit,cancel}){
  sb.addEventListener('touchend',tend);sb.addEventListener('touchcancel',tend);
  head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);head.addEventListener('lostpointercapture',end);addEventListener('blur',end);
 }
-function closeSheet(instant,v=0,keepHist=false){if(!sheet)return;if(tp&&tp.w!=='d')tp=null;if(!keepHist&&sheetHist){sheetHist=false;try{if(history.state&&history.state.sdvSheet)history.back()}catch(e){}}const s=sheet;
+function closeSheet(instant,v=0,keepHist=false){if(!sheet)return;if(tp&&tp.w!=='d')tp=null;fabSoon();if(!keepHist&&sheetHist){sheetHist=false;try{if(history.state&&history.state.sdvSheet)history.back()}catch(e){}}const s=sheet;
  // any dismissal (drag, scrim, back, Escape, OK) keeps the edits; only the explicit Annuler reverts
  let changed=false;if(!s.settled&&s.commit){s.settled=true;try{changed=!!s.commit()}catch(e){}}
  sheet=null;edit=null;document.body.classList.remove('sheet-on');s.anim&&s.anim.stop();s.el.style.pointerEvents='none';s.sc.removeAttribute('data-act');setTimeout(()=>{s.sc.style.pointerEvents='none'},250);if(changed)render();
