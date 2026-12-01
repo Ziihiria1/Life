@@ -103,28 +103,30 @@ List motion: a completed task is struck through in place (250 ms) before the lis
 
 | Component | Class | Rules |
 |---|---|---|
-| Large title | `.lt` | Date line (footnote, secondary) above title. Sync cloud on the right, 44 px hit area. |
+| Large title | `.lt` | Date line (footnote, secondary) above title. Data button on the right, 44 px hit area: cloud (synced), phone (local only, orange `.badge` when the last backup is over 7 days old), crossed cloud (sync failed). It opens the « Tes données » sheet. |
 | Section header | `.hdr` / `.hdr2` | Title 3 with optional count on the right (subhead secondary). `.hdr2` is a quiet sub-label (date groups, pinned ideas). |
 | Grouped list | `.group` > `.cell` | White, `--r-md`, hairline separators inset 16 px. Single-line cells are 48 px or taller. The whole row is the tap target (`.rowbtn`). |
 | Swipe row | `.sw` > `.act` + `.fg` | Right swipe: En cours / Épingler (tint / warning). Left swipe: Supprimer (danger). The action buttons are `aria-hidden` and `tabindex=-1`: every action also exists in the row's sheet. |
 | Checkbox | `.chk` | 24 px drawn, 44 px hit. Tint when on. Completion draws the strike-through over 250 ms. |
 | Segmented control | `.seg` | `role=group`, buttons with `aria-pressed`. 37 px tall. The thumb slides with `--ease-out`. |
 | Chip | `.chip` | 36 px tall, full radius. "On" = tint fill and white text. A date chip overlays a native date input. |
-| Button | `.btn` | One primary per screen, 50 px, `--r-md`. `.done` = success-strong. `.dis` = 40 % opacity and no pointer events. |
+| Button | `.btn` | One primary per screen, 50 px, `--r-md`. `.done` = success-strong, with `aria-pressed`. `.dis` = 40 % opacity and no pointer events. Capture sheets put their single primary button at the bottom, after the fields. |
 | Link button | `.link` | Sheet bar actions, 44 px tall. Right action is semibold. |
 | Switch | `.switch` | iOS 51×31. Green when on. `role=switch`. |
-| Sheet | `.sheet` | Grabber, then bar (Annuler / title / action). Spring in, drag or Android back to dismiss. Scrim 28 %. |
-| Toast | `.toast` | Dark glass pill above the dock, `role=status`. 1.8 s, or 5 s with "Annuler"/"Réessayer". Never steals focus. |
-| Dock | `.dock` | 4 labelled tabs plus a separate "+". `aria-current="page"` on the active tab. Compact (icons only, still labelled for screen readers) in landscape under 500 px tall. |
+| Sheet | `.sheet` | Grabber, then bar (Annuler or Fermer / title / optional action). Spring in, drag or Android back to dismiss. Scrim 28 %. **Every dismissal keeps the edits** (drag, scrim, back, Escape, OK); only « Annuler » reverts, then toasts « Modifications annulées · Rétablir ». The quick-add sheet keeps an unsent text as a draft for the next « + ». Focus returns to the control that opened the sheet. The scrim absorbs taps for 250 ms after closing, so a double tap cannot land on the tab bar. |
+| Toast | `.toast` | Dark glass pill above the dock, `role=status`. 1.8 s, or 5 s with an action (« Annuler », « Rétablir », « Sauvegarder »). Stays while touched or hovered, then 2.5 s. Never steals focus. |
+| Dock | `.dock` | 4 labelled tabs plus a separate "+" (long press: new idea). Tab labels never go below 11 px; under 360 px the first column widens (1.3fr) to fit « Aujourd'hui ». `aria-current="page"` on the active tab. Compact (icons only, still labelled for screen readers) in landscape under 500 px tall. |
 | Progress | `.dayprog` / `.track` | 6 px track. Tint while in progress, success when complete. Counter in subhead with a semibold numeral. |
 | Week strip | `.week` / `.wd` | Exposed as a list with visually hidden full labels. Today is ringed in tint, planned days have a green ring, done days a green fill with a check. |
-| Rings | `.ring` | Wheel of life: four fixed pillars, outside in: Vie personnelle et bien-être, Relations et entourage, Vie professionnelle et matérielle, Épanouissement et cadre de vie. Current level only (no target). A pillar is the mean of its factors (2, 3, 2 and 2, each 0–100). Centre = score global, the mean of the four pillars (100 % when every ring is full). A pillar row opens a sheet with one slider per factor; changes apply live. "À travailler" lists the three lowest factors under 100 %. |
+| Rings | `.ring` | Wheel of life: four fixed pillars, outside in: Vie personnelle et bien-être, Relations et entourage, Vie professionnelle et matérielle, Épanouissement et cadre de vie. Current level only (no target). A pillar is the mean of its factors (2, 3, 2 and 2, each 0–100). Centre = score global, the mean of the four pillars (100 % when every ring is full). A pillar row opens a sheet with one slider per factor; changes apply live. "À travailler" lists the three lowest rated factors under 100 %. A factor is « Pas encore évalué » until its slider is touched (no invented default): the centre shows « — » and « N sur 9 évalués » until all nine are rated, and unrated sliders carry `.unset` (ringed knob, « À évaluer »). « Évaluer mes 9 facteurs » opens a guided sheet that walks the unrated pillars (« Suivant : X », then « Terminer »). A footer gives « Dernière mise à jour … ». |
+| Data sheet | « Tes données » | Where the data lives, « Exporter une sauvegarde » (JSON via the Android share sheet, else a download), last backup date, « Restaurer une sauvegarde… » (validated, replaces everything, undoable from the toast). « Réessayer la synchronisation » only when a backend exists and failed. A weekly toast reminds to back up when local data exists. |
 
 ## 4. Interaction rules
 
 - Feedback on press within 100 ms (`:active` scale or `--surface-pressed`).
 - Haptics: 8 ms tick for a completed item; the `[10,70,22]` pattern only when the day or the week closes.
-- Undo instead of confirm. The toast offers "Annuler" for 5 s after delete, clear and postpone.
+- Undo instead of confirm. The toast offers "Annuler" for 5 s after delete, clear, postpone, session done/undone and restore.
+- Closing never loses work: sheets commit on dismissal, the quick add keeps a draft, an emptied text keeps the previous one.
 - Back gesture: every sheet pushes a history entry, so Android back closes the sheet, not the app.
 - Keyboard: sheets and the toast sit above the on-screen keyboard (`interactive-widget=resizes-content`, with a `visualViewport` fallback that sets `--kb` and `--vvh`); the tab bar hides while a text field has focus on a touch screen.
 - Inputs: 17 px (no iOS zoom). Enter submits single-line captures; ideas keep Enter for new lines.

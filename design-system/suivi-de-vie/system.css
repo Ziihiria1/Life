@@ -115,6 +115,7 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 .cloud::after{content:"";position:absolute;inset:-4px;border-radius:50%}
 .cloud.off{color:var(--warning-text)}
 .cloud svg{width:19px;height:19px}
+.cloud .badge{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--warning);box-shadow:0 0 0 2px var(--bg)}
 
 /* ---------- section headers & footers ---------- */
 .hdr{font-size:var(--fs-title-3);line-height:var(--lh-title-3);font-weight:var(--fw-bold);letter-spacing:var(--track-title);margin:var(--section-gap) var(--sp-1) var(--sp-2);display:flex;align-items:baseline;gap:var(--sp-2)}
@@ -137,7 +138,7 @@ label.cell{cursor:pointer}
 .cell:focus-visible,.rowbtn:focus-visible,.tb:focus-visible{outline-offset:-3px;border-radius:var(--r-sm)}
 .more{color:var(--tint);justify-content:center}
 .danger{color:var(--danger-text);justify-content:center}
-.empty{padding:28px var(--sp-4);text-align:center;color:var(--text-secondary);font-size:var(--fs-subhead)}
+.empty{padding:28px var(--sp-4);text-align:center;color:var(--text-secondary);font-size:var(--fs-subhead);line-height:var(--lh-subhead)}
 .empty b{display:block;color:var(--text);font-size:var(--fs-body);font-weight:var(--fw-semibold);margin-bottom:var(--sp-1)}
 
 /* ---------- segmented control ---------- */
@@ -179,7 +180,7 @@ label.cell{cursor:pointer}
 .note .main .pv{display:block;font-size:var(--fs-subhead);color:var(--text-secondary);margin-top:var(--sp-0-5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note .main .pv time{color:var(--text);margin-right:var(--sp-1-5)}
 .pinmark{width:15px;height:15px;stroke:var(--warning-text);fill:none;stroke-width:2.2;flex:none}
-.pinrow{min-height:40px;padding-block:var(--sp-2)}
+.pinrow{min-height:var(--hit-min);padding-block:var(--sp-2)}
 .pinrow>.rowbtn{margin-block:calc(-1*var(--sp-2));padding-block:var(--sp-2)}
 .pinrow .pinmark{margin-left:auto}
 .pinrow .rowbtn b{font-weight:var(--fw-regular);font-size:var(--fs-subhead);color:var(--text);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -229,6 +230,7 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:var(--
 input[type=range]::-moz-range-track{height:4px;border-radius:var(--r-full);background:linear-gradient(90deg,var(--c) var(--p),var(--fill-strong) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-knob);transition:transform var(--dur-press) var(--ease-standard)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1)}
+input[type=range].unset::-webkit-slider-thumb{box-shadow:var(--shadow-knob),inset 0 0 0 2px var(--fill-strong)}
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-knob)}
 
 /* ---------- progress ---------- */
@@ -336,7 +338,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 /* ---------- environment adaptations ---------- */
 @media(hover:hover) and (pointer:fine){button.cell:hover,.sw .fg:hover,.cell.pinrow:hover{background:var(--surface-hover)}.chip:hover{background:var(--fill-strong)}.chip.on:hover{background:var(--tint)}}
 @media(orientation:landscape) and (max-height:500px){:root{--dockh:46px}.tb span{display:none}.tb{padding:9px 0}.lt{margin-bottom:var(--sp-2)}.lt h1{font-size:1.75rem}}
-@media(max-width:360px){.lt h1{font-size:1.875rem}.tb span{font-size:.65625rem;letter-spacing:var(--track-body)}}
+@media(max-width:360px){.lt h1{font-size:1.875rem}.tb span{letter-spacing:-.02em}.tabs{grid-template-columns:1.3fr repeat(3,1fr)}}
 @keyframes fade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity,color,background-color,border-color!important;animation:none!important}.dayprog .row b.bump,.dayprog.arrive .row{animation:fade var(--dur-fast) ease-out both!important}}
 @media(prefers-reduced-transparency:reduce){.glass,.navbar,.toast,.sessact{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}.toast{background:var(--toast-solid)}}

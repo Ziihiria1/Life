@@ -22,8 +22,17 @@ Une fois GitHub Pages activé, ouvre l'adresse dans Chrome sur Android, puis men
 
 En dehors de claude.ai, les données sont enregistrées **dans le navigateur de l'appareil** (`localStorage`, clé `suivi-de-vie-v1`). Conséquences :
 
-- elles ne se synchronisent pas entre appareils ; l'icône de nuage barrée en haut à droite le rappelle ;
-- vider les données du site dans le navigateur les efface.
+- elles ne se synchronisent pas entre appareils ; l'icône de téléphone en haut à droite le rappelle ;
+- vider les données du site dans le navigateur les efface. L'app demande au navigateur de les protéger (`navigator.storage.persist()`), sans garantie.
+
+### Sauvegarder et restaurer
+
+Touche l'icône en haut à droite pour ouvrir **Tes données** :
+
+- **Exporter une sauvegarde** crée un fichier `suivi-de-vie-AAAA-MM-JJ.json`. Sur Android, la feuille de partage s'ouvre : envoie-le dans Drive ou par mail. Ailleurs, il est téléchargé.
+- **Restaurer une sauvegarde…** remplace les données par celles du fichier. Le toast propose « Annuler » pendant 5 secondes.
+
+Un point orange sur l'icône et un rappel apparaissent quand la dernière sauvegarde date de plus d'une semaine.
 
 La version publiée sur claude.ai utilise en plus la base de données de l'artifact pour synchroniser. Ce code est conservé dans `index.html` mais reste inactif ailleurs.
 
