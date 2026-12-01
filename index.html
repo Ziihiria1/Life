@@ -304,7 +304,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .ring svg{width:min(250px,78vw);height:auto;overflow:visible}
 .ring.intro .arc{animation:draw var(--dur-draw) var(--ease-standard) both}
 .ring .lbl-strong{fill:var(--text)}.ring .lbl{fill:var(--text-secondary)}
-.ring .goal-halo{stroke:var(--surface)}.ring .goal-mark{stroke:var(--gray-900)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .rl .main{font-weight:var(--fw-medium);overflow-wrap:normal}
 .rl .main small{font-weight:var(--fw-regular)}
@@ -415,7 +414,7 @@ const fmtTs=ts=>{const d=new Date(ts),t=new Date();if(ymd(d)===ymd(t))return d.t
 // ---------- state ----------
 // Wheel of life: 4 fixed pillars, each scored by the mean of its factors (0-100, actual and target).
 const LIFE=[
- {id:'perso',name:'Vie personnelle et bien-être',short:'Bien-être',col:'var(--cat-perso)',factors:[['sante','Santé physique et mentale'],['devperso','Développement personnel']]},
+ {id:'perso',name:'Vie personnelle et bien‑être',short:'Bien-être',col:'var(--cat-perso)',factors:[['sante','Santé physique et mentale'],['devperso','Développement personnel']]},
  {id:'relations',name:'Relations et entourage',short:'Relations',col:'var(--cat-relations)',factors:[['famille','Famille'],['amour','Vie amoureuse'],['social','Vie sociale']]},
  {id:'pro',name:'Vie professionnelle et matérielle',short:'Travail et finances',col:'var(--cat-pro)',factors:[['carriere','Carrière et travail'],['finances','Finances']]},
  {id:'cadre',name:'Épanouissement et cadre de vie',short:'Épanouissement',col:'var(--cat-cadre)',factors:[['loisirs','Loisirs et passions'],['environnement','Environnement']]}
@@ -430,7 +429,7 @@ const DEF={
  prefs:{name:''}
 };
 const S=JSON.parse(JSON.stringify(DEF));
-let lifeMig=false,tab='todos',lifeMode='cur',noteQ='',draft={due:today(),prio:'m'},introRing=true,showDone=false;
+let lifeMig=false,tab='todos',noteQ='',draft={due:today(),prio:'m'},introRing=true,showDone=false;
 const segPrev={};
 let justDone=null,prevDayDone=null,prevComplete=null,dayJustClosed=false;
 const doneToday=t=>t.done&&t.doneAt&&ymd(new Date(t.doneAt))===today();
@@ -476,7 +475,7 @@ const openTasks=()=>S.todos.items.filter(t=>!t.done);
 const wk=()=>S.sport.done[weekKey()]||[];
 const planned=()=>S.sport.days.map((d,i)=>d.title?i:-1).filter(i=>i>=0);
 function streak(){let k=weekKey(),n=0;const p=planned().length;if(!p)return 0;if((S.sport.done[k]||[]).length<p)k=prevWeek(k);while((S.sport.done[k]||[]).length>=p){n++;k=prevWeek(k)}return n}
-const balance=()=>{const v=Object.values(S.life.f);return v.length?Math.max(0,Math.round(100-v.reduce((a,c)=>a+Math.abs(c.cur-c.goal),0)/v.length)):0};
+const total=()=>Math.round(LIFE.reduce((a,p)=>a+p.factors.reduce((b,[id])=>b+S.life.f[id].cur,0)/p.factors.length,0)/LIFE.length);
 
 // ---------- spring (Apple: damping ratio + response) ----------
 function spring(o){let x=o.from-o.to,v=o.v||0,last=performance.now(),id;
@@ -566,33 +565,27 @@ function vSport(){
   <div class="group">${S.sport.days.map((x,k)=>`<button class="cell tap prow" data-act="editday" data-i="${k}" aria-label="${DAYS_LONG[k]} : ${x.title?esc(x.title):'repos'}. Modifier"><span class="main">${DAYS_LONG[k]}</span><span class="trail ${x.title?'on':''}">${x.title?esc(x.title):'Repos'}</span>${chev}</button>`).join('')}</div>`;
 }
 function rings(size=250){
- const cats=LIFE.map(p=>({col:p.col,cur:avg(p,'cur'),goal:avg(p,'goal')})),cx=size/2,n=Math.max(1,cats.length),w=Math.min(size*.105,(size*.28)/n),gap=2.5;
+ const cats=LIFE.map(p=>({col:p.col,cur:avg(p,'cur')})),cx=size/2,n=Math.max(1,cats.length),w=Math.min(size*.105,(size*.28)/n),gap=2.5,t=total();
  const out=cats.map((c,i)=>{const R=cx-w/2-i*(w+gap);if(R<w)return'';const C=2*Math.PI*R,cc=esc(c.col);
-  const arc=(v,op,cls)=>v>0?`<circle class="${cls}" cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${Math.max(.01,C*Math.min(v,99.9)/100)} ${C}" transform="rotate(-90 ${cx} ${cx})"/>`:'';
-  const a=(c.goal/100)*2*Math.PI-Math.PI/2,r1=R-w/2+2,r2=R+w/2-2;
-  return `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc}" stroke-opacity=".16" stroke-width="${w}"/>${arc(c.goal,.3,'')}${arc(c.cur,1,'arc')}
-   <line x1="${cx+r1*Math.cos(a)}" y1="${cx+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cx+r2*Math.sin(a)}" class="goal-halo" stroke-width="3" stroke-linecap="round"/>
-   <line x1="${cx+r1*Math.cos(a)}" y1="${cx+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cx+r2*Math.sin(a)}" class="goal-mark" stroke-width="1.6" stroke-linecap="round"/>`}).join('');
+  return `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc}" stroke-opacity=".16" stroke-width="${w}"/>${c.cur>0?`<circle class="arc" cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c.cur>=100?`${C} 0`:`${Math.max(.01,C*c.cur/100)} ${C}`}" transform="rotate(-90 ${cx} ${cx})"/>`:''}`}).join('');
  const inner=cx-n*(w+gap);
- return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Roue de la vie, équilibre ${balance()} %">${out}
-  ${inner>30?`<text x="${cx}" y="${cx+6}" text-anchor="middle" font-size="${Math.min(30,inner*.55)}" font-weight="700" class="lbl-strong" letter-spacing="-.5">${balance()}<tspan font-size="${Math.min(17,inner*.32)}" class="lbl"> %</tspan></text>
-  <text x="${cx}" y="${cx+24}" text-anchor="middle" font-size="12" class="lbl">équilibre</text>`:''}</svg>`}
-const gapTxt=(cur,goal)=>{const d=cur-goal;return `Cible ${goal} %${d?` · <span class="nw">écart ${d>0?'+':'−'}${Math.abs(d)}</span>`:' · atteinte'}`};
-function legendRows(){return LIFE.map(p=>{const c=avg(p,'cur'),g=avg(p,'goal');
- return `<button class="cell tap rl" data-act="pillar" data-id="${p.id}" aria-label="${esc(p.name)} : ${c} %, cible ${g} %. Évaluer"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}<small>${gapTxt(c,g)}</small></span><span class="trail">${c} %</span>${chev}</button>`}).join('')}
-function focusRows(){const L=LIFE.flatMap(p=>p.factors.map(([id,name])=>({id,name,p,...S.life.f[id]}))).filter(x=>x.goal>x.cur).sort((a,b)=>(b.goal-b.cur)-(a.goal-a.cur)).slice(0,3);
- return L.length?`<div class="hdr">À travailler</div><div class="group">${L.map(x=>`<button class="cell tap rf" data-act="pillar" data-id="${x.p.id}" aria-label="${esc(x.name)} : ${x.cur} %, ${x.goal-x.cur} points sous la cible. Évaluer"><span class="dot" style="background:${x.p.col}"></span><span class="main">${esc(x.name)}<small>${esc(x.p.short)} · <span class="nw">écart −${x.goal-x.cur}</span></small></span><span class="trail">${x.cur} %</span>${chev}</button>`).join('')}</div><p class="ftr">Les facteurs les plus éloignés de leur cible.</p>`:''}
+ return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Roue de la vie, score global ${t} %">${out}
+  ${inner>30?`<text x="${cx}" y="${cx+6}" text-anchor="middle" font-size="${Math.min(30,inner*.55)}" font-weight="700" class="lbl-strong" letter-spacing="-.5">${t}<tspan font-size="${Math.min(17,inner*.32)}" class="lbl"> %</tspan></text>
+  <text x="${cx}" y="${cx+24}" text-anchor="middle" font-size="12" class="lbl">global</text>`:''}</svg>`}
+function legendRows(){return LIFE.map(p=>{const c=avg(p,'cur');
+ return `<button class="cell tap rl" data-act="pillar" data-id="${p.id}" aria-label="${esc(p.name)} : ${c} %. Évaluer"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}</span><span class="trail">${c} %</span>${chev}</button>`}).join('')}
+function focusRows(){const L=LIFE.flatMap(p=>p.factors.map(([id,name])=>({id,name,p,cur:S.life.f[id].cur}))).filter(x=>x.cur<100).sort((a,b)=>a.cur-b.cur).slice(0,3);
+ return L.length?`<div class="hdr">À travailler</div><div class="group">${L.map(x=>`<button class="cell tap rf" data-act="pillar" data-id="${x.p.id}" aria-label="${esc(x.name)}, ${esc(x.p.short)} : ${x.cur} %. Évaluer"><span class="dot" style="background:${x.p.col}"></span><span class="main">${esc(x.name)}<small>${esc(x.p.short)}</small></span><span class="trail">${x.cur} %</span>${chev}</button>`).join('')}</div><p class="ftr">${L.length>1?`Tes ${L.length===3?'trois':'deux'} facteurs les plus bas.`:'Le seul facteur sous 100 %.'}</p>`:''}
 function vLife(){const intro=introRing;introRing=false;
  return largeTitle('Roue de la vie')+
  `<div class="group"><div class="ring ${intro?'intro':''}" id="ringBox">${rings()}</div><div id="legend">${legendRows()}</div></div>
-  <p class="ftr">Arc plein : où tu en es. Arc pâle et repère : ta cible. Touche un pilier pour l'évaluer.</p>
+  <p class="ftr">Chaque pilier est la moyenne de ses facteurs ; le score global, la moyenne des quatre piliers. Touche un pilier pour l'évaluer.</p>
   ${focusRows()}`}
-function pillarBody(p){const key=lifeMode,c=avg(p,'cur'),g=avg(p,'goal');
- return `<div data-pillar="${p.id}"><div class="group"><div class="cell lsum"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}<small id="lsSum">Actuel ${c} % · ${gapTxt(c,g).toLowerCase()}</small></span></div></div>
-  <div style="margin-top:var(--sp-4)">${seg('lm',[['cur','Actuel'],['goal','Objectif']],key,'data-lm')}</div>
-  <div class="group" style="margin-top:var(--sp-3)">${p.factors.map(([id,name])=>{const v=S.life.f[id][key];return `<div class="sl"><div class="row"><b>${esc(name)}</b><span data-v="${id}">${v} %</span></div>
-   <input type="range" min="0" max="100" value="${v}" data-sl="${id}" style="--c:${p.col};--p:${v}%" aria-label="${esc(name)}, ${key==='cur'?'niveau actuel':'objectif'}"></div>`}).join('')}</div>
-  <p class="ftr">${key==='cur'?'Où tu en es aujourd\'hui, de 0 à 100 %.':'Le niveau que tu vises, de 0 à 100 %.'} Le score du pilier est la moyenne de ses facteurs.</p></div>`}
+function pillarBody(p){const c=avg(p,'cur');
+ return `<div data-pillar="${p.id}"><div class="group"><div class="cell lsum"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}</span><span class="trail" id="lsSum">${c} %</span></div></div>
+  <div class="group" style="margin-top:var(--sp-4)">${p.factors.map(([id,name])=>{const v=S.life.f[id].cur;return `<div class="sl"><div class="row"><b>${esc(name)}</b><span data-v="${id}">${v} %</span></div>
+   <input type="range" min="0" max="100" value="${v}" data-sl="${id}" style="--c:${p.col};--p:${v}%" aria-label="${esc(name)}"></div>`}).join('')}</div>
+  <p class="ftr">Où tu en es aujourd'hui, de 0 à 100 %. Le score du pilier est la moyenne de ses facteurs.</p></div>`}
 function pillarSheet(id){const p=LIFE.find(x=>x.id===id);if(!p)return;openSheet({title:p.short,left:'Fermer',body:pillarBody(p)})}
 function vNotes(){
  const q=fold(noteQ.trim());const list=S.notes.items.filter(n=>!q||fold(n.text).includes(q)).sort((a,b)=>b.ts-a.ts);
@@ -768,7 +761,6 @@ function doAct(act,kind,id){
 }
 document.addEventListener('click',ev=>{
  const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
- const lm=ev.target.closest('[data-lm]');if(lm){lifeMode=lm.dataset.lm;const pb=sheet&&sheet.el.querySelector('[data-pillar]');if(pb){sheet.el.querySelector('.sbody').innerHTML=pillarBody(LIFE.find(x=>x.id===pb.dataset.pillar));requestAnimationFrame(()=>{const s=sheet&&sheet.el.querySelector('.seg');if(s)s.style.setProperty('--i',s.dataset.to)})}else render();return}
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const qd=ev.target.closest('[data-qdue]');if(qd&&sheet){quick.due=quick.due===qd.dataset.qdue?'':qd.dataset.qdue;$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
  if(ev.target.closest('[data-qprio]')&&sheet){quick.prio=quick.prio==='h'?'m':'h';$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
@@ -812,8 +804,8 @@ document.addEventListener('focusin',ev=>{if(ev.target.id==='taskIn'){const c=$('
 document.addEventListener('change',ev=>{if(ev.target.id==='qDue'&&sheet){quick.due=ev.target.value||'';$('#qChips').innerHTML=qChips();return}if(ev.target.id==='eDue'&&edit){edit.due=ev.target.value||'';$('#eChips').innerHTML=eChips();return}if(ev.target.id==='dueIn'){draft.due=ev.target.value||'';render();$('#taskIn')?.focus()}});
 document.addEventListener('input',ev=>{
  const sl=ev.target.closest('[data-sl]');
- if(sl){const id=sl.dataset.sl,f=S.life.f[id],p=pillarOf(id);if(!f||!p)return;f[lifeMode]=+sl.value;sl.style.setProperty('--p',sl.value+'%');
-  document.querySelector(`[data-v="${id}"]`).textContent=sl.value+' %';const c=avg(p,'cur'),g=avg(p,'goal'),sm=$('#lsSum');if(sm)sm.innerHTML=`Actuel ${c} % · ${gapTxt(c,g).toLowerCase()}`;
+ if(sl){const id=sl.dataset.sl,f=S.life.f[id],p=pillarOf(id);if(!f||!p)return;f.cur=+sl.value;sl.style.setProperty('--p',sl.value+'%');
+  document.querySelector(`[data-v="${id}"]`).textContent=sl.value+' %';const sm=$('#lsSum');if(sm)sm.textContent=avg(p,'cur')+' %';
   save('life');if(tab==='life')$('#view').innerHTML=vLife();return}
  if(ev.target.id==='noteQ'){noteQ=ev.target.value;render();return}
  if(ev.target.id==='noteIn'||ev.target.id==='qIn'){const t=ev.target;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(t.id==='noteIn')$('#noteBar').hidden=!t.value.trim();if(t.id==='qIn'){$('.shead .r')?.classList.toggle('dis',!t.value.trim());$('#qGo')?.classList.toggle('dis',!t.value.trim())}}

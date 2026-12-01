@@ -116,7 +116,7 @@ Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; dampin
 | Dock | `.dock` | 4 labelled tabs plus a separate "+". `aria-current="page"` on the active tab. Compact (icons only, still labelled for screen readers) in landscape under 500 px tall. |
 | Progress | `.dayprog` / `.track` | 6 px track. Tint while in progress, success when complete. Counter in subhead with a semibold numeral. |
 | Week strip | `.week` / `.wd` | Exposed as a list with visually hidden full labels. Today is ringed in tint, planned days have a green ring, done days a green fill with a check. |
-| Rings | `.ring` | Wheel of life: four fixed pillars, outside in: Vie personnelle et bien-être, Relations et entourage, Vie professionnelle et matérielle, Épanouissement et cadre de vie. A pillar's value is the mean of its factors (2, 3, 2 and 2; 0–100, actual and target). Solid arc = actual, pale arc and marker = target. Centre = équilibre, 100 minus the mean gap over the nine factors. A pillar row opens a sheet with an Actuel/Objectif segmented control and one slider per factor; changes apply live. "À travailler" lists up to three factors furthest below target. |
+| Rings | `.ring` | Wheel of life: four fixed pillars, outside in: Vie personnelle et bien-être, Relations et entourage, Vie professionnelle et matérielle, Épanouissement et cadre de vie. Current level only (no target). A pillar is the mean of its factors (2, 3, 2 and 2, each 0–100). Centre = score global, the mean of the four pillars (100 % when every ring is full). A pillar row opens a sheet with one slider per factor; changes apply live. "À travailler" lists the three lowest factors under 100 %. |
 
 ## 4. Interaction rules
 
