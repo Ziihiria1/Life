@@ -28,7 +28,6 @@ La version publiée sur claude.ai utilise en plus la base de données de l'artif
 | Fichier | Rôle |
 |---|---|
 | `index.html` | L'application complète : HTML, CSS et JavaScript |
-| `PRODUCT.md` | Contexte produit et décisions fixées (utilisateur, usages, contraintes, principes) |
 | `design-system/suivi-de-vie/MASTER.md` | Spécification du système UI : jetons, contrastes mesurés, composants, règles |
 | `design-system/suivi-de-vie/system.css` | Copie de référence de la feuille de style à jetons (la version en service est dans `index.html`) |
 
