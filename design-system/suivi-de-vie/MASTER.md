@@ -6,7 +6,7 @@ Product context and binding decisions: `PRODUCT.md`.
 
 ## 1. Principles
 
-1. **Native idiom.** Apple / iOS language: large titles, inset grouped lists, glass tab bar, bottom sheets, swipe actions with button alternatives. Light mode only, by the owner's decision.
+1. **Native idiom.** Apple / iOS language: large titles, inset grouped lists, glass tab bar, bottom sheets, long-press menu with a fiche alternatives. Light mode only, by the owner's decision.
 2. **Capture first.** Adding a task or an idea is reachable in one tap from every screen (inline row on Aujourd'hui, "+" everywhere).
 3. **Forgiving.** Every destructive or bulk action is undoable for 5 s through the toast. No confirmation dialogs.
 4. **One-handed.** Primary actions sit in the thumb zone. Every target is 44 px or larger, even when the drawn mark is smaller.
@@ -97,7 +97,7 @@ Weights: 400 body · 500 labels · 600 emphasis · 700 titles. Numbers that chan
 | `--ease-out` | cubic-bezier(.16,1,.3,1) | Arrivals (thumb, toast, check glyph) |
 | `--ease-standard` | cubic-bezier(.2,.8,.2,1) | Everything else |
 
-Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; damping 0.8 only after a flick) that hands off finger velocity. No overshoot curves in CSS. Under `prefers-reduced-motion` (followed live), movement is removed and fades stay: sheets fade in 150 ms, the counter fades, transitions keep only opacity and colour.
+Sheets use a JS spring (damping 1, response 0.32–0.38 s; damping 0.8 only after a flick) that hands off finger velocity. No overshoot curves in CSS. Under `prefers-reduced-motion` (followed live), movement is removed and fades stay: sheets fade in 150 ms, the counter fades, transitions keep only opacity and colour.
 
 List motion: a completed task is struck through in place (250 ms) before the list re-renders; rows that change place glide there (FLIP, transform, 280 ms `--ease-out`); a swiped-away row closes its height in 200 ms; a restored row fades in. The day progress bar moves with `transform` (300 ms) from its previous value. Press depth: 0.94–0.97. Sheets can also be dragged down from their content when it is scrolled to the top.
 
@@ -107,11 +107,11 @@ List motion: a completed task is struck through in place (250 ms) before the lis
 |---|---|---|
 | Day sheet (signature) | `.eph` | Aujourd'hui only. Surface card, `--r-lg`, dotted perforation on the top edge. Weekday (subhead semibold, tint), day numeral (4.5rem bold, tracking −0.04em, tint; 3.75rem ≤ 360 px; 3rem beside the weekday in landscape), month + year (body, secondary). The `<h1>` reads « Aujourd'hui, mardi 1 décembre 2026 » to screen readers. Data button top right. Holds `.dayprog`. Other tabs keep `.lt`. |
 | Au quotidien | `dailyRow` in `.group` | Aujourd'hui, between the add field and « Au programme ». Today's sport session first, then items that come back every day (sorted by time), ticked per day and reset at midnight. Header carries a text button « Ajouter » (44 px). Created with the « Tous les jours » chip; fiche: text, time, « Retirer du quotidien ». Counted in the day sheet's progress. |
-| Time chip | `timeChip` | « Heure… » chip over a native `type=time` input, shows « 14:30 » when set, followed by « Sans heure » to clear. Picking a time on an undated task dates it today. Row meta: « Aujourd'hui · 14:30 ». |
+| Time chip | `timeChip` + `.tp` | « Heure… » chip opens an in-place picker under the chips (no native dialog, so no « Effacer »): current value, 6×4 hour grid, 6×2 five-minute grid, « Annuler » and « Définir » (disabled until an hour is chosen). Shows « 14:30 » when set, followed by « Sans heure » to clear. Picking a time on an undated task dates it today. Row meta: « Aujourd'hui · 14:30 ». |
 | Large title | `.lt` | Date line (footnote, secondary) above title. Data button on the right, 44 px hit area: cloud (synced), phone (local only, orange `.badge` when the last backup is over 7 days old), crossed cloud (sync failed). It opens the « Tes données » sheet. |
 | Section header | `.hdr` (`role=heading aria-level=2`) / `.hdr2` | Title 3 with optional count on the right (subhead secondary). `.hdr2` is a quiet sub-label (date groups, pinned ideas). |
 | Grouped list | `.group` > `.cell` | White, `--r-md`, hairline separators inset 16 px. Single-line cells are 48 px or taller. The whole row is the tap target (`.rowbtn`). |
-| Swipe row | `.sw` > `.act` + `.fg` | Right swipe: En cours / Épingler (tint / warning). Left swipe: Supprimer (danger). The action buttons are `aria-hidden` and `tabindex=-1`: every action also exists in the row's sheet. |
+| List row + long press | `.sw` > `.fg`, `.ctx` | No swipe actions. A tap opens the fiche; a 450 ms press (or Android's contextmenu, or a right click) opens a menu anchored under the row (above it near the dock): « Modifier », « Supprimer » (danger, undo toast), plus « Épingler / Désépingler » on ideas. The row tints to `--surface-pressed`; tap outside, scroll or Escape closes; arrow keys move between items. Pressing the checkbox never opens the menu. |
 | Checkbox | `.chk` | 24 px drawn, 44 px hit. Tint when on. Completion draws the strike-through over 250 ms. |
 | Task status | `.seg[data-seg=est]` | The task sheet shows one segmented control « À faire / En cours / Faite » (no two independent switches). |
 | Segmented control | `.seg` | `role=group`, buttons with `aria-pressed`. 37 px tall. The thumb slides with `--ease-out`. |

@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, personal; Apple Human Interface style
-   IDEA a native iOS app opened on the day's tear-off calendar sheet (Éphéméride): large titles, inset grouped lists, Liquid-Glass tab bar, spring sheets, swipe actions
+   IDEA a native iOS app opened on the day's tear-off calendar sheet (Éphéméride): large titles, inset grouped lists, Liquid-Glass tab bar, spring sheets, long-press menu on rows
    PICTURE the four Activity-style rings of the wheel of life
    COLOUR warm paper #f2ede7, off-white cells #fffdfa, indigo tint #5856d6, system green/pink/cyan/purple for the four pillar rings
    TYPE SF Pro via -apple-system, Inter elsewhere; 34 large title, 17 body, 13 footnote
@@ -189,15 +189,20 @@ label.cell{cursor:pointer}
 .seg button{position:relative;z-index:var(--z-raised);font-size:var(--fs-footnote);font-weight:var(--fw-medium);padding:10px var(--sp-1);letter-spacing:var(--track-small);border-radius:var(--r-xs)}
 .seg button.on{font-weight:var(--fw-semibold)}
 
-/* ---------- swipe rows ---------- */
+/* ---------- list rows (long press: Modifier / Supprimer) ---------- */
 .sw{position:relative;overflow:hidden;background:var(--surface)}
-.sw .fg{position:relative;z-index:var(--z-raised);touch-action:pan-y;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.act{position:absolute;inset:0;display:flex;align-items:center;color:var(--text-on-tint);font-size:var(--fs-subhead);font-weight:var(--fw-semibold);opacity:0}
-.act button{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-0-5);width:88px;font-size:var(--fs-footnote);color:var(--text-on-tint)}
-.act button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.act.lead{justify-content:flex-start;background:var(--tint)}
-.act.lead.pin{background:var(--warning)}
-.act.trail{justify-content:flex-end;background:var(--danger)}
+.sw .fg{position:relative;z-index:var(--z-raised);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background-color var(--dur-fast) var(--ease-standard)}
+.sw.ctxon .fg{background:var(--surface-pressed)}
+.ctxw{position:fixed;inset:0;z-index:var(--z-toast)}
+.ctxscrim{position:absolute;inset:0}
+.ctx{position:absolute;min-width:210px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow-float);overflow:hidden;transform-origin:var(--ctx-o,top right);animation:ctxIn 160ms var(--ease-out)}
+.ctx button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);width:100%;min-height:48px;padding:0 var(--sp-4);font-size:var(--fs-body);color:var(--text);text-align:left}
+.ctx button+button{border-top:.5px solid var(--separator)}
+.ctx button:active{background:var(--surface-pressed)}
+.ctx .danger{color:var(--danger-text)}
+.ctx svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes ctxIn{from{opacity:0;transform:scale(.96)}}@keyframes ctxFade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ctx{animation-name:ctxFade}}
 
 /* ---------- checkbox ---------- */
 .chk{position:relative;width:var(--check-size);height:var(--check-size);flex:none;border-radius:50%;border:1.6px solid var(--control-border);display:grid;place-items:center;transition:background var(--dur-fast) var(--ease-standard),border-color var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-standard)}
@@ -242,6 +247,18 @@ label.cell{cursor:pointer}
 .chip{position:relative;font-size:var(--fs-subhead);padding:var(--sp-2) 14px;min-height:var(--chip-h);display:inline-flex;align-items:center;border-radius:var(--r-full);background:var(--fill);color:var(--text);white-space:nowrap;overflow:hidden}
 .chip.on{background:var(--tint);color:var(--text-on-tint)}
 .chip input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.tp{margin:0 0 var(--sp-3);padding:var(--sp-3);background:var(--surface);border-radius:var(--r-md)}
+.group .tp{margin:0 var(--sp-4) var(--sp-4);background:var(--bg)}
+.tpslot .tp{margin-top:var(--sp-1)}
+.tp-now{text-align:center;font-size:var(--fs-title-2);line-height:var(--lh-title-2);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.tp-lbl{font-size:var(--fs-footnote);line-height:var(--lh-footnote);color:var(--text-secondary);margin:var(--sp-2) 0 var(--sp-1)}
+.tp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-1)}
+.tp-grid button{min-height:44px;border-radius:var(--r-sm);background:var(--fill);color:var(--text);font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.tp-grid button.on{background:var(--tint);color:var(--text-on-tint);font-weight:var(--fw-semibold)}
+.tp-act{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-3)}
+.tp-act button{min-height:44px;padding:0 var(--sp-4);border-radius:var(--r-full);font-size:var(--fs-body);font-weight:var(--fw-semibold);color:var(--tint)}
+.tp-act .tp-ok{background:var(--tint);color:var(--text-on-tint)}
+.tp-act .tp-ok:disabled{opacity:.4}
 
 /* ---------- buttons ---------- */
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--btn-h);border-radius:var(--btn-radius);background:var(--tint);color:var(--text-on-tint);font-weight:var(--fw-semibold);font-size:var(--fs-body);transition:transform var(--dur-press) var(--ease-standard),opacity var(--dur-press) var(--ease-standard)}
@@ -422,6 +439,7 @@ const P={
  ring:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
  idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
  play:'<path d="M7 5v14l12-7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',
  pin:'<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>',
@@ -571,10 +589,8 @@ function ephSheet(prog){const d=new Date(),wd=d.toLocaleDateString('fr-FR',{week
  return `<section class="eph" aria-label="Aujourd'hui"><div class="eph-top"><div><span class="eph-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><h1><span class="vh">Aujourd'hui, ${esc(wd)} </span>${d.getDate()}<span class="vh"> ${esc(mo)}</span></h1><span class="eph-mo" aria-hidden="true">${esc(mo)}</span></div>${cloudBtn()}</div>${prog}</section>`}
 function largeTitle(t){const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  return `<div class="lt"><div><small>${esc(date.charAt(0).toUpperCase()+date.slice(1))}</small><h1>${esc(t)}</h1></div>${cloudBtn()}</div>`}
-function swipeRow(kind,id,lead,inner,cls=''){return `<div class="sw" data-kind="${kind}" data-id="${esc(id)}">
- ${lead?`<div class="act lead ${lead.cls||''}"><button tabindex="-1" aria-hidden="true" data-act="${lead.act}" data-id="${esc(id)}">${ic(lead.icon)}${lead.label}</button></div>`:''}
- <div class="act trail"><button tabindex="-1" aria-hidden="true" data-act="del" data-kind="${kind}" data-id="${esc(id)}">${ic('trash')}Supprimer</button></div>
- <div class="fg cell ${cls}">${inner}</div></div>`}
+// list row; a long press opens the Modifier / Supprimer menu (lead is unused since swipe actions were removed)
+function swipeRow(kind,id,lead,inner,cls=''){return `<div class="sw" data-kind="${kind}" data-id="${esc(id)}"><div class="fg cell ${cls}">${inner}</div></div>`}
 function sortTasks(a){return a.slice().sort((x,y)=>(x.done-y.done)||(x.done?(y.doneAt||0)-(x.doneAt||0):0)||((y.wip?1:0)-(x.wip?1:0))||((y.prio==='h')-(x.prio==='h'))||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0)||(x.ts-y.ts))}
 function taskRow(t,o){const late=!t.done&&t.due&&t.due<today();
  return swipeRow('task',t.id,t.done?null:{act:'wip',icon:t.wip?'pause':'play',label:t.wip?'Pause':'En cours'},
@@ -588,7 +604,20 @@ const dailyOn=id=>(S.todos.dailyDone[today()]||[]).includes(id);
 function dailyRow(d){const on=dailyOn(d.id);
  return swipeRow('daily',d.id,null,`<button class="chk ${on?'on':''}" data-act="dtoggle" data-id="${esc(d.id)}" aria-label="${on?'Décocher':'Fait aujourd\'hui'}">${ic('check')}</button>
   <button class="main rowbtn" data-act="openrow" data-kind="daily" data-id="${esc(d.id)}" aria-label="${esc(d.text)}${d.time?', à '+esc(d.time):''}, tous les jours${on?', fait aujourd\'hui':''}. Ouvrir la fiche"><span class="tx" dir="auto"><span class="st">${esc(d.text)}</span></span>${d.time?`<small>${esc(d.time)}</small>`:''}</button>`,'task '+(on?'done':'')+(on&&justDone===d.id?' justdone':''))}
-const timeChip=(t,id,w)=>`<span class="chip ${t?'on':''}">${t?esc(t):'Heure…'}<input type="time" id="${id}" aria-label="${t?'Heure : '+esc(t)+'. Changer':'Choisir une heure'}" value="${esc(t)}"></span>${t?`<button type="button" class="chip" data-notime="${w}">Sans heure</button>`:''}`;
+const timeChip=(t,id,w)=>`<button type="button" class="chip ${t?'on':''}" id="${id}" data-tpick="${w}" aria-expanded="${!!(tp&&tp.w===w)}" aria-label="${t?'Heure : '+esc(t)+'. Changer':'Choisir une heure'}">${t?esc(t):'Heure…'}</button>${t?`<button type="button" class="chip" data-notime="${w}">Sans heure</button>`:''}`;
+// time picker shown in place under the chips: hour grid, 5-minute grid, Annuler / Définir
+let tp=null;
+const tpCur=w=>w==='d'?draft.time:w==='q'?quick.time:(edit&&edit.time)||'';
+function tpBody(){const {h,m}=tp,two=v=>String(v).padStart(2,'0');
+ return `<div class="tp" role="group" aria-label="Choisir une heure"><div class="tp-now" aria-live="polite">${h==null?'--':two(h)}:${two(m)}</div>
+  <div class="tp-lbl">Heure</div><div class="tp-grid">${Array.from({length:24},(_,i)=>`<button type="button" class="${i===h?'on':''}" data-tph="${i}" aria-pressed="${i===h}">${two(i)}</button>`).join('')}</div>
+  <div class="tp-lbl">Minutes</div><div class="tp-grid">${Array.from({length:12},(_,i)=>i*5).map(v=>`<button type="button" class="${v===m?'on':''}" data-tpm="${v}" aria-pressed="${v===m}">${two(v)}</button>`).join('')}</div>
+  <div class="tp-act"><button type="button" data-tpx="0">Annuler</button><button type="button" class="tp-ok" data-tpx="1" ${h==null?'disabled':''}>Définir</button></div></div>`}
+const tpSlot=w=>`<div class="tpslot" id="tp-${w}">${tp&&tp.w===w?tpBody():''}</div>`;
+function tpRender(w){const el=$('#tp-'+w);if(el)el.innerHTML=tp&&tp.w===w?tpBody():'';const c=$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w]);if(c)c.setAttribute('aria-expanded',!!(tp&&tp.w===w))}
+function tpSet(w,v){if(w==='d'){draft.time=v;if(v&&!draft.rep&&!draft.due)draft.due=today();render()}
+ else if(w==='q'&&sheet){quick.time=v;if(v&&!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips()}
+ else if(w==='e'&&edit){edit.time=v;if(v&&edit.kind==='task'&&!edit.due)edit.due=today();$('#eChips').innerHTML=eChips()}}
 const repChip=(on,attr)=>`<button type="button" class="chip ${on?'on':''}" ${attr} aria-pressed="${on}">Tous les jours</button>`;
 function vTodos(){
  const all=S.todos.items,tdy=today();
@@ -602,7 +631,7 @@ function vTodos(){
  const daily=S.todos.daily.slice().sort((x,y)=>((x.time||'99')<(y.time||'99')?-1:(x.time||'99')>(y.time||'99')?1:0)||x.ts-y.ts),dN=daily.filter(d=>dailyOn(d.id)).length;
  const total=daily.length+dayT.length+(hasSess?1:0),done=dN+dayT.filter(t=>t.done).length+(hasSess&&sessDone?1:0),complete=total>0&&done===total;
  const overdue=dayT.filter(t=>!t.done&&t.due&&t.due<tdy);
- const showChips=!!(document.activeElement?.id==='taskIn'||$('#taskIn')?.value||draft.due!==tdy||draft.prio==='h'||draft.time||draft.rep);
+ const showChips=!!(document.activeElement?.id==='taskIn'||$('#taskIn')?.value||draft.due!==tdy||draft.prio==='h'||draft.time||draft.rep||(tp&&tp.w==='d'));
  const due=draft.rep?'':draft.due,pick=due&&due!==tdy&&due!==plusDays(1);
  const bump=prevDayDone!==null&&done>prevDayDone,arrive=complete&&prevComplete===false;prevDayDone=done;prevComplete=complete;
  const prog=total?`<div class="dayprog ${complete?'ok':''} ${arrive?'arrive':''}" role="status"><div class="row">${complete?ic('check')+'Journée bouclée':`<span><b class="${bump?'bump':''}">${done}</b> sur ${total} terminée${total>1?'s':''}</span>`}</div>${total<=12?`<div class="segs" aria-hidden="true">${Array.from({length:total},(_,k)=>`<i class="${k<done?'on':''}"></i>`).join('')}</div>`:`<div class="track" aria-hidden="true"><div data-p="${Math.round(done/total*100)}" style="transform:translateX(${(prevPct??Math.round(done/total*100))-100}%)"></div></div>`}</div>`:'';
@@ -618,7 +647,7 @@ function vTodos(){
    <button type="button" class="chip ${due===plusDays(1)?'on':''}" data-due="${plusDays(1)}" aria-pressed="${due===plusDays(1)}">Demain</button>
    <span class="chip ${pick?'on':''}">${pick?esc(fmtDate(due)):'Date…'}<input type="date" id="dueIn" aria-label="Choisir une date" value="${esc(pick?due:'')}"></span>
    ${repChip(draft.rep,'data-rep="1"')}${timeChip(draft.time,'timeIn','d')}
-   ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div></div>
+   ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div>${tpSlot('d')}</div>
   <div class="hdr"><b role="heading" aria-level="2">Au quotidien</b><button class="hdrbtn" data-act="adddaily" aria-label="Ajouter au quotidien">Ajouter</button></div>
   <div class="group">${sessRow}${daily.map(dailyRow).join('')}${daily.length||hasSess?'':`<div class="empty"><b>Rien au quotidien</b>Ce que tu fais chaque jour revient ici et se décoche à minuit.</div>`}</div>
   <div class="hdr" role="heading" aria-level="2">Au programme</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}
@@ -763,7 +792,7 @@ function openSheet({title,left='Annuler',right,rightAct,body,commit,cancel}){
  sb.addEventListener('touchend',tend);sb.addEventListener('touchcancel',tend);
  head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);head.addEventListener('lostpointercapture',end);addEventListener('blur',end);
 }
-function closeSheet(instant,v=0,keepHist=false){if(!sheet)return;if(!keepHist&&sheetHist){sheetHist=false;try{if(history.state&&history.state.sdvSheet)history.back()}catch(e){}}const s=sheet;
+function closeSheet(instant,v=0,keepHist=false){if(!sheet)return;if(tp&&tp.w!=='d')tp=null;if(!keepHist&&sheetHist){sheetHist=false;try{if(history.state&&history.state.sdvSheet)history.back()}catch(e){}}const s=sheet;
  // any dismissal (drag, scrim, back, Escape, OK) keeps the edits; only the explicit Annuler reverts
  let changed=false;if(!s.settled&&s.commit){s.settled=true;try{changed=!!s.commit()}catch(e){}}
  sheet=null;edit=null;document.body.classList.remove('sheet-on');s.anim&&s.anim.stop();s.el.style.pointerEvents='none';s.sc.removeAttribute('data-act');setTimeout(()=>{s.sc.style.pointerEvents='none'},250);if(changed)render();
@@ -781,7 +810,7 @@ function qChips(){const r=quick.rep,d=r?'':quick.due,pick=d&&d!==today()&&d!==pl
   (r?'':`<button type="button" class="chip ${quick.prio==='h'?'on':''}" data-qprio="1" aria-pressed="${quick.prio==='h'}">! Prioritaire</button>`)}
 function quickBody(text=''){const t=quick.kind==='task';
  return `<div class="group"><textarea id="qIn" dir="auto" maxlength="${t?300:4000}" rows="${t?2:4}" enterkeyhint="${t?'done':'enter'}" placeholder="${t?'Que dois-tu faire ?':'Note ton idée…'}" aria-label="${t?'Texte de la tâche':'Texte de l\'idée'}">${esc(text)}</textarea></div>
-  ${t?`<div class="chips echips" id="qChips" style="margin-top:var(--sp-3)">${qChips()}</div>`:'<p class="ftr">La première ligne sert de titre.</p>'}
+  ${t?`<div class="chips echips" id="qChips" style="margin-top:var(--sp-3)">${qChips()}</div>${tpSlot('q')}`:'<p class="ftr">La première ligne sert de titre.</p>'}
   <div style="margin-top:var(--sp-4)">${seg('qk',[['task','Tâche'],['note','Idée']],quick.kind,'data-qk')}</div>
   <div style="margin-top:var(--sp-3)"><button class="btn ${text.trim()?'':'dis'}" id="qGo" data-act="quicksave">${t?'Ajouter la tâche':'Ajouter l\'idée'}</button></div>`}
 let qDraft=null;try{qDraft=JSON.parse(localStorage.getItem('sdv-draft')||'null')}catch(e){}
@@ -789,7 +818,7 @@ function setDraft(d){qDraft=d&&d.text?d:null;try{qDraft?localStorage.setItem('sd
 const readQuick=()=>({kind:quick.kind,due:quick.due,prio:quick.prio,time:quick.time,rep:quick.rep,text:($('#qIn')?.value||'').trim()});
 function commitQuick(){const d=readQuick();if(d.text){setDraft(d);toast('Brouillon gardé pour le prochain +')}return false}
 function cancelQuick(){const d=readQuick();setDraft(null);if(d.text)toast('Brouillon effacé',()=>setDraft(d),'Rétablir')}
-function quickSheet(kind,daily){let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
+function quickSheet(kind,daily){if(tp&&tp.w!=='d')tp=null;let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
  const d=!kind&&qDraft;
  quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep}:{kind:kind||(tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:today(),prio:'m',time:'',rep:!!daily};
  openSheet({title:quick.kind==='task'?'Nouvelle tâche':'Nouvelle idée',body:quickBody(d?d.text:''),commit:commitQuick,cancel:cancelQuick});
@@ -807,12 +836,12 @@ const fmtLong=ts=>new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'n
 function eChips(){if(edit.kind==='daily')return timeChip(edit.time,'eTime','e');const d=edit.due,pick=d&&d!==today()&&d!==plusDays(1);
  return [['','Aucune'],[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-edue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
   `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="eDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+timeChip(edit.time,'eTime','e')}
-function rowSheet(kind,id){const hooks={commit:commitEdit,cancel:cancelEdit};
+function rowSheet(kind,id){if(tp&&tp.w!=='d')tp=null;const hooks={commit:commitEdit,cancel:cancelEdit};
  if(kind==='task'){const t=S.todos.items.find(x=>x.id===id);if(!t)return;edit={kind,id,due:t.due,time:t.time||'',st:t.done?'done':t.wip?'wip':'todo'};
   openSheet({...hooks,title:'Tâche',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="300" rows="2" aria-label="Texte de la tâche">${esc(t.text)}</textarea></div>
    <p class="ftr err" id="eErr" hidden>Écris quelque chose, ou supprime la tâche.</p>
    <div class="hdr" role="heading" aria-level="2">Statut</div>${(delete segPrev.est,seg('est',[['todo','À faire'],['wip','En cours'],['done','Faite']],edit.st,'data-est'))}
-   <div class="hdr" role="heading" aria-level="2">Échéance</div><div class="chips echips" id="eChips">${eChips()}</div>
+   <div class="hdr" role="heading" aria-level="2">Échéance</div><div class="chips echips" id="eChips">${eChips()}</div>${tpSlot('e')}
    <div class="group" style="margin-top:var(--sp-6)">
     <label class="cell"><span class="main">Prioritaire</span><input type="checkbox" class="switch" role="switch" id="ePrio" ${t.prio==='h'?'checked':''}></label></div>
    <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="edel">Supprimer la tâche</button></div>
@@ -821,7 +850,7 @@ function rowSheet(kind,id){const hooks={commit:commitEdit,cancel:cancelEdit};
   openSheet({...hooks,title:'Au quotidien',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="300" rows="2" aria-label="Texte">${esc(d.text)}</textarea></div>
    <p class="ftr err" id="eErr" hidden>Écris quelque chose, ou retire-le du quotidien.</p>
    <p class="ftr">Revient chaque jour et se décoche à minuit.</p>
-   <div class="hdr" role="heading" aria-level="2">Heure</div><div class="chips echips" id="eChips">${eChips()}</div>
+   <div class="hdr" role="heading" aria-level="2">Heure</div><div class="chips echips" id="eChips">${eChips()}</div>${tpSlot('e')}
    <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="edel">Retirer du quotidien</button></div>`})}
  else{const n=S.notes.items.find(x=>x.id===id);if(!n)return;edit={kind,id};
   openSheet({...hooks,title:'Idée',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="4000" rows="6" aria-label="Texte de l'idée">${esc(n.text)}</textarea></div>
@@ -876,32 +905,34 @@ function flip(fn){const rows=()=>document.querySelectorAll('#view .sw[data-id]')
 function collapse(el,done){if(RM){done();return}const h=el.offsetHeight;
  const a=el.animate([{height:h+'px'},{height:'0px'}],{duration:200,easing:EASE_OUT,fill:'forwards'});a.onfinish=done}
 
-// ---------- swipe rows (1:1 tracking, momentum projection, spring settle) ----------
-let sw=null,openRow=null,lastDrag=0;const REV=88;
-function rowSet(r,x){r.x=x;r.fg.style.transform=x?`translate3d(${x}px,0,0)`:'';const l=r.el.querySelector('.act.lead'),t=r.el.querySelector('.act.trail');if(l)l.style.opacity=x>0?1:0;if(t)t.style.opacity=x<0?1:0}
-function rowTo(r,to,v=0,done){r.anim&&r.anim.stop();r.anim=spring({from:r.x,to,v,response:.32,damping:v&&Math.abs(v)>300?.85:1,update:x=>rowSet(r,x),done})}
-function rowOf(el){if(!el._r)el._r={el,fg:el.querySelector('.fg'),x:0};return el._r}
-document.addEventListener('pointerdown',e=>{
- const fg=e.target.closest('.sw .fg');
- if(openRow&&(!fg||fg.parentNode!==openRow.el)&&!e.target.closest('.act')){rowTo(openRow,0);openRow=null}
- if(!fg||e.button>0||sw)return;const r=rowOf(fg.parentNode);r.anim&&r.anim.stop();
- sw={r,sx:e.clientX,sy:e.clientY,x0:r.x,dec:null,hist:[{x:e.clientX,t:e.timeStamp}],id:e.pointerId};
-});
-document.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.sx,dy=e.clientY-sw.sy;
- if(!sw.dec){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){sw.dec='h';sw.sx=e.clientX;try{sw.r.fg.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>10){sw=null;return}else return}
- let x=sw.x0+e.clientX-sw.sx;const hasLead=!!sw.r.el.querySelector('.act.lead');if(x>0&&!hasLead)x=rubber(x,120);
- rowSet(sw.r,x);sw.hist.push({x:e.clientX,t:e.timeStamp});sw.hist=sw.hist.filter(p=>e.timeStamp-p.t<90);
-});
-function swEnd(){if(!sw)return;const s=sw;sw=null;if(s.dec!=='h')return;lastDrag=Date.now();
- const r=s.r,v=velocity(s.hist),W=r.el.offsetWidth,proj=r.x+project(v),hasLead=!!r.el.querySelector('.act.lead');
- if(proj<-W*.55){rowTo(r,-W-20,v,()=>collapse(r.el,()=>doAct('del',r.el.dataset.kind,r.el.dataset.id)));openRow=null}
- else if(proj<-44){rowTo(r,-REV,v);openRow=r}
- else if(hasLead&&proj>W*.45){tick();rowTo(r,0,v);openRow=null;setTimeout(()=>doAct(r.el.dataset.kind==='note'?'pin':'wip',r.el.dataset.kind,r.el.dataset.id),180)}
- else if(hasLead&&proj>44){rowTo(r,REV,v);openRow=r}
- else{rowTo(r,0,v);openRow=null}}
-const swEndFor=e=>{if(sw&&e.pointerId===sw.id)swEnd()};
-document.addEventListener('pointerup',swEndFor);document.addEventListener('pointercancel',swEndFor);document.addEventListener('lostpointercapture',swEndFor,true);addEventListener('blur',()=>{if(sw){const s=sw;if(s.dec==='h')swEnd();else sw=null}});
-document.addEventListener('click',e=>{if(Date.now()-lastDrag<300&&e.target.closest('.sw .fg')){e.stopPropagation();e.preventDefault()}},true);
+
+// ---------- long press on a row: Modifier / Supprimer ----------
+let lpRow=null,ctxOpen=null,lpAt=0;
+function closeCtx(){if(!ctxOpen)return;const c=ctxOpen;ctxOpen=null;c.sw.classList.remove('ctxon');c.wrap.remove()}
+function ctxMenu(sw){closeCtx();const kind=sw.dataset.kind,id=sw.dataset.id,n=kind==='note'?S.notes.items.find(x=>x.id===id):null;
+ const wrap=document.createElement('div');wrap.className='ctxw';
+ wrap.innerHTML=`<div class="ctxscrim" data-ctx="x"></div><div class="ctx" role="menu" aria-label="Actions">
+  <button role="menuitem" data-ctx="edit">Modifier${ic('edit')}</button>${n?`<button role="menuitem" data-ctx="pin">${n.pin?'Désépingler':'Épingler'}${ic('pin')}</button>`:''}
+  <button role="menuitem" class="danger" data-ctx="del">Supprimer${ic('trash')}</button></div>`;
+ document.body.appendChild(wrap);const m=wrap.querySelector('.ctx'),r=sw.getBoundingClientRect(),mh=m.offsetHeight,mw=m.offsetWidth;
+ const floor=innerHeight-(document.querySelector('.dock')?.offsetHeight||0)-8;let top=r.bottom+6,o='top right';
+ if(top+mh>floor){top=r.top-mh-6;o='bottom right'}top=Math.max(8,top);
+ m.style.top=top+'px';m.style.left=Math.max(8,Math.min(r.right-mw-8,innerWidth-mw-8))+'px';m.style.setProperty('--ctx-o',o);
+ sw.classList.add('ctxon');ctxOpen={wrap,sw,kind,id};m.querySelector('button').focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{if(ctxOpen)return;const fg=e.target.closest('.sw .fg');if(!fg||e.button>0||e.target.closest('.chk'))return;
+ const sw=fg.parentNode;clearTimeout(lpRow&&lpRow.t);lpRow={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpRow=null;lpAt=Date.now();tick();ctxMenu(sw)},450)}});
+const lpStop=()=>{if(lpRow){clearTimeout(lpRow.t);lpRow=null}};
+document.addEventListener('pointermove',e=>{if(lpRow&&Math.hypot(e.clientX-lpRow.x,e.clientY-lpRow.y)>8)lpStop()});
+document.addEventListener('pointerup',lpStop);document.addEventListener('pointercancel',lpStop);
+addEventListener('scroll',()=>{lpStop();closeCtx()},{passive:true,capture:true});addEventListener('resize',closeCtx);
+// Android fires contextmenu on a long press; a right click on desktop opens the same menu
+document.addEventListener('contextmenu',e=>{const sw=e.target.closest('.sw');if(!sw)return;e.preventDefault();if(ctxOpen||Date.now()-lpAt<800)return;lpStop();lpAt=Date.now();ctxMenu(sw)});
+// the release that ends a long press must not open the row
+document.addEventListener('click',e=>{if(Date.now()-lpAt<600&&(e.target.closest('.sw')||e.target.closest('.ctxscrim'))){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-ctx]');if(!c||!ctxOpen)return;const {kind,id}=ctxOpen,v=c.dataset.ctx;closeCtx();
+ if(v==='edit')rowSheet(kind,id);else if(v==='del')doAct('del',kind,id);else if(v==='pin')doAct('pin',kind,id)});
+document.addEventListener('keydown',e=>{if(!ctxOpen)return;if(e.key==='Escape'){const sw=ctxOpen.sw;closeCtx();sw.querySelector('.rowbtn')?.focus()}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const b=[...ctxOpen.wrap.querySelectorAll('[role=menuitem]')],k=b.indexOf(document.activeElement);b[(k+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus();e.preventDefault()}});
 
 // ---------- actions ----------
 function doAct(act,kind,id){
@@ -914,7 +945,11 @@ document.addEventListener('click',ev=>{
  const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const es=ev.target.closest('[data-est]');if(es&&edit){edit.st=es.dataset.est;const g=es.closest('.seg'),bs=[...g.querySelectorAll('button')];g.dataset.to=bs.indexOf(es);bs.forEach(b=>{b.classList.toggle('on',b===es);b.setAttribute('aria-pressed',b===es)});segGo(g);return}
- const nt=ev.target.closest('[data-notime]');if(nt){const w=nt.dataset.notime;if(w==='q'&&sheet){quick.time='';$('#qChips').innerHTML=qChips();$('#qIn').focus()}else if(w==='e'&&edit){edit.time='';$('#eChips').innerHTML=eChips()}else if(w==='d'){draft.time='';render();$('#taskIn').focus()}return}
+ const tpk=ev.target.closest('[data-tpick]');if(tpk){const w=tpk.dataset.tpick;if(tp&&tp.w===w)tp=null;else{const c=tpCur(w);tp={w,h:c?+c.slice(0,2):null,m:c?+c.slice(3):0}}tpRender(w);if(tp)$('#tp-'+w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return}
+ const tph=ev.target.closest('[data-tph]');if(tph&&tp){tp.h=+tph.dataset.tph;tpRender(tp.w);return}
+ const tpm=ev.target.closest('[data-tpm]');if(tpm&&tp){tp.m=+tpm.dataset.tpm;tpRender(tp.w);return}
+ const tpx=ev.target.closest('[data-tpx]');if(tpx&&tp){const w=tp.w,v=tp.h==null?null:String(tp.h).padStart(2,'0')+':'+String(tp.m).padStart(2,'0');tp=null;if(tpx.dataset.tpx==='1'&&v)tpSet(w,v);else tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});return}
+ const nt=ev.target.closest('[data-notime]');if(nt){const w=nt.dataset.notime;if(tp&&tp.w===w)tp=null;tpRender(w);if(w==='q'&&sheet){quick.time='';$('#qChips').innerHTML=qChips();$('#qIn').focus()}else if(w==='e'&&edit){edit.time='';$('#eChips').innerHTML=eChips()}else if(w==='d'){draft.time='';render();$('#taskIn').focus()}return}
  const qd=ev.target.closest('[data-qdue]');if(qd&&sheet){quick.due=!quick.rep&&quick.due===qd.dataset.qdue?'':qd.dataset.qdue;quick.rep=false;$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
  if(ev.target.closest('[data-qrep]')&&sheet){quick.rep=!quick.rep;if(!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
  if(ev.target.closest('[data-rep]')){draft.rep=!draft.rep;if(!draft.rep&&!draft.due)draft.due=today();render();$('#taskIn').focus();return}
@@ -931,8 +966,8 @@ document.addEventListener('click',ev=>{
  else if(act==='dtoggle'){if(a.dataset.busy)return;const k=today(),L=S.todos.dailyDone[k]||[],was=L.includes(id);a.dataset.busy='1';S.todos.dailyDone[k]=was?L.filter(x=>x!==id):[...L,id];justDone=was?null:id;save('todos');
   if(!was){a.classList.add('on');a.closest('.sw')?.classList.add('striking');tick();setTimeout(()=>flip(render),RM?0:300)}else flip(render)}
  else if(act==='adddaily')quickSheet('task',true);
- else if(act==='del'){doAct('del',a.dataset.kind,id);openRow=null}
- else if(act==='wip'||act==='pin'){if(openRow){rowTo(openRow,0);openRow=null}doAct(act,null,id)}
+ else if(act==='del')doAct('del',a.dataset.kind,id);
+ else if(act==='wip'||act==='pin')doAct(act,null,id);
  else if(act==='cleardone'){const kept=S.todos.items.filter(x=>!x.done||doneToday(x)),gone=S.todos.items.filter(x=>x.done&&!doneToday(x)),all=S.todos.items.slice();S.todos.items=kept;save('todos');render();toast(gone.length+' tâche'+(gone.length>1?'s':'')+' effacée'+(gone.length>1?'s':''),()=>{S.todos.items=all;save('todos');render()})}
  else if(act==='openrow')rowSheet(a.dataset.kind,id);
  else if(act==='esave')saveEdit();
@@ -968,7 +1003,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id
 });
 document.addEventListener('focusin',ev=>{if(ev.target.id==='taskIn'){const c=$('#chips');if(c)c.hidden=false}});
 // chips under the inline task field fold away when the field is left empty with default options
-document.addEventListener('focusout',ev=>{if(ev.target.id!=='taskIn')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#chips,#ftask'))return;const v=$('#taskIn');if(v&&!v.value&&draft.due===today()&&draft.prio!=='h'&&!draft.time&&!draft.rep){const c=$('#chips');if(c)c.hidden=true}},200)});
+document.addEventListener('focusout',ev=>{if(ev.target.id!=='taskIn')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#chips,#ftask'))return;const v=$('#taskIn');if(v&&!v.value&&draft.due===today()&&draft.prio!=='h'&&!draft.time&&!draft.rep&&!(tp&&tp.w==='d')){const c=$('#chips');if(c)c.hidden=true}},200)});
 {const fab=$('.fab');let lpT=null,lp=false;
  fab.addEventListener('pointerdown',()=>{lp=false;clearTimeout(lpT);lpT=setTimeout(()=>{lp=true;tick();quickSheet('note')},450)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>fab.addEventListener(t,()=>clearTimeout(lpT)));
@@ -985,11 +1020,7 @@ const touch=matchMedia('(pointer:coarse)');
 document.addEventListener('focusin',ev=>{if(touch.matches&&ev.target.matches&&ev.target.matches(TEXT))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches(TEXT)))document.body.classList.remove('typing')},0));
 document.addEventListener('change',ev=>{if(ev.target.id==='restoreIn'){const f=ev.target.files&&ev.target.files[0];if(f)restoreData(f);return}if(ev.target.id==='qDue'&&sheet){quick.due=ev.target.value||'';quick.rep=false;$('#qChips').innerHTML=qChips();return}if(ev.target.id==='eDue'&&edit){edit.due=ev.target.value||'';$('#eChips').innerHTML=eChips();return}if(ev.target.id==='dueIn'){draft.due=ev.target.value||'';draft.rep=false;render();$('#taskIn')?.focus();return}
- // picking a time on an undated task dates it today
- const tv=isTime(ev.target.value)?ev.target.value:'';
- if(ev.target.id==='qTime'&&sheet){quick.time=tv;if(tv&&!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips();return}
- if(ev.target.id==='eTime'&&edit){edit.time=tv;if(tv&&edit.kind==='task'&&!edit.due)edit.due=today();$('#eChips').innerHTML=eChips();return}
- if(ev.target.id==='timeIn'){draft.time=tv;if(tv&&!draft.rep&&!draft.due)draft.due=today();render();$('#taskIn')?.focus()}});
+});
 document.addEventListener('pointerup',ev=>{const sl=ev.target.closest&&ev.target.closest('input[data-sl].unset');if(sl)setTimeout(()=>{if(sl.classList.contains('unset'))sl.dispatchEvent(new Event('input',{bubbles:true}))},0)});
 document.addEventListener('input',ev=>{
  const sl=ev.target.closest('[data-sl]');
