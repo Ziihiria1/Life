@@ -90,12 +90,14 @@ Weights: 400 body · 500 labels · 600 emphasis · 700 titles. Numbers that chan
 | `--dur-press` | 100 ms | Press scale, slider knob |
 | `--dur-fast` | 180 ms | Colour/opacity state changes, check fill |
 | `--dur-base` | 250 ms | Seg thumb, switch, strike-through, counter tick |
-| `--dur-slow` | 420 ms | Progress bar, "Journée bouclée" arrival |
-| `--dur-draw` | 900 ms | Ring draw on opening Vie (once per visit) |
+| `--dur-slow` | 420 ms | "Journée bouclée" arrival |
+| `--dur-draw` | 600 ms | Ring draw, first opening of Vie per session only, rings staggered 50 ms outside-in |
 | `--ease-out` | cubic-bezier(.16,1,.3,1) | Arrivals (thumb, toast, check glyph) |
 | `--ease-standard` | cubic-bezier(.2,.8,.2,1) | Everything else |
 
-Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; damping 0.8 only after a flick) that hands off finger velocity. No overshoot curves in CSS. Everything is disabled under `prefers-reduced-motion`.
+Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; damping 0.8 only after a flick) that hands off finger velocity. No overshoot curves in CSS. Under `prefers-reduced-motion` (followed live), movement is removed and fades stay: sheets fade in 150 ms, the counter fades, transitions keep only opacity and colour.
+
+List motion: a completed task is struck through in place (250 ms) before the list re-renders; rows that change place glide there (FLIP, transform, 280 ms `--ease-out`); a swiped-away row closes its height in 200 ms; a restored row fades in. The day progress bar moves with `transform` (300 ms) from its previous value. Press depth: 0.94–0.97. Sheets can also be dragged down from their content when it is scrolled to the top.
 
 ## 3. Components
 
