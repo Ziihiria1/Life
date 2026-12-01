@@ -160,6 +160,9 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 /* ---------- section headers & footers ---------- */
 .hdr{font-size:var(--fs-title-3);line-height:var(--lh-title-3);font-weight:var(--fw-bold);letter-spacing:var(--track-title);margin:var(--section-gap) var(--sp-1) var(--sp-2);display:flex;align-items:baseline;gap:var(--sp-2)}
 .hdr b{font-weight:inherit}
+.daily .rowbtn{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--sp-3)}
+.daily .tx{flex:1;min-width:0}
+.dtime{flex:none;font-size:var(--fs-subhead);color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .hdr .hdrbtn{margin:-10px calc(-1*var(--sp-1)) -10px auto;min-height:44px;padding:0 var(--sp-1);font-size:var(--fs-body);font-weight:var(--fw-regular);letter-spacing:var(--track-body);color:var(--tint)}
 .hdr span{margin-left:auto;font-size:var(--fs-subhead);font-weight:var(--fw-regular);color:var(--text-secondary);letter-spacing:var(--track-body)}
 .hdr2{font-size:var(--fs-subhead);font-weight:var(--fw-semibold);color:var(--text-secondary);margin:var(--sp-4) var(--sp-1) var(--sp-1-5);letter-spacing:var(--track-body)}
@@ -258,6 +261,11 @@ label.cell{cursor:pointer}
 .tp-act{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-3)}
 .tp-act button{min-height:44px;padding:0 var(--sp-4);border-radius:var(--r-full);font-size:var(--fs-body);font-weight:var(--fw-semibold);color:var(--tint)}
 .tp-act .tp-ok{background:var(--tint);color:var(--text-on-tint)}
+.tp-pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
+.tp-pre button{min-height:44px;border-radius:var(--r-full);background:var(--fill);color:var(--text);font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.tp-pre button.on{background:var(--tint);color:var(--text-on-tint);font-weight:var(--fw-semibold)}
+.tp-act .tp-more{margin-right:auto;padding-left:0}
+.tp-pre+.tp-act{margin-top:var(--sp-2)}
 .tp-act .tp-ok:disabled{opacity:.4}
 
 /* ---------- buttons ---------- */
@@ -608,15 +616,20 @@ function sortDay(a){const rk=t=>(t.wip||t.wasWip)?0:(t.due&&t.due<today())?1:2;
 const dailyOn=id=>(S.todos.dailyDone[today()]||[]).includes(id);
 function dailyRow(d){const on=dailyOn(d.id);
  return swipeRow('daily',d.id,null,`<button class="chk ${on?'on':''}" data-act="dtoggle" data-id="${esc(d.id)}" aria-label="${on?'Décocher':'Fait aujourd\'hui'}">${ic('check')}</button>
-  <button class="main rowbtn" data-act="openrow" data-kind="daily" data-id="${esc(d.id)}" aria-label="${esc(d.text)}${d.time?', à '+esc(d.time):''}, tous les jours${on?', fait aujourd\'hui':''}. Ouvrir la fiche"><span class="tx" dir="auto"><span class="st">${esc(d.text)}</span></span>${d.time?`<small>${esc(d.time)}</small>`:''}</button>`,'task '+(on?'done':'')+(on&&justDone===d.id?' justdone':''))}
+  <button class="main rowbtn" data-act="openrow" data-kind="daily" data-id="${esc(d.id)}" aria-label="${esc(d.text)}${d.time?', à '+esc(d.time):''}, tous les jours${on?', fait aujourd\'hui':''}. Ouvrir la fiche"><span class="tx" dir="auto"><span class="st">${esc(d.text)}</span></span>${d.time?`<span class="dtime">${esc(d.time)}</span>`:''}</button>`,'task daily '+(on?'done':'')+(on&&justDone===d.id?' justdone':''))}
 const timeChip=(t,id,w)=>`<button type="button" class="chip ${t?'on':''}" id="${id}" data-tpick="${w}" aria-expanded="${!!(tp&&tp.w===w)}" aria-label="${t?'Heure : '+esc(t)+'. Changer':'Choisir une heure'}">${t?esc(t):'Heure…'}</button>${t?`<button type="button" class="chip" data-notime="${w}">Sans heure</button>`:''}`;
 // time picker shown in place under the chips: hour grid, 5-minute grid, Annuler / Définir
 let tp=null;
 const tpCur=w=>w==='d'?draft.time:w==='q'?quick.time:(edit&&edit.time)||'';
-function tpBody(){const {h,m}=tp,two=v=>String(v).padStart(2,'0');
- return `<div class="tp" role="group" aria-label="Choisir une heure"><div class="tp-now" aria-live="polite">${h==null?'--':two(h)}:${two(m)}</div>
-  <div class="tp-lbl">Heure</div><div class="tp-grid">${Array.from({length:24},(_,i)=>`<button type="button" class="${i===h?'on':''}" data-tph="${i}" aria-pressed="${i===h}">${two(i)}</button>`).join('')}</div>
-  <div class="tp-lbl">Minutes</div><div class="tp-grid">${Array.from({length:12},(_,i)=>i*5).map(v=>`<button type="button" class="${v===m?'on':''}" data-tpm="${v}" aria-pressed="${v===m}">${two(v)}</button>`).join('')}</div>
+const two=v=>String(v).padStart(2,'0');
+// next round hour, then noon, early evening, evening; one tap sets the time
+function tpPresets(){const n=new Date().getHours()+1,out=[];for(const h of [n,12,18,20])if(h<24&&!out.includes(h))out.push(h);if(out.length<4&&!out.includes(8))out.unshift(8);return out.slice(0,4).sort((a,b)=>a-b).map(h=>two(h)+':00')}
+function tpBody(){const {h,m}=tp,cur=h==null?'':two(h)+':'+two(m??0);
+ if(!tp.full)return `<div class="tp" role="group" aria-label="Choisir une heure"><div class="tp-pre">${tpPresets().map(v=>`<button type="button" class="${v===cur?'on':''}" data-tpv="${v}" aria-pressed="${v===cur}">${v}</button>`).join('')}</div>
+  <div class="tp-act"><button type="button" class="tp-more" data-tpfull="1">Autre heure…</button><button type="button" data-tpx="0">Annuler</button></div></div>`;
+ return `<div class="tp" role="group" aria-label="Choisir une heure"><div class="tp-now" aria-live="polite">${h==null?'--':two(h)}:${m==null?'--':two(m)}</div>
+  <div class="tp-lbl" id="tpH">Heure</div><div class="tp-grid" role="group" aria-labelledby="tpH">${Array.from({length:24},(_,i)=>`<button type="button" class="${i===h?'on':''}" data-tph="${i}" aria-pressed="${i===h}" aria-label="${i} h">${two(i)}</button>`).join('')}</div>
+  <div class="tp-lbl" id="tpM">Minutes</div><div class="tp-grid" role="group" aria-labelledby="tpM">${Array.from({length:12},(_,i)=>i*5).map(v=>`<button type="button" class="${v===m?'on':''}" data-tpm="${v}" aria-pressed="${v===m}" aria-label="${v} minutes">${two(v)}</button>`).join('')}</div>
   <div class="tp-act"><button type="button" data-tpx="0">Annuler</button><button type="button" class="tp-ok" data-tpx="1" ${h==null?'disabled':''}>Définir</button></div></div>`}
 const tpSlot=w=>`<div class="tpslot" id="tp-${w}">${tp&&tp.w===w?tpBody():''}</div>`;
 function tpRender(w){document.body.classList.toggle('tp-on',!!tp);const el=$('#tp-'+w);if(el)el.innerHTML=tp&&tp.w===w?tpBody():'';fabSoon();const c=$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w]);if(c)c.setAttribute('aria-expanded',!!(tp&&tp.w===w))}
@@ -653,8 +666,8 @@ function vTodos(){
    <span class="chip ${pick?'on':''}">${pick?esc(fmtDate(due)):'Date…'}<input type="date" id="dueIn" aria-label="Choisir une date" value="${esc(pick?due:'')}"></span>
    ${repChip(draft.rep,'data-rep="1"')}${timeChip(draft.time,'timeIn','d')}
    ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div>${tpSlot('d')}</div>
-  <div class="hdr"><b role="heading" aria-level="2">Au quotidien</b><button class="hdrbtn" data-act="adddaily" aria-label="Ajouter au quotidien">Ajouter</button></div>
-  <div class="group">${sessRow}${daily.map(dailyRow).join('')}${daily.length||hasSess?'':`<div class="empty"><b>Rien au quotidien</b>Ce que tu fais chaque jour revient ici et se décoche à minuit.</div>`}</div>
+  <div class="hdr" role="heading" aria-level="2">Au quotidien</div>
+  <div class="group">${sessRow}${daily.map(dailyRow).join('')}${daily.length||hasSess?'':`<div class="empty"><b>Rien au quotidien</b>Choisis « Tous les jours » en ajoutant une tâche : elle revient ici chaque matin.</div>`}</div>
   <div class="hdr" role="heading" aria-level="2">Au programme</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}
    ${dayT.length?'':`<div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute une tâche juste au-dessus.'}</div>`}</div>
   ${complete?'<p class="ftr">Tout ce qui était prévu est fait. Les tâches cochées restent visibles jusqu\'à minuit.</p>':''}
@@ -955,10 +968,12 @@ document.addEventListener('click',ev=>{
  const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const es=ev.target.closest('[data-est]');if(es&&edit){edit.st=es.dataset.est;const g=es.closest('.seg'),bs=[...g.querySelectorAll('button')];g.dataset.to=bs.indexOf(es);bs.forEach(b=>{b.classList.toggle('on',b===es);b.setAttribute('aria-pressed',b===es)});segGo(g);return}
- const tpk=ev.target.closest('[data-tpick]');if(tpk){const w=tpk.dataset.tpick;if(tp&&tp.w===w)tp=null;else{const c=tpCur(w);tp={w,h:c?+c.slice(0,2):null,m:c?+c.slice(3):0}}tpRender(w);if(tp)$('#tp-'+w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return}
+ const tpk=ev.target.closest('[data-tpick]');if(tpk){const w=tpk.dataset.tpick;if(tp&&tp.w===w)tp=null;else{const c=tpCur(w);tp={w,h:c?+c.slice(0,2):null,m:c?+c.slice(3):null,full:false}}tpRender(w);if(tp)$('#tp-'+w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return}
+ const tpv=ev.target.closest('[data-tpv]');if(tpv&&tp){const w=tp.w;tp=null;tpSet(w,tpv.dataset.tpv);tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});return}
+ if(ev.target.closest('[data-tpfull]')&&tp){tp.full=true;tpRender(tp.w);$('#tp-'+tp.w+' .tp-grid button')?.focus({preventScroll:true});$('#tp-'+tp.w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return}
  const tph=ev.target.closest('[data-tph]');if(tph&&tp){tp.h=+tph.dataset.tph;tpRender(tp.w);return}
  const tpm=ev.target.closest('[data-tpm]');if(tpm&&tp){tp.m=+tpm.dataset.tpm;tpRender(tp.w);return}
- const tpx=ev.target.closest('[data-tpx]');if(tpx&&tp){const w=tp.w,v=tp.h==null?null:String(tp.h).padStart(2,'0')+':'+String(tp.m).padStart(2,'0');tp=null;if(tpx.dataset.tpx==='1'&&v)tpSet(w,v);else tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});return}
+ const tpx=ev.target.closest('[data-tpx]');if(tpx&&tp){const w=tp.w,v=tp.h==null?null:two(tp.h)+':'+two(tp.m??0);tp=null;if(tpx.dataset.tpx==='1'&&v)tpSet(w,v);else tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});return}
  const nt=ev.target.closest('[data-notime]');if(nt){const w=nt.dataset.notime;if(tp&&tp.w===w)tp=null;tpRender(w);if(w==='q'&&sheet){quick.time='';$('#qChips').innerHTML=qChips();$('#qIn').focus()}else if(w==='e'&&edit){edit.time='';$('#eChips').innerHTML=eChips()}else if(w==='d'){draft.time='';render();$('#taskIn').focus()}return}
  const qd=ev.target.closest('[data-qdue]');if(qd&&sheet){quick.due=!quick.rep&&quick.due===qd.dataset.qdue?'':qd.dataset.qdue;quick.rep=false;$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
  if(ev.target.closest('[data-qrep]')&&sheet){quick.rep=!quick.rep;if(!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
