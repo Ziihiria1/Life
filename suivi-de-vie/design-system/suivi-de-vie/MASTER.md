@@ -1,0 +1,153 @@
+# Suivi de vie — UI system (MASTER)
+
+Source of truth for every screen of the app. Page files in `pages/` may override a rule for one screen only; none exist yet.
+Implementation: the `:root` block at the top of the `<style>` in `suivi-de-vie.html` (mirrored in `system.css`).
+Product context and binding decisions: `PRODUCT.md`.
+
+## 1. Principles
+
+1. **Native idiom.** Apple / iOS language: large titles, inset grouped lists, glass tab bar, bottom sheets, swipe actions with button alternatives. Light mode only, by the owner's decision.
+2. **Capture first.** Adding a task or an idea is reachable in one tap from every screen (inline row on Aujourd'hui, "+" everywhere).
+3. **Forgiving.** Every destructive or bulk action is undoable for 5 s through the toast. No confirmation dialogs.
+4. **One-handed.** Primary actions sit in the thumb zone. Every target is 44 px or larger, even when the drawn mark is smaller.
+5. **Calm recognition.** Motion confirms an action and never decorates. Completion moments scale with rarity: task < day < week.
+
+## 2. Token architecture
+
+Three layers. **Components read layers 2 and 3 only.** A raw hex, px colour or duration inside a component rule is a defect.
+
+| Layer | Purpose | Examples |
+|---|---|---|
+| 1 · Primitive | Raw palette and scales | `--gray-600`, `--indigo-500`, `--sp-4`, `--r-md`, `--fs-body`, `--dur-base` |
+| 2 · Semantic | Roles | `--text-secondary`, `--surface`, `--tint`, `--danger-text`, `--cat-sport` |
+| 3 · Component | Per-component settings | `--cell-pad-y`, `--btn-h`, `--chip-h`, `--dockh`, `--sheet-radius` |
+
+### 2.1 Colour roles (all text pairs measured on white `#fff` and on `--bg #f2f2f7`)
+
+| Role | Value | Use | Contrast |
+|---|---|---|---|
+| `--text` | #000 | Primary text | 21:1 |
+| `--text-secondary` | #6c6c70 | Dates, subtitles, footnotes, counts | 5.2:1 / 4.7:1 |
+| `--text-placeholder` | #737378 | Placeholders on white | 4.7:1 |
+| `--text-placeholder-on-fill` | #636368 | Search placeholder on grey fill | 4.7:1 |
+| `--control-border` | #8e8e93 | Checkbox ring, chevrons | 3.3:1 (non-text) |
+| `--tint` | #5856d6 | Actions, selection, links, focus ring | 5.6:1 |
+| `--danger-text` | #d70015 | "en retard", "Supprimer", errors | 5.4:1 |
+| `--success-strong` | #1f7a35 | "Journée bouclée", planned-session ring, white-on-green button | 5.4:1 |
+| `--success-text` | #1f7a35 | Session meta line | 5.4:1 |
+| `--warning-text` | #c75100 | "!" priority, pin, offline cloud | 4.6:1 |
+| `--danger` / `--success` / `--warning` | iOS system red / green / orange | **Fills only**, never text | — |
+| `--cat-loisirs` / `--cat-famille` / `--cat-sport` | purple / orange / green | Life rings and legend dots only | decorative |
+| `--surface`, `--surface-hover`, `--surface-pressed` | #fff, #f7f7fa, #e5e5ea | Cell states | — |
+| `--fill`, `--fill-strong` | grey 12 % / 20 % | Controls, tracks, chips | — |
+| `--separator` | rgba(60,60,67,.18) | Hairlines (0.5 px) | — |
+
+**Rule:** colour never carries meaning alone. "En retard" is written in words, priority shows "!", and each ring has a legend row with its values.
+
+### 2.2 Spacing — 4-pt scale
+
+`--sp-1 4 · --sp-2 8 · --sp-3 12 · --sp-4 16 · --sp-5 20 · --sp-6 24 · --sp-8 32 · --sp-10 40`, plus the optical half-steps `--sp-0-5 2` and `--sp-1-5 6`.
+
+| Relationship | Token |
+|---|---|
+| Inside a cell (icon ↔ text) | `--sp-3` |
+| Cell padding | `--cell-pad-y 12` / `--cell-pad-x 16` |
+| Page gutter | `--gutter` = max(16, safe-area) |
+| Between related groups | `--sp-3`–`--sp-4` |
+| Before a section header | `--section-gap 24` |
+| Before a reference section (Programme) | `--section-gap-lg 40` |
+
+Legacy values kept deliberately: 10 px for the dock gap and the seg-control padding, 14 px for chip x-padding and the toast gap. Each is a component constant; do not reuse them elsewhere.
+
+### 2.3 Type — iOS text styles, in rem
+
+Sizes are in rem so the browser and system text-size settings scale them.
+
+| Style | Size | Use |
+|---|---|---|
+| Large title | 2.125rem (34) bold, −0.025em | Screen title |
+| Title 2 | 1.375rem (22) bold | Session title |
+| Title 3 | 1.25rem (20) bold | Section header (`.hdr`), legend value |
+| Body / Headline | 1.0625rem (17) regular / semibold | Rows, inputs, buttons |
+| Subhead | 0.9375rem (15) | Secondary lines, chips, counters, toast |
+| Footnote | 0.8125rem (13) | Date line, footers, seg labels, week letters |
+| Caption 1 | 0.75rem (12) | Exercise field labels |
+| Caption 2 | 0.6875rem (11) | Tab labels (floor: nothing smaller) |
+
+Weights: 400 body · 500 labels · 600 emphasis · 700 titles. Numbers that change or align use `tabular-nums`.
+
+### 2.4 Shape, elevation, layers
+
+- **Radius:** `--r-xs 7` (seg thumb) · `--r-sm 10` (search, focus) · `--r-md 14` (groups, buttons) · `--r-lg 22` (sheet) · `--r-full` (chips, pills, dock).
+- **Elevation:** `--shadow-control` (seg thumb) · `--shadow-knob` (slider) · `--shadow-float` (glass dock) · `--shadow-sheet`. Shadows only mark something that floats.
+- **Glass** (`backdrop-filter`) is reserved for UI floating over scrolling content: the dock, the collapsing nav bar, the toast and the sticky session action. Each falls back to an opaque surface under `prefers-reduced-transparency`.
+- **z-index ladder:** raised 1 · sticky 2 · navbar 15 · dock 20 · scrim 30 · sheet 31 · toast 40. No other values.
+
+### 2.5 Motion
+
+| Token | Value | Use |
+|---|---|---|
+| `--dur-press` | 100 ms | Press scale, slider knob |
+| `--dur-fast` | 180 ms | Colour/opacity state changes, check fill |
+| `--dur-base` | 250 ms | Seg thumb, switch, strike-through, counter tick |
+| `--dur-slow` | 420 ms | Progress bar, "Journée bouclée" arrival |
+| `--dur-draw` | 900 ms | Ring draw on opening Vie (once per visit) |
+| `--ease-out` | cubic-bezier(.16,1,.3,1) | Arrivals (thumb, toast, check glyph) |
+| `--ease-standard` | cubic-bezier(.2,.8,.2,1) | Everything else |
+
+Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; damping 0.8 only after a flick) that hands off finger velocity. No overshoot curves in CSS. Everything is disabled under `prefers-reduced-motion`.
+
+## 3. Components
+
+| Component | Class | Rules |
+|---|---|---|
+| Large title | `.lt` | Date line (footnote, secondary) above title. Sync cloud on the right, 44 px hit area. |
+| Section header | `.hdr` / `.hdr2` | Title 3 with optional count on the right (subhead secondary). `.hdr2` is a quiet sub-label (date groups, pinned ideas). |
+| Grouped list | `.group` > `.cell` | White, `--r-md`, hairline separators inset 16 px. Single-line cells are 48 px or taller. The whole row is the tap target (`.rowbtn`). |
+| Swipe row | `.sw` > `.act` + `.fg` | Right swipe: En cours / Épingler (tint / warning). Left swipe: Supprimer (danger). The action buttons are `aria-hidden` and `tabindex=-1`: every action also exists in the row's sheet. |
+| Checkbox | `.chk` | 24 px drawn, 44 px hit. Tint when on. Completion draws the strike-through over 250 ms. |
+| Segmented control | `.seg` | `role=group`, buttons with `aria-pressed`. 37 px tall. The thumb slides with `--ease-out`. |
+| Chip | `.chip` | 36 px tall, full radius. "On" = tint fill and white text. A date chip overlays a native date input. |
+| Button | `.btn` | One primary per screen, 50 px, `--r-md`. `.done` = success-strong. `.dis` = 40 % opacity and no pointer events. |
+| Link button | `.link` | Sheet bar actions, 44 px tall. Right action is semibold. |
+| Switch | `.switch` | iOS 51×31. Green when on. `role=switch`. |
+| Sheet | `.sheet` | Grabber, then bar (Annuler / title / action). Spring in, drag or Android back to dismiss. Scrim 28 %. |
+| Toast | `.toast` | Dark glass pill above the dock, `role=status`. 1.8 s, or 5 s with "Annuler"/"Réessayer". Never steals focus. |
+| Dock | `.dock` | 4 labelled tabs plus a separate "+". `aria-current="page"` on the active tab. Compact (icons only, still labelled for screen readers) in landscape under 500 px tall. |
+| Progress | `.dayprog` / `.track` | 6 px track. Tint while in progress, success when complete. Counter in subhead with a semibold numeral. |
+| Week strip | `.week` / `.wd` | Exposed as a list with visually hidden full labels. Today is ringed in tint, planned days have a green ring, done days a green fill with a check. |
+| Rings | `.ring` | One ring per category (fixed: Loisirs, Famille, Sport). Solid arc = actual, pale arc and marker = target. Centre = équilibre. |
+
+## 4. Interaction rules
+
+- Feedback on press within 100 ms (`:active` scale or `--surface-pressed`).
+- Haptics: 8 ms tick for a completed item; the `[10,70,22]` pattern only when the day or the week closes.
+- Undo instead of confirm. The toast offers "Annuler" for 5 s after delete, clear and postpone.
+- Back gesture: every sheet pushes a history entry, so Android back closes the sheet, not the app.
+- Inputs: 17 px (no iOS zoom). Enter submits single-line captures; ideas keep Enter for new lines.
+- Empty states say what is missing and what to do next, in one line.
+
+## 5. Copy
+
+French, informal "tu", sentence case. Controls name their action ("Marquer comme faite", "Ajouter la tâche"). Counts are written as text ("3 sur 5 terminées"). No exclamation marks, except the "!" that marks priority.
+
+## 6. Do / Don't
+
+| Do | Don't |
+|---|---|
+| Add a semantic token when a new role appears | Put a raw hex, rgba or ms value in a component rule |
+| Use `--danger-text` for red words | Use `--danger` (#ff3b30) for text: 3.5:1 |
+| Space on the 4-pt scale | Invent 13 / 18 / 26 px gaps |
+| Give a new action a sheet path as well as a gesture | Ship a swipe-only or hover-only action |
+| Keep one primary button per screen | Add a second filled button beside it |
+| Celebrate rare milestones only | Animate routine taps beyond the check and strike |
+
+## 7. Accessibility checklist (verified at system level)
+
+- [x] Text ≥ 4.5:1, non-text controls ≥ 3:1 (table 2.1)
+- [x] Visible 2 px tint focus ring; inset on rows and tabs
+- [x] Targets ≥ 44 px (rows, checks, chips 36 px tall within 8 px gaps, links, cloud)
+- [x] Reduced motion, reduced transparency and increased contrast media queries
+- [x] Colour never alone (late, priority, rings, week)
+- [x] Live regions: counter (`role=status`) and toast
+- [ ] Not yet verified with TalkBack on a device

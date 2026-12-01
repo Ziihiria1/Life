@@ -1,0 +1,46 @@
+# Suivi de vie
+
+Application personnelle de suivi de vie, pensée pour le téléphone (style iOS, mode clair) :
+
+- **Aujourd'hui** : tâches du jour, en retard et en cours, séance de sport du jour, compteur « N sur M terminées », puis « À ne pas oublier », idées épinglées, « Plus tard », « Sans date ».
+- **Sport** : programme sur 7 jours, séance du jour, suivi de la semaine et série de semaines complètes.
+- **Vie** : cercle de vie à trois anneaux indépendants (Loisirs, Famille, Sport), valeur actuelle et cible.
+- **Idées** : carnet d'idées avec recherche et épinglage.
+
+Tout tient dans un seul fichier, `index.html`, sans dépendance ni étape de build.
+
+## Lancer l'app
+
+- **En local** : ouvrir `index.html` dans un navigateur.
+- **En ligne avec GitHub Pages** : *Settings → Pages → Build and deployment → Source : Deploy from a branch*, puis choisir la branche `main` et le dossier `/ (root)`. L'app est alors servie à `https://<utilisateur>.github.io/<dépôt>/`.
+
+## Où sont les données
+
+En dehors de claude.ai, les données sont enregistrées **dans le navigateur de l'appareil** (`localStorage`, clé `suivi-de-vie-v1`). Conséquences :
+
+- elles ne se synchronisent pas entre appareils ; l'icône de nuage barrée en haut à droite le rappelle ;
+- vider les données du site dans le navigateur les efface.
+
+La version publiée sur claude.ai utilise en plus la base de données de l'artifact pour synchroniser. Ce code est conservé dans `index.html` mais reste inactif ailleurs.
+
+## Contenu du dépôt
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | L'application complète : HTML, CSS et JavaScript |
+| `PRODUCT.md` | Contexte produit et décisions fixées (utilisateur, usages, contraintes, principes) |
+| `design-system/suivi-de-vie/MASTER.md` | Spécification du système UI : jetons, contrastes mesurés, composants, règles |
+| `design-system/suivi-de-vie/system.css` | Copie de référence de la feuille de style à jetons (la version en service est dans `index.html`) |
+
+## Modifier l'app
+
+Avant tout changement visuel, lire `design-system/suivi-de-vie/MASTER.md`. Les composants n'utilisent que des jetons sémantiques (`--text-secondary`, `--tint`, `--sp-4`…), jamais de valeur brute.
+
+Si tu modifies les jetons dans `index.html`, reporte la modification dans `system.css` : les deux doivent rester identiques.
+
+## Accessibilité
+
+- Contraste du texte d'au moins 4,5:1.
+- Cibles tactiles de 44 px ou plus.
+- Respect des réglages « réduire les animations », « réduire la transparence » et « augmenter le contraste ».
+- Toutes les actions sont accessibles sans geste de balayage.
