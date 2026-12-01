@@ -140,6 +140,9 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 .eph-mo{display:block;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-secondary);margin-top:var(--sp-0-5)}
 .eph .cloud{margin:0;background:var(--bg)}
 .eph .dayprog{margin:var(--sp-4) 0 0}
+.ephnote{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0 calc(-1*var(--sp-2));padding-top:var(--sp-2);border-top:.5px solid var(--separator);font-size:var(--fs-footnote);line-height:var(--lh-footnote);color:var(--text-secondary)}
+.ephnote span{flex:1}
+.ephnote .lnk{min-height:44px;padding:0 var(--sp-1);margin-right:calc(-1*var(--sp-1));font-size:var(--fs-subhead);font-weight:var(--fw-semibold);color:var(--tint)}
 .eph .dayprog .row{margin-bottom:var(--sp-1-5)}
 .segs{display:flex;gap:var(--sp-1)}
 .segs i{flex:1;height:6px;border-radius:var(--r-full);background:var(--fill);transition:background-color var(--dur-base) var(--ease-out)}
@@ -246,6 +249,9 @@ label.cell{cursor:pointer}
 .chips{display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding:0 var(--sp-4) var(--sp-3) 52px}
 .chips::-webkit-scrollbar{display:none}
 .chips>*{flex:none}
+.chips.cstack{display:block;overflow:visible}
+.crow{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.crow+.crow{margin-top:var(--sp-2)}
 .echips{padding:0 var(--sp-0-5);flex-wrap:wrap;overflow:visible}
 .chip{position:relative;font-size:var(--fs-subhead);padding:var(--sp-2) 14px;min-height:var(--chip-h);display:inline-flex;align-items:center;border-radius:var(--r-full);background:var(--fill);color:var(--text);white-space:nowrap;overflow:hidden}
 .chip.on{background:var(--tint);color:var(--text-on-tint)}
@@ -553,7 +559,7 @@ let persisted=false;
 function cloudBtn(){const st=online?'cloud':isLocal()?'local':'off';
  const icn=ic(st==='cloud'?'cloud':st==='local'?'phone':'cloudoff','fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"');
  const lbl=st==='cloud'?'Données synchronisées avec ton compte':st==='local'?(backupDue()?'Données sur ce téléphone, sauvegarde conseillée':'Données sur ce téléphone'):'Synchronisation impossible, données sur ce téléphone';
- return `<button id="cloud" class="cloud tap ${st==='off'?'off':''}" data-act="sync" aria-label="${lbl}">${icn}${st==='local'&&backupDue()?'<span class="badge"></span>':''}</button>`}
+ return `<button id="cloud" class="cloud tap ${st==='off'?'off':''}" data-act="sync" aria-label="${lbl}">${icn}</button>`}
 function dataSheet(){const lb=+S.prefs.lastBackup||0;
  const head=online?['Synchronisées avec ton compte','Une copie reste aussi sur ce téléphone.']:isLocal()?['Enregistrées sur ce téléphone',persisted?'Protégées contre l\'effacement automatique du navigateur.':'Le navigateur peut les effacer s\'il manque de place : garde une sauvegarde.']:['Synchronisation impossible','Tout reste enregistré sur ce téléphone.'];
  openSheet({title:'Tes données',left:'Fermer',body:`<div class="group"><div class="cell"><span class="main">${head[0]}<small>${head[1]}</small></span></div>${!online&&!isLocal()?'<button class="cell more" data-act="retrysync">Réessayer la synchronisation</button>':''}</div>
@@ -599,7 +605,9 @@ const segGo=s=>{const t=s.querySelector('.thumb');if(t)void t.offsetWidth;if(t)t
 function seg(key,items,cur,attr){const i=items.findIndex(x=>x[0]===cur);const from=segPrev[key]??i;segPrev[key]=i;
  return `<div class="seg" role="group" data-seg="${key}" data-to="${i}" style="--n:${items.length}"><span class="thumb" style="transform:translateX(${from*100}%)"></span>${items.map(([k,l])=>`<button type="button" class="${k===cur?'on':''}" ${attr}="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
 function ephSheet(prog){const d=new Date(),wd=d.toLocaleDateString('fr-FR',{weekday:'long'}),mo=d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
- return `<section class="eph" aria-label="Aujourd'hui"><div class="eph-top"><div><span class="eph-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><h1><span class="vh">Aujourd'hui, ${esc(wd)} </span>${d.getDate()}<span class="vh"> ${esc(mo)}</span></h1><span class="eph-mo" aria-hidden="true">${esc(mo)}</span></div>${cloudBtn()}</div>${prog}</section>`}
+ return `<section class="eph" aria-label="Aujourd'hui"><div class="eph-top"><div><span class="eph-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><h1><span class="vh">Aujourd'hui, ${esc(wd)} </span>${d.getDate()}<span class="vh"> ${esc(mo)}</span></h1><span class="eph-mo" aria-hidden="true">${esc(mo)}</span></div>${cloudBtn()}</div>${prog}${backupLine()}</section>`}
+function backupLine(){if(!backupDue())return'';const lb=+S.prefs.lastBackup||0,n=Math.floor((Date.now()-lb)/DAY);
+ return `<div class="ephnote"><span>${lb?`Dernière sauvegarde il y a ${n} jour${n>1?'s':''}`:'Aucune sauvegarde pour l\'instant'}</span><button class="lnk" data-act="export">Sauvegarder</button></div>`}
 function largeTitle(t){const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  return `<div class="lt"><div><small>${esc(date.charAt(0).toUpperCase()+date.slice(1))}</small><h1>${esc(t)}</h1></div>${cloudBtn()}</div>`}
 // list row; a long press opens the Modifier / Supprimer menu (lead is unused since swipe actions were removed)
@@ -660,21 +668,22 @@ function vTodos(){
  const CAP=50,fin=showAllDone?finished:finished.slice(0,CAP);
  return ephSheet(prog)+
  `<div class="group"><form class="cell addrow" id="ftask"><span class="plus">${ic('plus')}</span><input id="taskIn" dir="auto" maxlength="300" placeholder="Nouvelle tâche" autocomplete="off" enterkeyhint="done" aria-label="Nouvelle tâche"></form>
-  <div class="chips" id="chips" ${showChips?'':'hidden'}>
+  <div class="chips cstack" id="chips" ${showChips?'':'hidden'}><div class="crow" role="group" aria-label="Quand">
    <button type="button" class="chip ${due===tdy?'on':''}" data-due="${tdy}" aria-pressed="${due===tdy}">Aujourd'hui</button>
    <button type="button" class="chip ${due===plusDays(1)?'on':''}" data-due="${plusDays(1)}" aria-pressed="${due===plusDays(1)}">Demain</button>
    <span class="chip ${pick?'on':''}">${pick?esc(fmtDate(due)):'Date…'}<input type="date" id="dueIn" aria-label="Choisir une date" value="${esc(pick?due:'')}"></span>
-   ${repChip(draft.rep,'data-rep="1"')}${timeChip(draft.time,'timeIn','d')}
-   ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div>${tpSlot('d')}</div>
+   ${repChip(draft.rep,'data-rep="1"')}<button type="button" class="chip ${!draft.rep&&!draft.due?'on':''}" data-due="" aria-pressed="${!draft.rep&&!draft.due}">Sans date</button></div>
+   <div class="crow" role="group" aria-label="Options">${timeChip(draft.time,'timeIn','d')}
+   ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div></div>${tpSlot('d')}</div>
   <div class="hdr" role="heading" aria-level="2">Au quotidien</div>
   <div class="group">${sessRow}${daily.map(dailyRow).join('')}${daily.length||hasSess?'':`<div class="empty"><b>Rien au quotidien</b>Choisis « Tous les jours » en ajoutant une tâche : elle revient ici chaque matin.</div>`}</div>
   <div class="hdr" role="heading" aria-level="2">Au programme</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}
-   ${dayT.length?'':`<div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute une tâche juste au-dessus.'}</div>`}</div>
+   ${dayT.length?'':`<div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute-la avec le champ « Nouvelle tâche ».'}</div>`}</div>
   ${complete?'<p class="ftr">Tout ce qui était prévu est fait. Les tâches cochées restent visibles jusqu\'à minuit.</p>':''}
-  ${pri.length?`<div class="hdr" role="heading" aria-level="2">À ne pas oublier<span>${pri.filter(t=>!t.done).length}</span></div><div class="group">${pri.map(taskRow).join('')}</div>`:''}
+  ${pri.length?`<div class="hdr" role="heading" aria-level="2">À ne pas oublier${(n=>n?`<span>${n}</span>`:'')(pri.filter(t=>!t.done).length)}</div><div class="group">${pri.map(taskRow).join('')}</div>`:''}
   ${pins.length?`<div class="hdr2" style="margin-top:var(--sp-6)">Idées épinglées</div><div class="group">${pins.map(n=>`<div class="cell pinrow"><button class="main rowbtn" data-act="openrow" data-kind="note" data-id="${esc(n.id)}" aria-label="Idée épinglée : ${esc(n.text.split('\n')[0])}. Ouvrir"><b dir="auto">${esc(n.text.split('\n')[0])}</b></button>${ic('pin','class="pinmark" aria-hidden="true"')}</div>`).join('')}</div>`:''}
-  ${later.length?`<div class="hdr" role="heading" aria-level="2">Plus tard<span>${later.filter(t=>!t.done).length}</span></div>${Object.keys(groups).map(d=>`<div class="hdr2">${esc(fmtDate(d))}</div><div class="group">${groups[d].map(t=>taskRow(t,{noDate:true})).join('')}</div>`).join('')}`:''}
-  ${nodate.length?`<div class="hdr" role="heading" aria-level="2">Sans date<span>${nodate.filter(t=>!t.done).length}</span></div><div class="group">${nodate.map(taskRow).join('')}</div>`:''}
+  ${later.length?`<div class="hdr" role="heading" aria-level="2">Plus tard${(n=>n?`<span>${n}</span>`:'')(later.filter(t=>!t.done).length)}</div>${Object.keys(groups).map(d=>`<div class="hdr2">${esc(fmtDate(d))}</div><div class="group">${groups[d].map(t=>taskRow(t,{noDate:true})).join('')}</div>`).join('')}`:''}
+  ${nodate.length?`<div class="hdr" role="heading" aria-level="2">Sans date${(n=>n?`<span>${n}</span>`:'')(nodate.filter(t=>!t.done).length)}</div><div class="group">${nodate.map(taskRow).join('')}</div>`:''}
   ${finished.length?`<div class="group" style="margin-top:var(--sp-6)"><button class="cell more" data-act="toggledone" aria-expanded="${showDone}">${showDone?'Masquer':'Afficher'} les terminées (${finished.length})</button></div>
    ${showDone?`<div class="group" style="margin-top:var(--sp-3)">${fin.map(taskRow).join('')}${fin.length<finished.length?`<button class="cell more" data-act="showdone">Afficher les ${finished.length-fin.length} autres</button>`:''}</div>
    <div class="group" style="margin-top:var(--sp-4)"><button class="cell danger" data-act="cleardone">Effacer les ${finished.length} tâches terminées</button></div>`:''}`:''}`;
@@ -743,7 +752,7 @@ function vNotes(){
  `  <div class="group compose"><form id="fnote"><textarea id="noteIn" dir="auto" maxlength="4000" rows="1" placeholder="Une idée ? Écris-la tout de suite" aria-label="Nouvelle idée"></textarea><div class="bar2" id="noteBar" hidden><button class="btn" type="submit">Enregistrer</button></div></form></div>
   ${S.notes.items.length||noteQ?`<label class="search" style="margin-top:var(--sp-4)">${ic('search')}<input id="noteQ" placeholder="Rechercher" value="${esc(noteQ)}" aria-label="Rechercher dans les idées"></label>`:''}
   ${pins.length?`<div class="hdr" role="heading" aria-level="2">Épinglées</div><div class="group">${pins.map(row).join('')}</div>`:''}
-  <div class="hdr" role="heading" aria-level="2">${pins.length?'Toutes les idées':'Idées'}<span>${rest.length}</span></div>
+  <div class="hdr" role="heading" aria-level="2">${pins.length?'Autres idées':'Idées'}<span>${rest.length}</span></div>
   <div class="group">${rest.length?rest.map(row).join(''):`<div class="empty"><b>${q?'Aucun résultat':'Carnet vide'}</b>${q?'Essaie un autre mot.':'Écris ta première idée juste au-dessus. Sa première ligne lui sert de titre.'}</div>`}</div>
 `}
 
@@ -827,15 +836,15 @@ function closeSheet(instant,v=0,keepHist=false){if(!sheet)return;if(tp&&tp.w!=='
 // quick add
 let quick={kind:'task',due:'',prio:'m',time:'',rep:false};
 function qChips(){const r=quick.rep,d=r?'':quick.due,pick=d&&d!==today()&&d!==plusDays(1);
- return [[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-qdue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
+ return `<div class="crow" role="group" aria-label="Quand">`+[[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-qdue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
   `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="qDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+
-  repChip(r,'data-qrep="1"')+timeChip(quick.time,'qTime','q')+
-  (r?'':`<button type="button" class="chip ${quick.prio==='h'?'on':''}" data-qprio="1" aria-pressed="${quick.prio==='h'}">! Prioritaire</button>`)}
+  repChip(r,'data-qrep="1"')+`<button type="button" class="chip ${!r&&!d?'on':''}" data-qdue="" aria-pressed="${!r&&!d}">Sans date</button></div><div class="crow" role="group" aria-label="Options">`+timeChip(quick.time,'qTime','q')+
+  (r?'':`<button type="button" class="chip ${quick.prio==='h'?'on':''}" data-qprio="1" aria-pressed="${quick.prio==='h'}">! Prioritaire</button>`)+`</div>`}
 function quickBody(text=''){const t=quick.kind==='task';
- return `<div class="group"><textarea id="qIn" dir="auto" maxlength="${t?300:4000}" rows="${t?2:4}" enterkeyhint="${t?'done':'enter'}" placeholder="${t?'Que dois-tu faire ?':'Note ton idée…'}" aria-label="${t?'Texte de la tâche':'Texte de l\'idée'}">${esc(text)}</textarea></div>
-  ${t?`<div class="chips echips" id="qChips" style="margin-top:var(--sp-3)">${qChips()}</div>${tpSlot('q')}`:'<p class="ftr">La première ligne sert de titre.</p>'}
-  <div style="margin-top:var(--sp-4)">${seg('qk',[['task','Tâche'],['note','Idée']],quick.kind,'data-qk')}</div>
-  <div style="margin-top:var(--sp-3)"><button class="btn ${text.trim()?'':'dis'}" id="qGo" data-act="quicksave">${t?'Ajouter la tâche':'Ajouter l\'idée'}</button></div>`}
+ return `<div style="margin-bottom:var(--sp-3)">${seg('qk',[['task','Tâche'],['note','Idée']],quick.kind,'data-qk')}</div>
+  <div class="group"><textarea id="qIn" dir="auto" maxlength="${t?300:4000}" rows="${t?2:4}" enterkeyhint="${t?'done':'enter'}" placeholder="${t?'Que dois-tu faire ?':'Note ton idée…'}" aria-label="${t?'Texte de la tâche':'Texte de l\'idée'}">${esc(text)}</textarea></div>
+  ${t?`<div class="chips echips cstack" id="qChips" style="margin-top:var(--sp-3)">${qChips()}</div>${tpSlot('q')}`:'<p class="ftr">La première ligne sert de titre.</p>'}
+  <div style="margin-top:var(--sp-4)"><button class="btn ${text.trim()?'':'dis'}" id="qGo" data-act="quicksave">${t?'Ajouter la tâche':'Ajouter l\'idée'}</button></div>`}
 let qDraft=null;try{qDraft=JSON.parse(localStorage.getItem('sdv-draft')||'null')}catch(e){}
 function setDraft(d){qDraft=d&&d.text?d:null;try{qDraft?localStorage.setItem('sdv-draft',JSON.stringify(qDraft)):localStorage.removeItem('sdv-draft')}catch(e){}}
 const readQuick=()=>({kind:quick.kind,due:quick.due,prio:quick.prio,time:quick.time,rep:quick.rep,text:($('#qIn')?.value||'').trim()});
@@ -843,7 +852,7 @@ function commitQuick(){const d=readQuick();if(d.text){setDraft(d);toast('Brouill
 function cancelQuick(){const d=readQuick();setDraft(null);if(d.text)toast('Brouillon effacé',()=>setDraft(d),'Rétablir')}
 function quickSheet(kind,daily){if(tp&&tp.w!=='d')tp=null;let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
  const d=!kind&&qDraft;
- quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep}:{kind:kind||(tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:today(),prio:'m',time:'',rep:!!daily};
+ quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep}:{kind:kind||(tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:tab==='todos'?today():'',prio:'m',time:'',rep:!!daily};
  openSheet({title:quick.kind==='task'?'Nouvelle tâche':'Nouvelle idée',body:quickBody(d?d.text:''),commit:commitQuick,cancel:cancelQuick});
  const q=$('#qIn');if(q&&d){setTimeout(()=>{q.style.height='auto';q.style.height=q.scrollHeight+'px';q.setSelectionRange(q.value.length,q.value.length)},270)}}
 function quickSwitch(kind){if(!sheet||quick.kind===kind)return;const text=$('#qIn').value;quick.kind=kind;try{localStorage.setItem('sdv-lastquick',kind)}catch(e){}
@@ -857,16 +866,16 @@ function sessSheet(){const i=dow(),d=S.sport.days[i];if(!d.title)return;const di
 // row sheet (fiche): edit text, due, priority, status, pin, delete
 const fmtLong=ts=>new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function eChips(){if(edit.kind==='daily')return timeChip(edit.time,'eTime','e');const d=edit.due,pick=d&&d!==today()&&d!==plusDays(1);
- return [['','Aucune'],[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-edue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
-  `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="eDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+timeChip(edit.time,'eTime','e')}
+ return `<div class="crow" role="group" aria-label="Quand">`+[[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-edue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
+  `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="eDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+
+  `<button type="button" class="chip ${d?'':'on'}" data-edue="" aria-pressed="${!d}">Sans date</button></div><div class="crow" role="group" aria-label="Options">`+timeChip(edit.time,'eTime','e')+
+  `<button type="button" class="chip ${edit.prio==='h'?'on':''}" data-eprio="1" aria-pressed="${edit.prio==='h'}">! Prioritaire</button></div>`}
 function rowSheet(kind,id){if(tp&&tp.w!=='d')tp=null;const hooks={commit:commitEdit,cancel:cancelEdit};
- if(kind==='task'){const t=S.todos.items.find(x=>x.id===id);if(!t)return;edit={kind,id,due:t.due,time:t.time||'',st:t.done?'done':t.wip?'wip':'todo'};
+ if(kind==='task'){const t=S.todos.items.find(x=>x.id===id);if(!t)return;edit={kind,id,due:t.due,time:t.time||'',prio:t.prio,st:t.done?'done':t.wip?'wip':'todo'};
   openSheet({...hooks,title:'Tâche',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="300" rows="2" aria-label="Texte de la tâche">${esc(t.text)}</textarea></div>
    <p class="ftr err" id="eErr" hidden>Écris quelque chose, ou supprime la tâche.</p>
    <div class="hdr" role="heading" aria-level="2">Statut</div>${(delete segPrev.est,seg('est',[['todo','À faire'],['wip','En cours'],['done','Faite']],edit.st,'data-est'))}
-   <div class="hdr" role="heading" aria-level="2">Échéance</div><div class="chips echips" id="eChips">${eChips()}</div>${tpSlot('e')}
-   <div class="group" style="margin-top:var(--sp-6)">
-    <label class="cell"><span class="main">Prioritaire</span><input type="checkbox" class="switch" role="switch" id="ePrio" ${t.prio==='h'?'checked':''}></label></div>
+   <div class="hdr" role="heading" aria-level="2">Échéance</div><div class="chips echips cstack" id="eChips">${eChips()}</div>${tpSlot('e')}
    <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="edel">Supprimer la tâche</button></div>
    ${t.ts>1e12?`<p class="ftr">Créée ${esc(fmtLong(t.ts))}.</p>`:''}`})}
  else if(kind==='daily'){const d=S.todos.daily.find(x=>x.id===id);if(!d)return;edit={kind,id,time:d.time||''};
@@ -885,7 +894,7 @@ function rowSheet(kind,id){if(tp&&tp.w!=='d')tp=null;const hooks={commit:commitE
  const ta=$('#eText');if(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
 }
 function readEdit(){if(!edit||!$('#eText'))return null;const e=edit,o={kind:e.kind,id:e.id,text:$('#eText').value.trim()};
- if(e.kind==='task'){o.due=e.due||'';o.time=o.due?e.time||'':'';o.prio=$('#ePrio').checked?'h':'m';o.done=e.st==='done';o.wip=e.st==='wip'}else if(e.kind==='daily')o.time=e.time||'';else o.pin=$('#ePin').checked;return o}
+ if(e.kind==='task'){o.due=e.due||'';o.time=o.due?e.time||'':'';o.prio=e.prio==='h'?'h':'m';o.done=e.st==='done';o.wip=e.st==='wip'}else if(e.kind==='daily')o.time=e.time||'';else o.pin=$('#ePin').checked;return o}
 const listOf=k=>k==='task'?S.todos.items:k==='daily'?S.todos.daily:S.notes.items;
 const editItem=o=>o&&listOf(o.kind).find(x=>x.id===o.id);
 function editChanged(o){const x=editItem(o);if(!x)return false;if(o.text&&o.text!==x.text)return true;
@@ -979,6 +988,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-qrep]')&&sheet){quick.rep=!quick.rep;if(!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
  if(ev.target.closest('[data-rep]')){draft.rep=!draft.rep;if(!draft.rep&&!draft.due)draft.due=today();render();$('#taskIn').focus();return}
  if(ev.target.closest('[data-qprio]')&&sheet){quick.prio=quick.prio==='h'?'m':'h';$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
+ if(ev.target.closest('[data-eprio]')&&edit){edit.prio=edit.prio==='h'?'m':'h';$('#eChips').innerHTML=eChips();return}
  const ed=ev.target.closest('[data-edue]');if(ed&&edit){edit.due=ed.dataset.edue;if(!edit.due)edit.time='';$('#eChips').innerHTML=eChips();return}
  const dd=ev.target.closest('[data-due]');if(dd){draft.due=!draft.rep&&draft.due===dd.dataset.due?'':dd.dataset.due;draft.rep=false;render();$('#taskIn').focus();return}
  if(ev.target.closest('[data-prio]')){draft.prio=draft.prio==='h'?'m':'h';render();$('#taskIn').focus();return}
