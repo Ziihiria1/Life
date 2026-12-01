@@ -126,7 +126,7 @@ input,textarea{caret-color:var(--tint)}
 
 /* ---------- layout ---------- */
 .wrap{max-width:var(--content-max);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
-main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom:calc(2*var(--dockh) + 3*var(--dock-gap) + var(--sp-6) + env(safe-area-inset-bottom,0px))}
 
 /* ---------- navigation: large title, collapsing bar ---------- */
 .lt{display:flex;align-items:flex-end;gap:var(--sp-3);margin:var(--sp-2) var(--sp-1) var(--sp-4)}
@@ -159,6 +159,8 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 
 /* ---------- section headers & footers ---------- */
 .hdr{font-size:var(--fs-title-3);line-height:var(--lh-title-3);font-weight:var(--fw-bold);letter-spacing:var(--track-title);margin:var(--section-gap) var(--sp-1) var(--sp-2);display:flex;align-items:baseline;gap:var(--sp-2)}
+.hdr b{font-weight:inherit}
+.hdr .hdrbtn{margin:-10px calc(-1*var(--sp-1)) -10px auto;min-height:44px;padding:0 var(--sp-1);font-size:var(--fs-body);font-weight:var(--fw-regular);letter-spacing:var(--track-body);color:var(--tint)}
 .hdr span{margin-left:auto;font-size:var(--fs-subhead);font-weight:var(--fw-regular);color:var(--text-secondary);letter-spacing:var(--track-body)}
 .hdr2{font-size:var(--fs-subhead);font-weight:var(--fw-semibold);color:var(--text-secondary);margin:var(--sp-4) var(--sp-1) var(--sp-1-5);letter-spacing:var(--track-body)}
 .ftr{font-size:var(--fs-footnote);line-height:var(--lh-footnote);color:var(--text-secondary);margin:var(--sp-2) var(--sp-4) 0;letter-spacing:var(--track-small)}
@@ -301,7 +303,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sess{padding:var(--sp-4) var(--sp-4) 0;overflow:visible}
 .sess h3{margin:var(--sp-0-5) 0 10px;font-size:var(--fs-title-2);line-height:var(--lh-title-2);font-weight:var(--fw-bold);letter-spacing:var(--track-title)}
 .sessact{position:sticky;bottom:calc(var(--dockh) + var(--sp-5) + env(safe-area-inset-bottom,0px));z-index:var(--z-sticky);margin:0 calc(-1*var(--sp-4));padding:var(--sp-3) var(--sp-4) var(--sp-4);border-radius:0 0 var(--group-radius) var(--group-radius);background:var(--glass-sticky);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%)}
-.sessact.anchored{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));bottom:calc(var(--dockh) + 2*var(--dock-gap) + env(safe-area-inset-bottom,0px));margin:0;border-radius:var(--group-radius);padding:var(--sp-2)}
+.sessact.anchored{position:fixed;left:50%;transform:translateX(calc(-50% - (var(--dockh) + var(--dock-gap))/2));width:calc(min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4))) - var(--dockh) - var(--dock-gap));bottom:calc(var(--dockh) + 2*var(--dock-gap) + env(safe-area-inset-bottom,0px));margin:0;border-radius:var(--group-radius);padding:var(--sp-2)}
 body.typing .sessact.anchored{display:none}
 .sessgap{height:calc(50px + 2*var(--sp-2) + var(--sp-4))}
 .exl{list-style:none;margin:0;padding:0}
@@ -348,14 +350,14 @@ body.typing .sessact.anchored{display:none}
 
 /* ---------- dock (tab bar + quick add) ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-dock);padding:0 var(--gutter) calc(var(--dock-gap) + env(safe-area-inset-bottom,0px));pointer-events:none}
-.dock .in{max-width:calc(var(--content-max) - 2*var(--sp-4));margin:0 auto;display:flex;gap:var(--dock-gap);align-items:center}
+.dock .in{max-width:calc(var(--content-max) - 2*var(--sp-4));margin:0 auto;position:relative;display:flex}
 .glass{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:var(--shadow-float)}
 .tabs{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:var(--sp-1);border-radius:var(--r-full);pointer-events:auto}
 .tb{display:grid;justify-items:center;gap:1px;padding:var(--sp-1-5) 0 5px;border-radius:var(--r-full);color:var(--text);font-size:var(--fs-caption-2);font-weight:var(--fw-semibold);letter-spacing:var(--track-small);transition:background var(--dur-fast) var(--ease-standard),transform var(--dur-press) var(--ease-standard)}
 .tb:active{transform:scale(.94)}
 .tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tb.on{color:var(--tint);background:var(--fill)}
-.fab{width:var(--dockh);height:var(--dockh);border-radius:50%;display:grid;place-items:center;pointer-events:auto;color:var(--tint);transition:transform var(--dur-press) var(--ease-standard);flex:none}
+.fab{position:absolute;right:0;bottom:calc(100% + var(--dock-gap));width:var(--dockh);height:var(--dockh);border-radius:50%;display:grid;place-items:center;pointer-events:auto;color:var(--tint);transition:transform var(--dur-press) var(--ease-standard);flex:none}
 .fab:active{transform:scale(.96)}
 .fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
 
@@ -373,7 +375,7 @@ body.typing .dock{display:none}
 .sbody{overflow:auto;overscroll-behavior:contain;padding:var(--sp-2) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom,0px))}
 
 /* ---------- toast ---------- */
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--kb,0px));z-index:var(--z-toast);transform:translate(-50%,16px);opacity:0;display:flex;align-items:center;gap:14px;padding:var(--sp-3) var(--sp-3) var(--sp-3) 18px;border-radius:var(--r-lg);background:var(--toast-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--text-on-tint);font-size:var(--fs-subhead);white-space:normal;width:max-content;max-width:calc(100vw - 2*var(--gutter));line-height:var(--lh-subhead);transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-base) var(--ease-out);pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(2*var(--dockh) + 3*var(--dock-gap) + env(safe-area-inset-bottom,0px) + var(--kb,0px));z-index:var(--z-toast);transform:translate(-50%,16px);opacity:0;display:flex;align-items:center;gap:14px;padding:var(--sp-3) var(--sp-3) var(--sp-3) 18px;border-radius:var(--r-lg);background:var(--toast-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--text-on-tint);font-size:var(--fs-subhead);white-space:normal;width:max-content;max-width:calc(100vw - 2*var(--gutter));line-height:var(--lh-subhead);transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-base) var(--ease-out);pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{flex:none;min-height:var(--hit-min);white-space:nowrap;color:var(--tint-on-dark);font-weight:var(--fw-semibold);padding:var(--sp-0-5) var(--sp-2)}
 #toastMsg{min-width:0}
@@ -458,14 +460,14 @@ const avg=(p,k)=>{const v=p.factors.map(([id])=>S.life.f[id][k]).filter(x=>x!=nu
 const NF=LIFE.reduce((a,p)=>a+p.factors.length,0),ratedN=()=>Object.values(S.life.f).filter(f=>f.cur!=null).length;
 const lastRated=()=>Math.max(0,...Object.values(S.life.f).map(f=>+f.at||0));
 const DEF={
- todos:{items:[]},
+ todos:{items:[],daily:[],dailyDone:{}},
  sport:{days:DAYS.map(()=>({title:'',items:[]})),done:{}},
  life:{f:Object.fromEntries(LIFE.flatMap(p=>p.factors.map(([id])=>[id,{cur:null,goal:null,at:0}])))},
  notes:{items:[]},
  prefs:{name:''}
 };
 const S=JSON.parse(JSON.stringify(DEF));
-let lifeMig=false,tab='todos',noteQ='',draft={due:today(),prio:'m'},introRing=true,showDone=false;
+let lifeMig=false,tab='todos',noteQ='',draft={due:today(),prio:'m',time:'',rep:false},introRing=true,showDone=false;
 const segPrev={};
 let prevPct=null,justDone=null,prevDayDone=null,prevComplete=null,dayJustClosed=false;
 const doneToday=t=>t.done&&t.doneAt&&ymd(new Date(t.doneAt))===today();
@@ -478,10 +480,14 @@ const LS='suivi-de-vie-v1';
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)for(const k in DEF)if(v[k]&&typeof v[k]==='object')S[k]=v[k]}catch(e){}}
 const isDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+const isTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
 function sanitize(){
  const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
- S.todos={items:arr(S.todos&&S.todos.items).filter(t=>String(t.text??'').trim()).map(t=>({...t,id:String(t.id||uid()),text:String(t.text??'').slice(0,300),done:!!t.done,wip:!!t.wip&&!t.done,due:isDay(t.due)?t.due:'',prio:t.prio==='h'?'h':'m',ts:+t.ts||Date.now()}))};
+ const T0=S.todos&&typeof S.todos==='object'?S.todos:{},dd0=T0.dailyDone&&typeof T0.dailyDone==='object'&&!Array.isArray(T0.dailyDone)?T0.dailyDone:{},dd={};
+ for(const k in dd0)if(isDay(k)&&k>=plusDays(-30)&&Array.isArray(dd0[k]))dd[k]=[...new Set(dd0[k].map(String))];
+ S.todos={items:arr(T0.items).filter(t=>String(t.text??'').trim()).map(t=>({...t,id:String(t.id||uid()),text:String(t.text??'').slice(0,300),done:!!t.done,wip:!!t.wip&&!t.done,due:isDay(t.due)?t.due:'',time:isDay(t.due)&&isTime(t.time)?t.time:'',prio:t.prio==='h'?'h':'m',ts:+t.ts||Date.now()})),
+  daily:arr(T0.daily).filter(d=>String(d.text??'').trim()).map(d=>({id:String(d.id||uid()),text:String(d.text??'').slice(0,300),time:isTime(d.time)?d.time:'',ts:+d.ts||Date.now()})),dailyDone:dd};
  S.notes={items:arr(S.notes&&S.notes.items).filter(n=>String(n.text??'').trim()).map(n=>({...n,id:String(n.id||uid()),text:String(n.text??'').slice(0,4000),pin:!!n.pin,ts:+n.ts||Date.now()}))};
  const sp=S.sport&&typeof S.sport==='object'?S.sport:{};
  const days=Array.isArray(sp.days)?sp.days:[];
@@ -573,23 +579,31 @@ function sortTasks(a){return a.slice().sort((x,y)=>(x.done-y.done)||(x.done?(y.d
 function taskRow(t,o){const late=!t.done&&t.due&&t.due<today();
  return swipeRow('task',t.id,t.done?null:{act:'wip',icon:t.wip?'pause':'play',label:t.wip?'Pause':'En cours'},
  `<button class="chk ${t.done?'on':''}" data-act="toggle" data-id="${esc(t.id)}" aria-label="${t.done?'Décocher':'Terminer'}">${ic('check')}</button>
-  <button class="main rowbtn" data-act="openrow" data-kind="task" data-id="${esc(t.id)}" aria-label="${esc(t.text)}${t.prio==='h'&&!t.done?', prioritaire':''}${t.due?', '+esc(fmtDate(t.due))+(late?', en retard':''):''}${t.wip&&!t.done?', en cours':''}. Ouvrir la fiche"><span class="tx" dir="auto">${t.prio==='h'&&!t.done?'<span class="bang">!</span>':''}<span class="st">${esc(t.text)}</span></span>
-   ${t.due&&!(o&&o.noDate)?`<small>${esc(fmtDate(t.due))}${late?' · <span class="late">en retard</span>':''}</small>`:(late&&o&&o.noDate?'<small class="late">en retard</small>':'')}${t.wip&&!t.done?'<span class="wipdot">En cours</span>':''}</button>`,'task '+(t.done?'done':'')+(t.done&&justDone===t.id?' justdone':''))}
+  <button class="main rowbtn" data-act="openrow" data-kind="task" data-id="${esc(t.id)}" aria-label="${esc(t.text)}${t.prio==='h'&&!t.done?', prioritaire':''}${t.due?', '+esc(fmtDate(t.due))+(t.time?' à '+esc(t.time):'')+(late?', en retard':''):''}${t.wip&&!t.done?', en cours':''}. Ouvrir la fiche"><span class="tx" dir="auto">${t.prio==='h'&&!t.done?'<span class="bang">!</span>':''}<span class="st">${esc(t.text)}</span></span>
+   ${(()=>{const m=[];if(t.due&&!(o&&o.noDate))m.push(esc(fmtDate(t.due)));if(t.due&&t.time)m.push(esc(t.time));if(late)m.push('<span class="late">en retard</span>');return m.length?`<small>${m.join(' · ')}</small>`:''})()}${t.wip&&!t.done?'<span class="wipdot">En cours</span>':''}</button>`,'task '+(t.done?'done':'')+(t.done&&justDone===t.id?' justdone':''))}
 function sortDay(a){const rk=t=>(t.wip||t.wasWip)?0:(t.due&&t.due<today())?1:2;
- return a.slice().sort((x,y)=>rk(x)-rk(y)||((y.prio==='h')-(x.prio==='h'))||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0)||(x.ts-y.ts))}
+ return a.slice().sort((x,y)=>rk(x)-rk(y)||((y.prio==='h')-(x.prio==='h'))||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0)||((x.time||'99')<(y.time||'99')?-1:(x.time||'99')>(y.time||'99')?1:0)||(x.ts-y.ts))}
+// Au quotidien: items that come back every day, ticked per day (S.todos.dailyDone[ymd] = ids)
+const dailyOn=id=>(S.todos.dailyDone[today()]||[]).includes(id);
+function dailyRow(d){const on=dailyOn(d.id);
+ return swipeRow('daily',d.id,null,`<button class="chk ${on?'on':''}" data-act="dtoggle" data-id="${esc(d.id)}" aria-label="${on?'Décocher':'Fait aujourd\'hui'}">${ic('check')}</button>
+  <button class="main rowbtn" data-act="openrow" data-kind="daily" data-id="${esc(d.id)}" aria-label="${esc(d.text)}${d.time?', à '+esc(d.time):''}, tous les jours${on?', fait aujourd\'hui':''}. Ouvrir la fiche"><span class="tx" dir="auto"><span class="st">${esc(d.text)}</span></span>${d.time?`<small>${esc(d.time)}</small>`:''}</button>`,'task '+(on?'done':'')+(on&&justDone===d.id?' justdone':''))}
+const timeChip=(t,id,w)=>`<span class="chip ${t?'on':''}">${t?esc(t):'Heure…'}<input type="time" id="${id}" aria-label="${t?'Heure : '+esc(t)+'. Changer':'Choisir une heure'}" value="${esc(t)}"></span>${t?`<button type="button" class="chip" data-notime="${w}">Sans heure</button>`:''}`;
+const repChip=(on,attr)=>`<button type="button" class="chip ${on?'on':''}" ${attr} aria-pressed="${on}">Tous les jours</button>`;
 function vTodos(){
  const all=S.todos.items,tdy=today();
  const keep=t=>t.done?(doneToday(t)&&!t.wasToday):!inToday(t);
  const dayT=sortDay(all.filter(t=>t.done?(doneToday(t)&&t.wasToday):inToday(t)));
  const pri=sortDay(all.filter(t=>keep(t)&&t.prio==='h'&&!t.due));
- const later=all.filter(t=>keep(t)&&t.due&&t.due>tdy).sort((x,y)=>x.due<y.due?-1:x.due>y.due?1:((y.prio==='h')-(x.prio==='h'))||x.ts-y.ts);
+ const later=all.filter(t=>keep(t)&&t.due&&t.due>tdy).sort((x,y)=>x.due<y.due?-1:x.due>y.due?1:((x.time||'99')<(y.time||'99')?-1:(x.time||'99')>(y.time||'99')?1:0)||((y.prio==='h')-(x.prio==='h'))||x.ts-y.ts);
  const nodate=sortDay(all.filter(t=>keep(t)&&!t.due&&t.prio!=='h'));
  const finished=all.filter(t=>t.done&&!doneToday(t)).sort((x,y)=>(y.doneAt||0)-(x.doneAt||0));
  const i=dow(),sd=S.sport.days[i],hasSess=!!sd.title,sessDone=wk().includes(i);
- const total=dayT.length+(hasSess?1:0),done=dayT.filter(t=>t.done).length+(hasSess&&sessDone?1:0),complete=total>0&&done===total;
+ const daily=S.todos.daily.slice().sort((x,y)=>((x.time||'99')<(y.time||'99')?-1:(x.time||'99')>(y.time||'99')?1:0)||x.ts-y.ts),dN=daily.filter(d=>dailyOn(d.id)).length;
+ const total=daily.length+dayT.length+(hasSess?1:0),done=dN+dayT.filter(t=>t.done).length+(hasSess&&sessDone?1:0),complete=total>0&&done===total;
  const overdue=dayT.filter(t=>!t.done&&t.due&&t.due<tdy);
- const showChips=!!(document.activeElement?.id==='taskIn'||$('#taskIn')?.value||draft.due!==tdy||draft.prio==='h');
- const due=draft.due,pick=due&&due!==tdy&&due!==plusDays(1);
+ const showChips=!!(document.activeElement?.id==='taskIn'||$('#taskIn')?.value||draft.due!==tdy||draft.prio==='h'||draft.time||draft.rep);
+ const due=draft.rep?'':draft.due,pick=due&&due!==tdy&&due!==plusDays(1);
  const bump=prevDayDone!==null&&done>prevDayDone,arrive=complete&&prevComplete===false;prevDayDone=done;prevComplete=complete;
  const prog=total?`<div class="dayprog ${complete?'ok':''} ${arrive?'arrive':''}" role="status"><div class="row">${complete?ic('check')+'Journée bouclée':`<span><b class="${bump?'bump':''}">${done}</b> sur ${total} terminée${total>1?'s':''}</span>`}</div>${total<=12?`<div class="segs" aria-hidden="true">${Array.from({length:total},(_,k)=>`<i class="${k<done?'on':''}"></i>`).join('')}</div>`:`<div class="track" aria-hidden="true"><div data-p="${Math.round(done/total*100)}" style="transform:translateX(${(prevPct??Math.round(done/total*100))-100}%)"></div></div>`}</div>`:'';
  const sessRow=hasSess?`<div class="cell sessrow ${sessDone?'done':''} ${sessDone&&justDone==='sess'?'justdone':''}"><button class="chk sessck ${sessDone?'on':''}" data-act="sessdone" data-i="${i}" aria-pressed="${sessDone}" aria-label="${sessDone?'Séance faite, décocher':'Marquer la séance comme faite'}">${ic('check')}</button>
@@ -603,9 +617,12 @@ function vTodos(){
    <button type="button" class="chip ${due===tdy?'on':''}" data-due="${tdy}" aria-pressed="${due===tdy}">Aujourd'hui</button>
    <button type="button" class="chip ${due===plusDays(1)?'on':''}" data-due="${plusDays(1)}" aria-pressed="${due===plusDays(1)}">Demain</button>
    <span class="chip ${pick?'on':''}">${pick?esc(fmtDate(due)):'Date…'}<input type="date" id="dueIn" aria-label="Choisir une date" value="${esc(pick?due:'')}"></span>
-   <button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button></div></div>
-  <div class="hdr" role="heading" aria-level="2">Au programme</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}${sessRow}
-   ${total?'':`<div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute une tâche juste au-dessus.'}</div>`}</div>
+   ${repChip(draft.rep,'data-rep="1"')}${timeChip(draft.time,'timeIn','d')}
+   ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div></div>
+  <div class="hdr"><b role="heading" aria-level="2">Au quotidien</b><button class="hdrbtn" data-act="adddaily" aria-label="Ajouter au quotidien">Ajouter</button></div>
+  <div class="group">${sessRow}${daily.map(dailyRow).join('')}${daily.length||hasSess?'':`<div class="empty"><b>Rien au quotidien</b>Ce que tu fais chaque jour revient ici et se décoche à minuit.</div>`}</div>
+  <div class="hdr" role="heading" aria-level="2">Au programme</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}
+   ${dayT.length?'':`<div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute une tâche juste au-dessus.'}</div>`}</div>
   ${complete?'<p class="ftr">Tout ce qui était prévu est fait. Les tâches cochées restent visibles jusqu\'à minuit.</p>':''}
   ${pri.length?`<div class="hdr" role="heading" aria-level="2">À ne pas oublier<span>${pri.filter(t=>!t.done).length}</span></div><div class="group">${pri.map(taskRow).join('')}</div>`:''}
   ${pins.length?`<div class="hdr2" style="margin-top:var(--sp-6)">Idées épinglées</div><div class="group">${pins.map(n=>`<div class="cell pinrow"><button class="main rowbtn" data-act="openrow" data-kind="note" data-id="${esc(n.id)}" aria-label="Idée épinglée : ${esc(n.text.split('\n')[0])}. Ouvrir"><b dir="auto">${esc(n.text.split('\n')[0])}</b></button>${ic('pin','class="pinmark" aria-hidden="true"')}</div>`).join('')}</div>`:''}
@@ -756,11 +773,12 @@ function closeSheet(instant,v=0,keepHist=false){if(!sheet)return;if(!keepHist&&s
  spring({from:s.y,to:s.el.offsetHeight+20,v,response:.32,damping:1,update:s.set,done})}
 
 // quick add
-let quick={kind:'task',due:'',prio:'m'};
-function qChips(){const d=quick.due,pick=d&&d!==today()&&d!==plusDays(1);
+let quick={kind:'task',due:'',prio:'m',time:'',rep:false};
+function qChips(){const r=quick.rep,d=r?'':quick.due,pick=d&&d!==today()&&d!==plusDays(1);
  return [[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-qdue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
   `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="qDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+
-  `<button type="button" class="chip ${quick.prio==='h'?'on':''}" data-qprio="1" aria-pressed="${quick.prio==='h'}">! Prioritaire</button>`}
+  repChip(r,'data-qrep="1"')+timeChip(quick.time,'qTime','q')+
+  (r?'':`<button type="button" class="chip ${quick.prio==='h'?'on':''}" data-qprio="1" aria-pressed="${quick.prio==='h'}">! Prioritaire</button>`)}
 function quickBody(text=''){const t=quick.kind==='task';
  return `<div class="group"><textarea id="qIn" dir="auto" maxlength="${t?300:4000}" rows="${t?2:4}" enterkeyhint="${t?'done':'enter'}" placeholder="${t?'Que dois-tu faire ?':'Note ton idée…'}" aria-label="${t?'Texte de la tâche':'Texte de l\'idée'}">${esc(text)}</textarea></div>
   ${t?`<div class="chips echips" id="qChips" style="margin-top:var(--sp-3)">${qChips()}</div>`:'<p class="ftr">La première ligne sert de titre.</p>'}
@@ -768,12 +786,12 @@ function quickBody(text=''){const t=quick.kind==='task';
   <div style="margin-top:var(--sp-3)"><button class="btn ${text.trim()?'':'dis'}" id="qGo" data-act="quicksave">${t?'Ajouter la tâche':'Ajouter l\'idée'}</button></div>`}
 let qDraft=null;try{qDraft=JSON.parse(localStorage.getItem('sdv-draft')||'null')}catch(e){}
 function setDraft(d){qDraft=d&&d.text?d:null;try{qDraft?localStorage.setItem('sdv-draft',JSON.stringify(qDraft)):localStorage.removeItem('sdv-draft')}catch(e){}}
-const readQuick=()=>({kind:quick.kind,due:quick.due,prio:quick.prio,text:($('#qIn')?.value||'').trim()});
+const readQuick=()=>({kind:quick.kind,due:quick.due,prio:quick.prio,time:quick.time,rep:quick.rep,text:($('#qIn')?.value||'').trim()});
 function commitQuick(){const d=readQuick();if(d.text){setDraft(d);toast('Brouillon gardé pour le prochain +')}return false}
 function cancelQuick(){const d=readQuick();setDraft(null);if(d.text)toast('Brouillon effacé',()=>setDraft(d),'Rétablir')}
-function quickSheet(kind){let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
+function quickSheet(kind,daily){let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
  const d=!kind&&qDraft;
- quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m'}:{kind:kind||(tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:today(),prio:'m'};
+ quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep}:{kind:kind||(tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:today(),prio:'m',time:'',rep:!!daily};
  openSheet({title:quick.kind==='task'?'Nouvelle tâche':'Nouvelle idée',body:quickBody(d?d.text:''),commit:commitQuick,cancel:cancelQuick});
  const q=$('#qIn');if(q&&d){setTimeout(()=>{q.style.height='auto';q.style.height=q.scrollHeight+'px';q.setSelectionRange(q.value.length,q.value.length)},270)}}
 function quickSwitch(kind){if(!sheet||quick.kind===kind)return;const text=$('#qIn').value;quick.kind=kind;try{localStorage.setItem('sdv-lastquick',kind)}catch(e){}
@@ -786,11 +804,11 @@ function sessSheet(){const i=dow(),d=S.sport.days[i];if(!d.title)return;const di
   <div class="group" style="margin-top:var(--sp-4)"><button class="cell more" data-act="gosport">Modifier dans Sport</button></div>`})}
 // row sheet (fiche): edit text, due, priority, status, pin, delete
 const fmtLong=ts=>new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function eChips(){const d=edit.due,pick=d&&d!==today()&&d!==plusDays(1);
+function eChips(){if(edit.kind==='daily')return timeChip(edit.time,'eTime','e');const d=edit.due,pick=d&&d!==today()&&d!==plusDays(1);
  return [['','Aucune'],[today(),"Aujourd'hui"],[plusDays(1),'Demain']].map(([v,l])=>`<button type="button" class="chip ${d===v?'on':''}" data-edue="${v}" aria-pressed="${d===v}">${l}</button>`).join('')+
-  `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="eDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`}
+  `<span class="chip ${pick?'on':''}">${pick?esc(fmtDate(d)):'Date…'}<input type="date" id="eDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+timeChip(edit.time,'eTime','e')}
 function rowSheet(kind,id){const hooks={commit:commitEdit,cancel:cancelEdit};
- if(kind==='task'){const t=S.todos.items.find(x=>x.id===id);if(!t)return;edit={kind,id,due:t.due,st:t.done?'done':t.wip?'wip':'todo'};
+ if(kind==='task'){const t=S.todos.items.find(x=>x.id===id);if(!t)return;edit={kind,id,due:t.due,time:t.time||'',st:t.done?'done':t.wip?'wip':'todo'};
   openSheet({...hooks,title:'Tâche',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="300" rows="2" aria-label="Texte de la tâche">${esc(t.text)}</textarea></div>
    <p class="ftr err" id="eErr" hidden>Écris quelque chose, ou supprime la tâche.</p>
    <div class="hdr" role="heading" aria-level="2">Statut</div>${(delete segPrev.est,seg('est',[['todo','À faire'],['wip','En cours'],['done','Faite']],edit.st,'data-est'))}
@@ -799,6 +817,12 @@ function rowSheet(kind,id){const hooks={commit:commitEdit,cancel:cancelEdit};
     <label class="cell"><span class="main">Prioritaire</span><input type="checkbox" class="switch" role="switch" id="ePrio" ${t.prio==='h'?'checked':''}></label></div>
    <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="edel">Supprimer la tâche</button></div>
    ${t.ts>1e12?`<p class="ftr">Créée ${esc(fmtLong(t.ts))}.</p>`:''}`})}
+ else if(kind==='daily'){const d=S.todos.daily.find(x=>x.id===id);if(!d)return;edit={kind,id,time:d.time||''};
+  openSheet({...hooks,title:'Au quotidien',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="300" rows="2" aria-label="Texte">${esc(d.text)}</textarea></div>
+   <p class="ftr err" id="eErr" hidden>Écris quelque chose, ou retire-le du quotidien.</p>
+   <p class="ftr">Revient chaque jour et se décoche à minuit.</p>
+   <div class="hdr" role="heading" aria-level="2">Heure</div><div class="chips echips" id="eChips">${eChips()}</div>
+   <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="edel">Retirer du quotidien</button></div>`})}
  else{const n=S.notes.items.find(x=>x.id===id);if(!n)return;edit={kind,id};
   openSheet({...hooks,title:'Idée',right:'OK',rightAct:'esave',body:`<div class="group"><textarea id="eText" dir="auto" maxlength="4000" rows="6" aria-label="Texte de l'idée">${esc(n.text)}</textarea></div>
    <p class="ftr err" id="eErr" hidden>Écris quelque chose, ou supprime l'idée.</p>
@@ -809,12 +833,13 @@ function rowSheet(kind,id){const hooks={commit:commitEdit,cancel:cancelEdit};
  const ta=$('#eText');if(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
 }
 function readEdit(){if(!edit||!$('#eText'))return null;const e=edit,o={kind:e.kind,id:e.id,text:$('#eText').value.trim()};
- if(e.kind==='task'){o.due=e.due||'';o.prio=$('#ePrio').checked?'h':'m';o.done=e.st==='done';o.wip=e.st==='wip'}else o.pin=$('#ePin').checked;return o}
-const editItem=o=>o&&(o.kind==='task'?S.todos.items:S.notes.items).find(x=>x.id===o.id);
+ if(e.kind==='task'){o.due=e.due||'';o.time=o.due?e.time||'':'';o.prio=$('#ePrio').checked?'h':'m';o.done=e.st==='done';o.wip=e.st==='wip'}else if(e.kind==='daily')o.time=e.time||'';else o.pin=$('#ePin').checked;return o}
+const listOf=k=>k==='task'?S.todos.items:k==='daily'?S.todos.daily:S.notes.items;
+const editItem=o=>o&&listOf(o.kind).find(x=>x.id===o.id);
 function editChanged(o){const x=editItem(o);if(!x)return false;if(o.text&&o.text!==x.text)return true;
- return o.kind==='task'?(o.due!==(x.due||'')||o.prio!==x.prio||o.done!==!!x.done||o.wip!==(!!x.wip&&!x.done)):o.pin!==!!x.pin}
+ return o.kind==='task'?(o.due!==(x.due||'')||o.time!==(x.time||'')||o.prio!==x.prio||o.done!==!!x.done||o.wip!==(!!x.wip&&!x.done)):o.kind==='daily'?o.time!==(x.time||''):o.pin!==!!x.pin}
 function applyEdit(o){const x=editItem(o);if(!x)return;if(o.text)x.text=o.text;
- if(o.kind==='task'){x.due=o.due;x.prio=o.prio;setDone(x,o.done);x.wip=!o.done&&o.wip;save('todos')}else{x.pin=o.pin;save('notes')}}
+ if(o.kind==='task'){x.due=o.due;x.time=o.time;x.prio=o.prio;setDone(x,o.done);x.wip=!o.done&&o.wip;save('todos')}else if(o.kind==='daily'){x.time=o.time;save('todos')}else{x.pin=o.pin;save('notes')}}
 function commitEdit(){const o=readEdit();if(!o||!editChanged(o))return false;applyEdit(o);if(!o.text)toast('Texte vide : l\'ancien texte est conservé');return true}
 function cancelEdit(){const o=readEdit();if(o&&editChanged(o))toast('Modifications annulées',()=>{applyEdit(o);render()},'Rétablir')}
 function saveEdit(){if(!sheet||!edit)return;if(!$('#eText').value.trim()){$('#eErr').hidden=false;$('#eText').focus();return}closeSheet(false)}
@@ -880,8 +905,8 @@ document.addEventListener('click',e=>{if(Date.now()-lastDrag<300&&e.target.close
 
 // ---------- actions ----------
 function doAct(act,kind,id){
- if(act==='del'){const sec=kind==='task'?'todos':'notes',arr=S[sec].items,i=arr.findIndex(x=>x.id===id);if(i<0)return;const [item]=arr.splice(i,1);
-  save(sec);flip(render);tick();toast(kind==='task'?'Tâche supprimée':'Idée supprimée',()=>{S[sec].items.splice(Math.min(i,S[sec].items.length),0,item);save(sec);flip(render)})}
+ if(act==='del'){const sec=kind==='note'?'notes':'todos',arr=listOf(kind),i=arr.findIndex(x=>x.id===id);if(i<0)return;const [item]=arr.splice(i,1);
+  save(sec);flip(render);tick();toast(kind==='task'?'Tâche supprimée':kind==='daily'?'Retiré du quotidien':'Idée supprimée',()=>{const L=listOf(kind);L.splice(Math.min(i,L.length),0,item);save(sec);flip(render)})}
  else if(act==='wip'){const t=S.todos.items.find(x=>x.id===id);if(t&&!t.done){t.wip=!t.wip;save('todos');render();toast(t.wip?'Tâche en cours':'Tâche remise à faire')}}
  else if(act==='pin'){const n=S.notes.items.find(x=>x.id===id);if(n){n.pin=!n.pin;save('notes');render();toast(n.pin?'Idée épinglée':'Idée désépinglée')}}
 }
@@ -889,10 +914,13 @@ document.addEventListener('click',ev=>{
  const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const es=ev.target.closest('[data-est]');if(es&&edit){edit.st=es.dataset.est;const g=es.closest('.seg'),bs=[...g.querySelectorAll('button')];g.dataset.to=bs.indexOf(es);bs.forEach(b=>{b.classList.toggle('on',b===es);b.setAttribute('aria-pressed',b===es)});segGo(g);return}
- const qd=ev.target.closest('[data-qdue]');if(qd&&sheet){quick.due=quick.due===qd.dataset.qdue?'':qd.dataset.qdue;$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
+ const nt=ev.target.closest('[data-notime]');if(nt){const w=nt.dataset.notime;if(w==='q'&&sheet){quick.time='';$('#qChips').innerHTML=qChips();$('#qIn').focus()}else if(w==='e'&&edit){edit.time='';$('#eChips').innerHTML=eChips()}else if(w==='d'){draft.time='';render();$('#taskIn').focus()}return}
+ const qd=ev.target.closest('[data-qdue]');if(qd&&sheet){quick.due=!quick.rep&&quick.due===qd.dataset.qdue?'':qd.dataset.qdue;quick.rep=false;$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
+ if(ev.target.closest('[data-qrep]')&&sheet){quick.rep=!quick.rep;if(!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
+ if(ev.target.closest('[data-rep]')){draft.rep=!draft.rep;if(!draft.rep&&!draft.due)draft.due=today();render();$('#taskIn').focus();return}
  if(ev.target.closest('[data-qprio]')&&sheet){quick.prio=quick.prio==='h'?'m':'h';$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
- const ed=ev.target.closest('[data-edue]');if(ed&&edit){edit.due=ed.dataset.edue;$('#eChips').innerHTML=eChips();return}
- const dd=ev.target.closest('[data-due]');if(dd){draft.due=draft.due===dd.dataset.due?'':dd.dataset.due;render();$('#taskIn').focus();return}
+ const ed=ev.target.closest('[data-edue]');if(ed&&edit){edit.due=ed.dataset.edue;if(!edit.due)edit.time='';$('#eChips').innerHTML=eChips();return}
+ const dd=ev.target.closest('[data-due]');if(dd){draft.due=!draft.rep&&draft.due===dd.dataset.due?'':dd.dataset.due;draft.rep=false;render();$('#taskIn').focus();return}
  if(ev.target.closest('[data-prio]')){draft.prio=draft.prio==='h'?'m':'h';render();$('#taskIn').focus();return}
  const a=ev.target.closest('[data-act]');if(!a)return;
  const act=a.dataset.act,id=a.dataset.id;
@@ -900,6 +928,9 @@ document.addEventListener('click',ev=>{
  if(act==='sheetcancel'){if(!sheet)return;const c=sheet.cancel;sheet.settled=true;if(c)c();closeSheet(false);return}
  if(act==='toggle'){if(a.dataset.busy)return;const t=S.todos.items.find(x=>x.id===id);if(!t)return;a.dataset.busy='1';setDone(t,!t.done);justDone=t.done?t.id:null;save('todos');
   if(t.done){a.classList.add('on');a.closest('.sw')?.classList.add('striking');tick();setTimeout(()=>flip(render),RM?0:300)}else flip(render)}
+ else if(act==='dtoggle'){if(a.dataset.busy)return;const k=today(),L=S.todos.dailyDone[k]||[],was=L.includes(id);a.dataset.busy='1';S.todos.dailyDone[k]=was?L.filter(x=>x!==id):[...L,id];justDone=was?null:id;save('todos');
+  if(!was){a.classList.add('on');a.closest('.sw')?.classList.add('striking');tick();setTimeout(()=>flip(render),RM?0:300)}else flip(render)}
+ else if(act==='adddaily')quickSheet('task',true);
  else if(act==='del'){doAct('del',a.dataset.kind,id);openRow=null}
  else if(act==='wip'||act==='pin'){if(openRow){rowTo(openRow,0);openRow=null}doAct(act,null,id)}
  else if(act==='cleardone'){const kept=S.todos.items.filter(x=>!x.done||doneToday(x)),gone=S.todos.items.filter(x=>x.done&&!doneToday(x)),all=S.todos.items.slice();S.todos.items=kept;save('todos');render();toast(gone.length+' tâche'+(gone.length>1?'s':'')+' effacée'+(gone.length>1?'s':''),()=>{S.todos.items=all;save('todos');render()})}
@@ -924,19 +955,20 @@ document.addEventListener('click',ev=>{
  else if(act==='preset'){const PR=PRESETS[a.dataset.p];S.sport.days=DAYS.map((_,i)=>PR[i]?{title:PR[i][0],items:PR[i][1].map(([name,sets,reps,load])=>({name,sets,reps,load}))}:{title:'',items:[]});save('sport');render();toast('Programme créé')}
  else if(act==='quick')quickSheet();
  else if(act==='quicksave'){if(!sheet)return;const v=$('#qIn').value.trim();if(!v){$('#qIn').focus();return}const isTask=quick.kind==='task';sheet.settled=true;setDraft(null);
-  if(isTask)S.todos.items.push({id:uid(),text:v,done:false,due:quick.due||'',prio:quick.prio,ts:Date.now()});else S.notes.items.push({id:uid(),text:v,ts:Date.now(),pin:false});
-  save(isTask?'todos':'notes');closeSheet(false);render();tick();toast(isTask?'Tâche ajoutée':'Idée enregistrée');setTimeout(nudgeBackup,2600)}
+  const isDaily=isTask&&quick.rep;
+  if(isDaily)S.todos.daily.push({id:uid(),text:v,time:quick.time||'',ts:Date.now()});else if(isTask)S.todos.items.push({id:uid(),text:v,done:false,due:quick.due||'',time:quick.due?quick.time||'':'',prio:quick.prio,ts:Date.now()});else S.notes.items.push({id:uid(),text:v,ts:Date.now(),pin:false});
+  save(isTask?'todos':'notes');closeSheet(false);render();tick();toast(isDaily?'Ajouté au quotidien':isTask?'Tâche ajoutée':'Idée enregistrée');setTimeout(nudgeBackup,2600)}
  else if(act==='sync')dataSheet();
  else if(act==='export')exportData();
  else if(act==='retrysync'){closeSheet(false);retryAll();toast('Nouvelle tentative de synchronisation')}
 });
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target.id;
- if(f==='ftask'){const v=$('#taskIn').value.trim();if(!v)return;S.todos.items.push({id:uid(),text:v,done:false,due:draft.due,prio:draft.prio,ts:Date.now()});draft={due:today(),prio:'m'};$('#taskIn').value='';save('todos');render();$('#taskIn').focus();setTimeout(nudgeBackup,2600)}
+ if(f==='ftask'){const v=$('#taskIn').value.trim();if(!v)return;if(draft.rep){S.todos.daily.push({id:uid(),text:v,time:draft.time,ts:Date.now()});toast('Ajouté au quotidien')}else S.todos.items.push({id:uid(),text:v,done:false,due:draft.due,time:draft.due?draft.time:'',prio:draft.prio,ts:Date.now()});draft={due:today(),prio:'m',time:'',rep:false};$('#taskIn').value='';save('todos');render();$('#taskIn').focus();setTimeout(nudgeBackup,2600)}
  else if(f==='fnote'){const v=$('#noteIn').value.trim();if(!v)return;S.notes.items.push({id:uid(),text:v,ts:Date.now(),pin:false});$('#noteIn').value='';save('notes');render();toast('Idée enregistrée');setTimeout(nudgeBackup,2600)}
 });
 document.addEventListener('focusin',ev=>{if(ev.target.id==='taskIn'){const c=$('#chips');if(c)c.hidden=false}});
 // chips under the inline task field fold away when the field is left empty with default options
-document.addEventListener('focusout',ev=>{if(ev.target.id!=='taskIn')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#chips,#ftask'))return;const v=$('#taskIn');if(v&&!v.value&&draft.due===today()&&draft.prio!=='h'){const c=$('#chips');if(c)c.hidden=true}},200)});
+document.addEventListener('focusout',ev=>{if(ev.target.id!=='taskIn')return;setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#chips,#ftask'))return;const v=$('#taskIn');if(v&&!v.value&&draft.due===today()&&draft.prio!=='h'&&!draft.time&&!draft.rep){const c=$('#chips');if(c)c.hidden=true}},200)});
 {const fab=$('.fab');let lpT=null,lp=false;
  fab.addEventListener('pointerdown',()=>{lp=false;clearTimeout(lpT);lpT=setTimeout(()=>{lp=true;tick();quickSheet('note')},450)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>fab.addEventListener(t,()=>clearTimeout(lpT)));
@@ -945,14 +977,19 @@ document.addEventListener('focusout',ev=>{if(ev.target.id!=='taskIn')return;setT
 // ---------- on-screen keyboard ----------
 // --vvh = visible height, --kb = keyboard height when the browser overlays it instead of resizing the page
 // (with interactive-widget=resizes-content, Chrome resizes the page and --kb stays 0).
-const VV=window.visualViewport,TEXT='input:not([type=range]):not([type=date]):not([type=checkbox]):not([type=radio]),textarea';
+const VV=window.visualViewport,TEXT='input:not([type=range]):not([type=date]):not([type=time]):not([type=checkbox]):not([type=radio]),textarea';
 function kbSync(){if(!VV)return;const r=document.documentElement.style;r.setProperty('--vvh',Math.round(VV.height)+'px');
  const kb=VV.scale>1.01?0:Math.max(0,Math.round(innerHeight-VV.height-VV.offsetTop));r.setProperty('--kb',(kb>80?kb:0)+'px')}
 if(VV){VV.addEventListener('resize',kbSync);VV.addEventListener('scroll',kbSync);kbSync()}
 const touch=matchMedia('(pointer:coarse)');
 document.addEventListener('focusin',ev=>{if(touch.matches&&ev.target.matches&&ev.target.matches(TEXT))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches(TEXT)))document.body.classList.remove('typing')},0));
-document.addEventListener('change',ev=>{if(ev.target.id==='restoreIn'){const f=ev.target.files&&ev.target.files[0];if(f)restoreData(f);return}if(ev.target.id==='qDue'&&sheet){quick.due=ev.target.value||'';$('#qChips').innerHTML=qChips();return}if(ev.target.id==='eDue'&&edit){edit.due=ev.target.value||'';$('#eChips').innerHTML=eChips();return}if(ev.target.id==='dueIn'){draft.due=ev.target.value||'';render();$('#taskIn')?.focus()}});
+document.addEventListener('change',ev=>{if(ev.target.id==='restoreIn'){const f=ev.target.files&&ev.target.files[0];if(f)restoreData(f);return}if(ev.target.id==='qDue'&&sheet){quick.due=ev.target.value||'';quick.rep=false;$('#qChips').innerHTML=qChips();return}if(ev.target.id==='eDue'&&edit){edit.due=ev.target.value||'';$('#eChips').innerHTML=eChips();return}if(ev.target.id==='dueIn'){draft.due=ev.target.value||'';draft.rep=false;render();$('#taskIn')?.focus();return}
+ // picking a time on an undated task dates it today
+ const tv=isTime(ev.target.value)?ev.target.value:'';
+ if(ev.target.id==='qTime'&&sheet){quick.time=tv;if(tv&&!quick.rep&&!quick.due)quick.due=today();$('#qChips').innerHTML=qChips();return}
+ if(ev.target.id==='eTime'&&edit){edit.time=tv;if(tv&&edit.kind==='task'&&!edit.due)edit.due=today();$('#eChips').innerHTML=eChips();return}
+ if(ev.target.id==='timeIn'){draft.time=tv;if(tv&&!draft.rep&&!draft.due)draft.due=today();render();$('#taskIn')?.focus()}});
 document.addEventListener('pointerup',ev=>{const sl=ev.target.closest&&ev.target.closest('input[data-sl].unset');if(sl)setTimeout(()=>{if(sl.classList.contains('unset'))sl.dispatchEvent(new Event('input',{bubbles:true}))},0)});
 document.addEventListener('input',ev=>{
  const sl=ev.target.closest('[data-sl]');
