@@ -124,6 +124,7 @@ Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; dampin
 - Haptics: 8 ms tick for a completed item; the `[10,70,22]` pattern only when the day or the week closes.
 - Undo instead of confirm. The toast offers "Annuler" for 5 s after delete, clear and postpone.
 - Back gesture: every sheet pushes a history entry, so Android back closes the sheet, not the app.
+- Keyboard: sheets and the toast sit above the on-screen keyboard (`interactive-widget=resizes-content`, with a `visualViewport` fallback that sets `--kb` and `--vvh`); the tab bar hides while a text field has focus on a touch screen.
 - Inputs: 17 px (no iOS zoom). Enter submits single-line captures; ideas keep Enter for new lines.
 - Empty states say what is missing and what to do next, in one line.
 
