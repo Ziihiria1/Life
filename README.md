@@ -4,7 +4,7 @@ Application personnelle de suivi de vie, pensée pour le téléphone (style iOS,
 
 - **Aujourd'hui** : tâches du jour, en retard et en cours, séance de sport du jour, compteur « N sur M terminées », puis « À ne pas oublier », idées épinglées, « Plus tard », « Sans date ».
 - **Sport** : programme sur 7 jours, séance du jour, suivi de la semaine et série de semaines complètes.
-- **Vie** : cercle de vie à trois anneaux indépendants (Loisirs, Famille, Sport), valeur actuelle et cible.
+- **Vie** : roue de la vie à quatre piliers (vie personnelle et bien-être, relations et entourage, vie professionnelle et matérielle, épanouissement et cadre de vie). Chaque pilier est la moyenne de ses facteurs (santé, développement personnel, famille, vie amoureuse, vie sociale, carrière, finances, loisirs, environnement), en valeur actuelle et cible.
 - **Idées** : carnet d'idées avec recherche et épinglage.
 
 Tout tient dans un seul fichier, `index.html`, sans dépendance ni étape de build.

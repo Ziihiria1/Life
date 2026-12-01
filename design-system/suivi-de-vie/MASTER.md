@@ -19,7 +19,7 @@ Three layers. **Components read layers 2 and 3 only.** A raw hex, px colour or d
 | Layer | Purpose | Examples |
 |---|---|---|
 | 1 · Primitive | Raw palette and scales | `--gray-600`, `--indigo-500`, `--sp-4`, `--r-md`, `--fs-body`, `--dur-base` |
-| 2 · Semantic | Roles | `--text-secondary`, `--surface`, `--tint`, `--danger-text`, `--cat-sport` |
+| 2 · Semantic | Roles | `--text-secondary`, `--surface`, `--tint`, `--danger-text`, `--cat-perso` |
 | 3 · Component | Per-component settings | `--cell-pad-y`, `--btn-h`, `--chip-h`, `--dockh`, `--sheet-radius` |
 
 ### 2.1 Colour roles (all text pairs measured on white `#fff` and on `--bg #f2f2f7`)
@@ -37,7 +37,7 @@ Three layers. **Components read layers 2 and 3 only.** A raw hex, px colour or d
 | `--success-text` | #1f7a35 | Session meta line | 5.4:1 |
 | `--warning-text` | #c75100 | "!" priority, pin, offline cloud | 4.6:1 |
 | `--danger` / `--success` / `--warning` | iOS system red / green / orange | **Fills only**, never text | — |
-| `--cat-loisirs` / `--cat-famille` / `--cat-sport` | purple / orange / green | Life rings and legend dots only | decorative |
+| `--cat-perso` / `--cat-relations` / `--cat-pro` / `--cat-cadre` | green / pink / cyan / purple | Wheel-of-life rings, legend dots and factor sliders only | decorative |
 | `--surface`, `--surface-hover`, `--surface-pressed` | #fff, #f7f7fa, #e5e5ea | Cell states | — |
 | `--fill`, `--fill-strong` | grey 12 % / 20 % | Controls, tracks, chips | — |
 | `--separator` | rgba(60,60,67,.18) | Hairlines (0.5 px) | — |
@@ -116,7 +116,7 @@ Sheets and swipe rows use a JS spring (damping 1, response 0.32–0.38 s; dampin
 | Dock | `.dock` | 4 labelled tabs plus a separate "+". `aria-current="page"` on the active tab. Compact (icons only, still labelled for screen readers) in landscape under 500 px tall. |
 | Progress | `.dayprog` / `.track` | 6 px track. Tint while in progress, success when complete. Counter in subhead with a semibold numeral. |
 | Week strip | `.week` / `.wd` | Exposed as a list with visually hidden full labels. Today is ringed in tint, planned days have a green ring, done days a green fill with a check. |
-| Rings | `.ring` | One ring per category (fixed: Loisirs, Famille, Sport). Solid arc = actual, pale arc and marker = target. Centre = équilibre. |
+| Rings | `.ring` | Wheel of life: four fixed pillars, outside in: Vie personnelle et bien-être, Relations et entourage, Vie professionnelle et matérielle, Épanouissement et cadre de vie. A pillar's value is the mean of its factors (2, 3, 2 and 2; 0–100, actual and target). Solid arc = actual, pale arc and marker = target. Centre = équilibre, 100 minus the mean gap over the nine factors. A pillar row opens a sheet with an Actuel/Objectif segmented control and one slider per factor; changes apply live. "À travailler" lists up to three factors furthest below target. |
 
 ## 4. Interaction rules
 

@@ -16,8 +16,8 @@
 <style>
 /* VOICE everyday, personal; Apple Human Interface style
    IDEA a native iOS app: large titles, inset grouped lists, Liquid-Glass tab bar, spring sheets, swipe actions
-   PICTURE the three Activity-style rings of the life circle
-   COLOUR systemGroupedBackground #f2f2f7, white cells, indigo tint #5856d6, system purple/orange/green for rings
+   PICTURE the four Activity-style rings of the wheel of life
+   COLOUR systemGroupedBackground #f2f2f7, white cells, indigo tint #5856d6, system green/pink/cyan/purple for the four pillar rings
    TYPE SF Pro via -apple-system, Inter elsewhere; 34 large title, 17 body, 13 footnote
    LAYOUT one 560px column centred; fixed glass tab bar; collapsing navigation bar */
 /* ==========================================================================
@@ -38,7 +38,7 @@
  --red-500:#ff3b30;--red-700:#d70015;
  --orange-500:#ff9500;--orange-700:#c75100;
  --green-500:#34c759;--green-800:#1f7a35;
- --purple-500:#af52de;
+ --purple-500:#af52de;--pink-500:#ff2d55;--cyan-500:#32ade6;
  --a-fill:rgba(118,118,128,.12);--a-fill-2:rgba(118,118,128,.2);--a-sep:rgba(60,60,67,.18);--a-faint:rgba(60,60,67,.3);
  /* spacing — 4-pt scale (2 and 6 are optical half-steps) */
  --sp-0-5:2px;--sp-1:4px;--sp-1-5:6px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;
@@ -89,7 +89,7 @@
  --success-text:var(--green-800);
  --warning:var(--orange-500);         /* fills only */
  --warning-text:var(--orange-700);
- --cat-loisirs:var(--purple-500);--cat-famille:var(--orange-500);--cat-sport:var(--green-500);
+ --cat-perso:var(--green-500);--cat-relations:var(--pink-500);--cat-pro:var(--cyan-500);--cat-cadre:var(--purple-500);
  --scrim:rgba(0,0,0,.28);
  --glass:rgba(255,255,255,.72);--glass-bar:rgba(249,249,251,.78);--glass-sticky:rgba(255,255,255,.86);
  --toast-bg:rgba(28,28,30,.86);--toast-solid:var(--gray-900);
@@ -309,6 +309,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .rl .main{font-weight:var(--fw-medium);overflow-wrap:normal}
 .rl .main small{font-weight:var(--fw-regular)}
 .cell.rl .trail{font-size:var(--fs-title-3);font-weight:var(--fw-semibold);color:var(--text)}
+.cell.rf .trail{color:var(--text);font-weight:var(--fw-semibold)}
+.lsum .main{font-weight:var(--fw-semibold)}
+.lsum .main small{font-weight:var(--fw-regular)}
+.nw{white-space:nowrap}
+@media (max-width:360px){.cell.rl .trail{font-size:var(--fs-body)}}
 .sl{padding:var(--sp-3) var(--sp-4) var(--sp-1-5)}
 .sl+.sl{border-top:.5px solid var(--separator)}
 .sl .row{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2)}
@@ -408,17 +413,24 @@ const fmtDate=s=>{if(!s)return'';if(s===today())return"Aujourd'hui";if(s===plusD
 const fmtTs=ts=>{const d=new Date(ts),t=new Date();if(ymd(d)===ymd(t))return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});if(ymd(d)===plusDays(-1))return'Hier';return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
 
 // ---------- state ----------
+// Wheel of life: 4 fixed pillars, each scored by the mean of its factors (0-100, actual and target).
+const LIFE=[
+ {id:'perso',name:'Vie personnelle et bien-être',short:'Bien-être',col:'var(--cat-perso)',factors:[['sante','Santé physique et mentale'],['devperso','Développement personnel']]},
+ {id:'relations',name:'Relations et entourage',short:'Relations',col:'var(--cat-relations)',factors:[['famille','Famille'],['amour','Vie amoureuse'],['social','Vie sociale']]},
+ {id:'pro',name:'Vie professionnelle et matérielle',short:'Travail et finances',col:'var(--cat-pro)',factors:[['carriere','Carrière et travail'],['finances','Finances']]},
+ {id:'cadre',name:'Épanouissement et cadre de vie',short:'Épanouissement',col:'var(--cat-cadre)',factors:[['loisirs','Loisirs et passions'],['environnement','Environnement']]}
+];
+const pillarOf=id=>LIFE.find(p=>p.factors.some(([f])=>f===id));
+const avg=(p,k)=>Math.round(p.factors.reduce((a,[id])=>a+S.life.f[id][k],0)/p.factors.length);
 const DEF={
  todos:{items:[]},
  sport:{days:DAYS.map(()=>({title:'',items:[]})),done:{}},
- life:{cats:[{id:'loisirs',name:'Loisirs',color:'#af52de',cur:50,goal:50},{id:'famille',name:'Famille',color:'#ff9500',cur:50,goal:50},{id:'sport',name:'Sport',color:'#34c759',cur:50,goal:50}]},
+ life:{f:Object.fromEntries(LIFE.flatMap(p=>p.factors.map(([id])=>[id,{cur:50,goal:50}])))},
  notes:{items:[]},
  prefs:{name:''}
 };
-const CATCOL={loisirs:'var(--cat-loisirs)',famille:'var(--cat-famille)',sport:'var(--cat-sport)'};
-const col=c=>CATCOL[c.id]||c.color;
 const S=JSON.parse(JSON.stringify(DEF));
-let tab='todos',lifeMode='cur',noteQ='',draft={due:today(),prio:'m'},introRing=true,showDone=false;
+let lifeMig=false,tab='todos',lifeMode='cur',noteQ='',draft={due:today(),prio:'m'},introRing=true,showDone=false;
 const segPrev={};
 let justDone=null,prevDayDone=null,prevComplete=null,dayJustClosed=false;
 const doneToday=t=>t.done&&t.doneAt&&ymd(new Date(t.doneAt))===today();
@@ -440,7 +452,12 @@ function sanitize(){
  const days=Array.isArray(sp.days)?sp.days:[];
  S.sport={days:DAYS.map((_,i)=>{const d=days[i]&&typeof days[i]==='object'?days[i]:{};return{title:String(d.title??'').slice(0,60),items:arr(d.items).map(e=>({name:String(e.name??'').slice(0,60),sets:String(e.sets??'').slice(0,12),reps:String(e.reps??'').slice(0,12),load:String(e.load??'').slice(0,12)}))}}),done:sp.done&&typeof sp.done==='object'&&!Array.isArray(sp.done)?sp.done:{}};
  for(const k in S.sport.done){S.sport.done[k]=Array.isArray(S.sport.done[k])?[...new Set(S.sport.done[k].map(Number).filter(n=>n>=0&&n<7))]:[]}
- S.life={cats:arr(S.life&&S.life.cats).map(c=>({...c,name:String(c.name??''),cur:clamp(c.cur,0,100),goal:clamp(c.goal,0,100)}))};
+ const L=S.life&&typeof S.life==='object'?S.life:{},src=L.f&&typeof L.f==='object'?L.f:null,old=arr(L.cats);
+ const OLD={sante:['sport'],famille:['famille'],loisirs:['loisirs']};
+ lifeMig=!src;
+ S.life={f:Object.fromEntries(LIFE.flatMap(p=>p.factors.map(([id])=>{let v=src&&src[id];
+  if(!v||typeof v!=='object')v=old.find(c=>(OLD[id]||[]).some(o=>c.id===o||String(c.name??'').toLowerCase()===o))||{cur:50,goal:50};
+  return[id,{cur:clamp(v.cur,0,100),goal:clamp(v.goal,0,100)}]})))};
  if(!S.prefs||typeof S.prefs!=='object')S.prefs={name:''};
 }
 const timers={},busy={},again={};
@@ -459,7 +476,7 @@ const openTasks=()=>S.todos.items.filter(t=>!t.done);
 const wk=()=>S.sport.done[weekKey()]||[];
 const planned=()=>S.sport.days.map((d,i)=>d.title?i:-1).filter(i=>i>=0);
 function streak(){let k=weekKey(),n=0;const p=planned().length;if(!p)return 0;if((S.sport.done[k]||[]).length<p)k=prevWeek(k);while((S.sport.done[k]||[]).length>=p){n++;k=prevWeek(k)}return n}
-const balance=()=>S.life.cats.length?Math.max(0,Math.round(100-S.life.cats.reduce((a,c)=>a+Math.abs(c.cur-c.goal),0)/S.life.cats.length)):0;
+const balance=()=>{const v=Object.values(S.life.f);return v.length?Math.max(0,Math.round(100-v.reduce((a,c)=>a+Math.abs(c.cur-c.goal),0)/v.length)):0};
 
 // ---------- spring (Apple: damping ratio + response) ----------
 function spring(o){let x=o.from-o.to,v=o.v||0,last=performance.now(),id;
@@ -549,26 +566,34 @@ function vSport(){
   <div class="group">${S.sport.days.map((x,k)=>`<button class="cell tap prow" data-act="editday" data-i="${k}" aria-label="${DAYS_LONG[k]} : ${x.title?esc(x.title):'repos'}. Modifier"><span class="main">${DAYS_LONG[k]}</span><span class="trail ${x.title?'on':''}">${x.title?esc(x.title):'Repos'}</span>${chev}</button>`).join('')}</div>`;
 }
 function rings(size=250){
- const cats=S.life.cats,cx=size/2,n=Math.max(1,cats.length),w=Math.min(size*.105,(size*.34)/n),gap=3;
- const out=cats.map((c,i)=>{const R=cx-w/2-i*(w+gap);if(R<w)return'';const C=2*Math.PI*R,cc=esc(col(c));
+ const cats=LIFE.map(p=>({col:p.col,cur:avg(p,'cur'),goal:avg(p,'goal')})),cx=size/2,n=Math.max(1,cats.length),w=Math.min(size*.105,(size*.28)/n),gap=2.5;
+ const out=cats.map((c,i)=>{const R=cx-w/2-i*(w+gap);if(R<w)return'';const C=2*Math.PI*R,cc=esc(c.col);
   const arc=(v,op,cls)=>v>0?`<circle class="${cls}" cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${Math.max(.01,C*Math.min(v,99.9)/100)} ${C}" transform="rotate(-90 ${cx} ${cx})"/>`:'';
   const a=(c.goal/100)*2*Math.PI-Math.PI/2,r1=R-w/2+2,r2=R+w/2-2;
   return `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc}" stroke-opacity=".16" stroke-width="${w}"/>${arc(c.goal,.3,'')}${arc(c.cur,1,'arc')}
    <line x1="${cx+r1*Math.cos(a)}" y1="${cx+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cx+r2*Math.sin(a)}" class="goal-halo" stroke-width="3" stroke-linecap="round"/>
    <line x1="${cx+r1*Math.cos(a)}" y1="${cx+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cx+r2*Math.sin(a)}" class="goal-mark" stroke-width="1.6" stroke-linecap="round"/>`}).join('');
  const inner=cx-n*(w+gap);
- return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Cercle de vie, équilibre ${balance()} %">${out}
+ return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Roue de la vie, équilibre ${balance()} %">${out}
   ${inner>30?`<text x="${cx}" y="${cx+6}" text-anchor="middle" font-size="${Math.min(30,inner*.55)}" font-weight="700" class="lbl-strong" letter-spacing="-.5">${balance()}<tspan font-size="${Math.min(17,inner*.32)}" class="lbl"> %</tspan></text>
   <text x="${cx}" y="${cx+24}" text-anchor="middle" font-size="12" class="lbl">équilibre</text>`:''}</svg>`}
-function legendRows(){return S.life.cats.map(c=>{const d=c.cur-c.goal;return `<div class="cell rl"><span class="dot" style="background:${esc(col(c))}"></span><div class="main">${esc(c.name)}<small>Cible ${c.goal} %${d?` · écart ${d>0?'+':'−'}${Math.abs(d)}`:' · atteinte'}</small></div><span class="trail">${c.cur} %</span></div>`}).join('')}
-function vLife(){const key=lifeMode;const intro=introRing;introRing=false;
- return largeTitle('Cercle de vie')+
+const gapTxt=(cur,goal)=>{const d=cur-goal;return `Cible ${goal} %${d?` · <span class="nw">écart ${d>0?'+':'−'}${Math.abs(d)}</span>`:' · atteinte'}`};
+function legendRows(){return LIFE.map(p=>{const c=avg(p,'cur'),g=avg(p,'goal');
+ return `<button class="cell tap rl" data-act="pillar" data-id="${p.id}" aria-label="${esc(p.name)} : ${c} %, cible ${g} %. Évaluer"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}<small>${gapTxt(c,g)}</small></span><span class="trail">${c} %</span>${chev}</button>`}).join('')}
+function focusRows(){const L=LIFE.flatMap(p=>p.factors.map(([id,name])=>({id,name,p,...S.life.f[id]}))).filter(x=>x.goal>x.cur).sort((a,b)=>(b.goal-b.cur)-(a.goal-a.cur)).slice(0,3);
+ return L.length?`<div class="hdr">À travailler</div><div class="group">${L.map(x=>`<button class="cell tap rf" data-act="pillar" data-id="${x.p.id}" aria-label="${esc(x.name)} : ${x.cur} %, ${x.goal-x.cur} points sous la cible. Évaluer"><span class="dot" style="background:${x.p.col}"></span><span class="main">${esc(x.name)}<small>${esc(x.p.short)} · <span class="nw">écart −${x.goal-x.cur}</span></small></span><span class="trail">${x.cur} %</span>${chev}</button>`).join('')}</div><p class="ftr">Les facteurs les plus éloignés de leur cible.</p>`:''}
+function vLife(){const intro=introRing;introRing=false;
+ return largeTitle('Roue de la vie')+
  `<div class="group"><div class="ring ${intro?'intro':''}" id="ringBox">${rings()}</div><div id="legend">${legendRows()}</div></div>
-  <p class="ftr">Arc plein : où tu en es. Arc pâle et repère : ta cible.</p>
-  <div class="hdr">Ajuster</div>${seg('lm',[['cur','Actuel'],['goal','Objectif']],lifeMode,'data-lm')}
-  <div class="group" style="margin-top:var(--sp-3)">${S.life.cats.map((c,i)=>`<div class="sl"><div class="row"><b>${esc(c.name)}</b><span data-v="${i}">${c[key]} %</span></div>
-   <input type="range" min="0" max="100" value="${c[key]}" data-sl="${i}" style="--c:${esc(col(c))};--p:${c[key]}%" aria-label="${esc(c.name)} ${key==='cur'?'actuel':'objectif'}"></div>`).join('')}</div>
-  <p class="ftr">${key==='cur'?'Où tu en es aujourd\'hui dans chaque domaine.':'Le niveau que tu vises.'} Chaque anneau va de 0 à 100 %, indépendamment des autres.</p>`}
+  <p class="ftr">Arc plein : où tu en es. Arc pâle et repère : ta cible. Touche un pilier pour l'évaluer.</p>
+  ${focusRows()}`}
+function pillarBody(p){const key=lifeMode,c=avg(p,'cur'),g=avg(p,'goal');
+ return `<div data-pillar="${p.id}"><div class="group"><div class="cell lsum"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}<small id="lsSum">Actuel ${c} % · ${gapTxt(c,g).toLowerCase()}</small></span></div></div>
+  <div style="margin-top:var(--sp-4)">${seg('lm',[['cur','Actuel'],['goal','Objectif']],key,'data-lm')}</div>
+  <div class="group" style="margin-top:var(--sp-3)">${p.factors.map(([id,name])=>{const v=S.life.f[id][key];return `<div class="sl"><div class="row"><b>${esc(name)}</b><span data-v="${id}">${v} %</span></div>
+   <input type="range" min="0" max="100" value="${v}" data-sl="${id}" style="--c:${p.col};--p:${v}%" aria-label="${esc(name)}, ${key==='cur'?'niveau actuel':'objectif'}"></div>`}).join('')}</div>
+  <p class="ftr">${key==='cur'?'Où tu en es aujourd\'hui, de 0 à 100 %.':'Le niveau que tu vises, de 0 à 100 %.'} Le score du pilier est la moyenne de ses facteurs.</p></div>`}
+function pillarSheet(id){const p=LIFE.find(x=>x.id===id);if(!p)return;openSheet({title:p.short,left:'Fermer',body:pillarBody(p)})}
 function vNotes(){
  const q=fold(noteQ.trim());const list=S.notes.items.filter(n=>!q||fold(n.text).includes(q)).sort((a,b)=>b.ts-a.ts);
  const pins=list.filter(n=>n.pin),rest=list.filter(n=>!n.pin);
@@ -584,7 +609,7 @@ function vNotes(){
 `}
 
 const TABS=[['todos',"Aujourd'hui",'cal'],['sport','Sport','sport'],['life','Vie','ring'],['notes','Idées','idea']];
-const TITLES={todos:"Aujourd'hui",sport:'Sport',life:'Cercle de vie',notes:'Idées'};
+const TITLES={todos:"Aujourd'hui",sport:'Sport',life:'Roue de la vie',notes:'Idées'};
 function render(){
  const wasComplete=prevComplete;
  const focusId=document.activeElement?.id,sel=document.activeElement?.selectionStart;
@@ -743,7 +768,7 @@ function doAct(act,kind,id){
 }
 document.addEventListener('click',ev=>{
  const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
- const lm=ev.target.closest('[data-lm]');if(lm){lifeMode=lm.dataset.lm;render();return}
+ const lm=ev.target.closest('[data-lm]');if(lm){lifeMode=lm.dataset.lm;const pb=sheet&&sheet.el.querySelector('[data-pillar]');if(pb){sheet.el.querySelector('.sbody').innerHTML=pillarBody(LIFE.find(x=>x.id===pb.dataset.pillar));requestAnimationFrame(()=>{const s=sheet&&sheet.el.querySelector('.seg');if(s)s.style.setProperty('--i',s.dataset.to)})}else render();return}
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const qd=ev.target.closest('[data-qdue]');if(qd&&sheet){quick.due=quick.due===qd.dataset.qdue?'':qd.dataset.qdue;$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
  if(ev.target.closest('[data-qprio]')&&sheet){quick.prio=quick.prio==='h'?'m':'h';$('#qChips').innerHTML=qChips();$('#qIn').focus();return}
@@ -765,6 +790,7 @@ document.addEventListener('click',ev=>{
  else if(act==='toggledone'){showDone=!showDone;render()}
  else if(act==='postpone'){const od=S.todos.items.filter(t=>!t.done&&t.due&&t.due<today()),prev=od.map(t=>[t,t.due]);const tm=plusDays(1);od.forEach(t=>t.due=tm);save('todos');render();toast(od.length+' tâches reportées à demain',()=>{prev.forEach(([t,d])=>t.due=d);save('todos');render()})}
  else if(act==='opensess')sessSheet();
+ else if(act==='pillar')pillarSheet(id);
  else if(act==='gosport'){closeSheet(false);go('sport')}
  else if(act==='sessdone'){const inSheet=!!sheet;if(inSheet)closeSheet(false);const i=+a.dataset.i,k=weekKey(),w=S.sport.done[k]||[];S.sport.done[k]=w.includes(i)?w.filter(x=>x!==i):[...w,i];justDone=w.includes(i)?null:'sess';save('sport');render();if(!w.includes(i)){const p=planned().length,nd=(S.sport.done[k]||[]).length;if(p&&nd>=p){const st=streak();if(!dayJustClosed)tick([10,70,22]);toast(st>1?`Semaine complète · ${st} d'affilée`:'Semaine complète')}else{if(!dayJustClosed)tick();toast(`Séance faite · ${nd} sur ${p} cette semaine`)}}}
  else if(act==='editday')dayEditor(+a.dataset.i);
@@ -786,8 +812,9 @@ document.addEventListener('focusin',ev=>{if(ev.target.id==='taskIn'){const c=$('
 document.addEventListener('change',ev=>{if(ev.target.id==='qDue'&&sheet){quick.due=ev.target.value||'';$('#qChips').innerHTML=qChips();return}if(ev.target.id==='eDue'&&edit){edit.due=ev.target.value||'';$('#eChips').innerHTML=eChips();return}if(ev.target.id==='dueIn'){draft.due=ev.target.value||'';render();$('#taskIn')?.focus()}});
 document.addEventListener('input',ev=>{
  const sl=ev.target.closest('[data-sl]');
- if(sl){const i=+sl.dataset.sl,c=S.life.cats[i];c[lifeMode]=+sl.value;sl.style.setProperty('--p',sl.value+'%');
-  document.querySelector(`[data-v="${i}"]`).textContent=sl.value+' %';$('#ringBox').classList.remove('intro');$('#ringBox').innerHTML=rings();$('#legend').innerHTML=legendRows();save('life');return}
+ if(sl){const id=sl.dataset.sl,f=S.life.f[id],p=pillarOf(id);if(!f||!p)return;f[lifeMode]=+sl.value;sl.style.setProperty('--p',sl.value+'%');
+  document.querySelector(`[data-v="${id}"]`).textContent=sl.value+' %';const c=avg(p,'cur'),g=avg(p,'goal'),sm=$('#lsSum');if(sm)sm.innerHTML=`Actuel ${c} % · ${gapTxt(c,g).toLowerCase()}`;
+  save('life');if(tab==='life')$('#view').innerHTML=vLife();return}
  if(ev.target.id==='noteQ'){noteQ=ev.target.value;render();return}
  if(ev.target.id==='noteIn'||ev.target.id==='qIn'){const t=ev.target;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(t.id==='noteIn')$('#noteBar').hidden=!t.value.trim();if(t.id==='qIn'){$('.shead .r')?.classList.toggle('dis',!t.value.trim());$('#qGo')?.classList.toggle('dis',!t.value.trim())}}
  if(ev.target.id==='eText'){const t=ev.target;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(t.value.trim())$('#eErr').hidden=true}
@@ -798,8 +825,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sheet)closeSheet(
 if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)&&ev.target.id==='noteIn')$('#fnote').requestSubmit();if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)&&ev.target.id==='eText')saveEdit()});
 
 // ---------- boot ----------
-function ensureCats(){const cats=S.life.cats||(S.life.cats=[]);let ch=false;DEF.life.cats.forEach(d=>{if(!cats.some(c=>c.id===d.id||String(c.name).toLowerCase()===d.name.toLowerCase())){cats.push({...d,cur:0,goal:0});ch=true}});return ch}
-lsLoad();sanitize();ensureCats();
+lsLoad();sanitize();if(lifeMig)lsSave();
 const h=(location.hash||'').slice(1);if(['todos','sport','life','notes'].includes(h))tab=h;
 render();
 async function boot(){if(booting)return;booting=true;
@@ -812,7 +838,7 @@ async function boot(){if(booting)return;booting=true;
   const snaps=await Promise.race([Promise.all(Object.keys(DEF).map(k=>d.doc(base+'/'+k).get())),timeout]);
   db=d;
   Object.keys(DEF).forEach((k,i)=>{const sn=snaps[i];if(dirty.has(k))return;if(sn.exists){const v=sn.data();if(v&&typeof v==='object')S[k]=JSON.parse(JSON.stringify(v))}else if(JSON.stringify(S[k])!==JSON.stringify(DEF[k]))dirty.add(k)});
-  sanitize();if(ensureCats())dirty.add('life');
+  sanitize();if(lifeMig)dirty.add('life');
   lsSave();setSync(true);[...dirty].forEach(flush);if(!sheet)render();
  }catch(e){setSync(false)}
  finally{booting=false}

@@ -16,7 +16,7 @@
  --red-500:#ff3b30;--red-700:#d70015;
  --orange-500:#ff9500;--orange-700:#c75100;
  --green-500:#34c759;--green-800:#1f7a35;
- --purple-500:#af52de;
+ --purple-500:#af52de;--pink-500:#ff2d55;--cyan-500:#32ade6;
  --a-fill:rgba(118,118,128,.12);--a-fill-2:rgba(118,118,128,.2);--a-sep:rgba(60,60,67,.18);--a-faint:rgba(60,60,67,.3);
  /* spacing — 4-pt scale (2 and 6 are optical half-steps) */
  --sp-0-5:2px;--sp-1:4px;--sp-1-5:6px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;
@@ -67,7 +67,7 @@
  --success-text:var(--green-800);
  --warning:var(--orange-500);         /* fills only */
  --warning-text:var(--orange-700);
- --cat-loisirs:var(--purple-500);--cat-famille:var(--orange-500);--cat-sport:var(--green-500);
+ --cat-perso:var(--green-500);--cat-relations:var(--pink-500);--cat-pro:var(--cyan-500);--cat-cadre:var(--purple-500);
  --scrim:rgba(0,0,0,.28);
  --glass:rgba(255,255,255,.72);--glass-bar:rgba(249,249,251,.78);--glass-sticky:rgba(255,255,255,.86);
  --toast-bg:rgba(28,28,30,.86);--toast-solid:var(--gray-900);
