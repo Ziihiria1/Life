@@ -122,6 +122,10 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 input,textarea{caret-color:var(--tint)}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* text fields and the hidden date inputs sit in clipping containers: the ring goes on the container */
+.group textarea:focus-visible,.group .field:focus-visible,.addrow input:focus-visible,.search input:focus-visible,.chip input:focus-visible{outline:none}
+.group:has(>textarea:focus-visible,>.field:focus-visible,>form>textarea:focus-visible,>.addrow input:focus-visible),.search:has(input:focus-visible){box-shadow:0 0 0 2px var(--focus-ring)}
+.chip:has(input:focus-visible){outline:2px solid var(--focus-ring);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- layout ---------- */
@@ -142,6 +146,12 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 .eph .dayprog{margin:var(--sp-4) 0 0}
 .ephnote{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0 calc(-1*var(--sp-2));padding-top:var(--sp-2);border-top:.5px solid var(--separator);font-size:var(--fs-footnote);line-height:var(--lh-footnote);color:var(--text-secondary)}
 .ephnote span{flex:1}
+.sessok{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;border-top:.5px solid var(--separator)}
+.sess .sessok{margin-top:var(--sp-1)}
+.group>.sessok:first-child{border-top:0}
+.sessok-l{flex:1;display:flex;align-items:center;gap:var(--sp-2);font-weight:var(--fw-semibold);color:var(--success-strong)}
+.sessok-l svg{width:18px;height:18px;flex:none}
+.sessok .lnk{min-height:44px;padding:0 var(--sp-1);margin-right:calc(-1*var(--sp-1));font-size:var(--fs-subhead);color:var(--text-secondary)}
 .ephnote .lnk{min-height:44px;padding:0 var(--sp-1);margin-right:calc(-1*var(--sp-1));font-size:var(--fs-subhead);font-weight:var(--fw-semibold);color:var(--tint)}
 .eph .dayprog .row{margin-bottom:var(--sp-1-5)}
 .segs{display:flex;gap:var(--sp-1)}
@@ -625,7 +635,7 @@ const dailyOn=id=>(S.todos.dailyDone[today()]||[]).includes(id);
 function dailyRow(d){const on=dailyOn(d.id);
  return swipeRow('daily',d.id,null,`<button class="chk ${on?'on':''}" data-act="dtoggle" data-id="${esc(d.id)}" aria-label="${on?'Décocher':'Fait aujourd\'hui'}">${ic('check')}</button>
   <button class="main rowbtn" data-act="openrow" data-kind="daily" data-id="${esc(d.id)}" aria-label="${esc(d.text)}${d.time?', à '+esc(d.time):''}, tous les jours${on?', fait aujourd\'hui':''}. Ouvrir la fiche"><span class="tx" dir="auto"><span class="st">${esc(d.text)}</span></span>${d.time?`<span class="dtime">${esc(d.time)}</span>`:''}</button>`,'task daily '+(on?'done':'')+(on&&justDone===d.id?' justdone':''))}
-const timeChip=(t,id,w)=>`<button type="button" class="chip ${t?'on':''}" id="${id}" data-tpick="${w}" aria-expanded="${!!(tp&&tp.w===w)}" aria-label="${t?'Heure : '+esc(t)+'. Changer':'Choisir une heure'}">${t?esc(t):'Heure…'}</button>${t?`<button type="button" class="chip" data-notime="${w}">Sans heure</button>`:''}`;
+const timeChip=(t,id,w)=>`<button type="button" class="chip ${t?'on':''}" id="${id}" data-tpick="${w}" aria-controls="tp-${w}" aria-expanded="${!!(tp&&tp.w===w)}" aria-label="${t?'Heure : '+esc(t)+'. Changer':'Choisir une heure'}">${t?esc(t):'Heure…'}</button>${t?`<button type="button" class="chip" data-notime="${w}">Sans heure</button>`:''}`;
 // time picker shown in place under the chips: hour grid, 5-minute grid, Annuler / Définir
 let tp=null;
 const tpCur=w=>w==='d'?draft.time:w==='q'?quick.time:(edit&&edit.time)||'';
@@ -701,7 +711,7 @@ function vSport(){
    <button class="cell tap" data-act="preset" data-p="ppl"><div class="main">Push / Pull / Legs<small>3 séances : lundi, mercredi, vendredi</small></div>${chev}</button></div>`;
  else if(td.title){const did=w.includes(i);lead=`<div class="group sess"><h3>${esc(td.title)}</h3>
    ${td.items.length?`<ul class="exl">${td.items.map(e=>`<li><span>${esc(e.name)}</span><span>${esc(e.sets||'')}${e.reps?' × '+esc(e.reps):''}${e.load?' · '+esc(e.load):''}</span></li>`).join('')}</ul>`:'<p class="ftr" style="margin:0 0 var(--sp-1)">Aucun exercice détaillé.</p>'}
-   <div class="sessact anchored"><button class="btn ${did?'done':''}" data-act="sessdone" data-i="${i}" aria-pressed="${did}">${did?'Séance faite · toucher pour annuler':'Marquer comme faite'}</button></div></div>`}
+   ${did?sessOk(i):`<div class="sessact anchored"><button class="btn" data-act="sessdone" data-i="${i}" aria-pressed="false">Marquer comme faite</button></div>`}</div>`}
  else{const n=nextSession(),nd=S.sport.days[n];lead=`<div class="group"><div class="cell"><div class="main">Repos aujourd'hui<small>Prochaine séance : ${DAYS_LONG[n].toLowerCase()}, ${esc(nd.title)}</small></div></div></div>`}
  return largeTitle('Sport')+lead+
  (p?`<div class="hdr" role="heading" aria-level="2">Cette semaine</div>${weekCard()}`:'')+
@@ -859,9 +869,10 @@ function quickSwitch(kind){if(!sheet||quick.kind===kind)return;const text=$('#qI
  sheet.el.querySelector('.sbody').innerHTML=quickBody(text);sheet.el.setAttribute('aria-label',kind==='task'?'Nouvelle tâche':'Nouvelle idée');sheet.el.querySelector('.shead b').textContent=kind==='task'?'Nouvelle tâche':'Nouvelle idée';
  requestAnimationFrame(()=>{const s=sheet&&sheet.el.querySelector('.seg');if(s)segGo(s)});
  const q=$('#qIn');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+const sessOk=i=>`<div class="sessok" role="status"><span class="sessok-l">${ic('check','fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"')}Séance faite</span><button class="lnk" data-act="sessdone" data-i="${i}" aria-label="Remettre la séance à faire">Remettre à faire</button></div>`;
 function sessSheet(){const i=dow(),d=S.sport.days[i];if(!d.title)return;const did=wk().includes(i);
  openSheet({title:d.title,left:'Fermer',body:`${d.items.length?`<div class="group" style="padding:var(--sp-0-5) var(--sp-4)"><ul class="exl" style="margin:0">${d.items.map(e=>`<li><span>${esc(e.name)}</span><span>${esc(e.sets||'')}${e.reps?' × '+esc(e.reps):''}${e.load?' · '+esc(e.load):''}</span></li>`).join('')}</ul></div>`:'<p class="ftr">Aucun exercice détaillé.</p>'}
-  <div style="margin-top:var(--sp-5)"><button class="btn ${did?'done':''}" data-act="sessdone" data-i="${i}" aria-pressed="${did}">${did?'Séance faite · toucher pour annuler':'Marquer comme faite'}</button></div>
+  ${did?`<div class="group" style="margin-top:var(--sp-5);padding:0 var(--sp-4)">${sessOk(i)}</div>`:`<div style="margin-top:var(--sp-5)"><button class="btn" data-act="sessdone" data-i="${i}" aria-pressed="false">Marquer comme faite</button></div>`}
   <div class="group" style="margin-top:var(--sp-4)"><button class="cell more" data-act="gosport">Modifier dans Sport</button></div>`})}
 // row sheet (fiche): edit text, due, priority, status, pin, delete
 const fmtLong=ts=>new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -977,7 +988,7 @@ document.addEventListener('click',ev=>{
  const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const es=ev.target.closest('[data-est]');if(es&&edit){edit.st=es.dataset.est;const g=es.closest('.seg'),bs=[...g.querySelectorAll('button')];g.dataset.to=bs.indexOf(es);bs.forEach(b=>{b.classList.toggle('on',b===es);b.setAttribute('aria-pressed',b===es)});segGo(g);return}
- const tpk=ev.target.closest('[data-tpick]');if(tpk){const w=tpk.dataset.tpick;if(tp&&tp.w===w)tp=null;else{const c=tpCur(w);tp={w,h:c?+c.slice(0,2):null,m:c?+c.slice(3):null,full:false}}tpRender(w);if(tp)$('#tp-'+w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return}
+ const tpk=ev.target.closest('[data-tpick]');if(tpk){const w=tpk.dataset.tpick;if(tp&&tp.w===w)tp=null;else{const c=tpCur(w);tp={w,h:c?+c.slice(0,2):null,m:c?+c.slice(3):null,full:false}}tpRender(w);if(tp){$('#tp-'+w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});$('#tp-'+w+' .on,#tp-'+w+' .tp-pre button')?.focus({preventScroll:true})}return}
  const tpv=ev.target.closest('[data-tpv]');if(tpv&&tp){const w=tp.w;tp=null;tpSet(w,tpv.dataset.tpv);tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});return}
  if(ev.target.closest('[data-tpfull]')&&tp){tp.full=true;tpRender(tp.w);$('#tp-'+tp.w+' .tp-grid button')?.focus({preventScroll:true});$('#tp-'+tp.w)?.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});return}
  const tph=ev.target.closest('[data-tph]');if(tph&&tp){tp.h=+tph.dataset.tph;tpRender(tp.w);return}
@@ -1066,6 +1077,7 @@ document.addEventListener('input',ev=>{
  if(ev.target.id==='noteIn'||ev.target.id==='qIn'){const t=ev.target;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(t.id==='noteIn')$('#noteBar').hidden=!t.value.trim();if(t.id==='qIn')$('#qGo')?.classList.toggle('dis',!t.value.trim())}
  if(ev.target.id==='eText'){const t=ev.target;t.style.height='auto';t.style.height=t.scrollHeight+'px';if(t.value.trim())$('#eErr').hidden=true}
 });
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!tp)return;const w=tp.w;tp=null;tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});ev.stopImmediatePropagation();ev.preventDefault()},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sheet)closeSheet(false);
  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.target.id==='qIn'&&quick.kind==='task'){ev.preventDefault();$('#qGo').click();return}
  if(!sheet&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey&&(ev.key==='n'||ev.key==='N')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)){ev.preventDefault();quickSheet();return}
