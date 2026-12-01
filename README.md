@@ -14,6 +14,10 @@ Tout tient dans un seul fichier, `index.html`, sans dépendance ni étape de bui
 - **En local** : ouvrir `index.html` dans un navigateur.
 - **En ligne avec GitHub Pages** : *Settings → Pages → Build and deployment → Source : Deploy from a branch*, puis choisir la branche `main` et le dossier `/ (root)`. L'app est alors servie à `https://<utilisateur>.github.io/<dépôt>/`.
 
+## Installer sur le téléphone
+
+Une fois GitHub Pages activé, ouvre l'adresse dans Chrome sur Android, puis menu ⋮ → **Installer l'application** (ou « Ajouter à l'écran d'accueil »). L'app s'ouvre alors en plein écran, sans barre d'adresse, et fonctionne hors ligne grâce au service worker (`sw.js`).
+
 ## Où sont les données
 
 En dehors de claude.ai, les données sont enregistrées **dans le navigateur de l'appareil** (`localStorage`, clé `suivi-de-vie-v1`). Conséquences :
@@ -28,6 +32,7 @@ La version publiée sur claude.ai utilise en plus la base de données de l'artif
 | Fichier | Rôle |
 |---|---|
 | `index.html` | L'application complète : HTML, CSS et JavaScript |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Ce qui rend l'app installable et utilisable hors ligne |
 | `design-system/suivi-de-vie/MASTER.md` | Spécification du système UI : jetons, contrastes mesurés, composants, règles |
 | `design-system/suivi-de-vie/system.css` | Copie de référence de la feuille de style à jetons (la version en service est dans `index.html`) |
 
