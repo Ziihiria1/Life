@@ -1,6 +1,6 @@
 # Suivi de vie
 
-Application personnelle de suivi de vie, pensée pour le téléphone (style iOS, mode clair) :
+Application personnelle de suivi de vie, pensée pour le téléphone (gestes iOS, signalétique « Ligne », mode clair) :
 
 - **Aujourd'hui** : tâches du jour, en retard et en cours, séance de sport du jour, compteur « N sur M terminées », puis « À ne pas oublier », idées épinglées, « Plus tard », « Sans date ».
 - **Sport** : programme 10 km sur 16 semaines (renfo lundi, jeudi et dimanche, jujitsu le mercredi, course le samedi), séance du jour avec variante salle ou maison, temps et distance de chaque course, allures recalées par les tests (S1, S8, S16), semaines allégées S4, S8, S12, S15. Sans programme lancé, l'ancienne semaine type modifiable reste disponible.
@@ -53,12 +53,15 @@ Le dimanche, si la roue n'a pas été notée depuis lundi, le feuillet affiche �
 |---|---|
 | `index.html` | L'application complète : HTML, CSS et JavaScript |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Ce qui rend l'app installable et utilisable hors ligne |
-| `design-system/suivi-de-vie/MASTER.md` | Spécification du système UI : jetons, contrastes mesurés, composants, règles |
+| `DESIGN.md` | Monde visuel « Ligne » : couleurs, typographie, plaque, la ligne comme signature |
+| `design-system/suivi-de-vie/MASTER.md` | Composants, gestes, textes et règles de saisie |
+| `fonts/` | Fira Sans 400, 500 et 600, hébergée avec l'app (licence SIL OFL, `fonts/OFL.txt`) |
+| `icons/icon.svg` | Source de l'icône (plaque bleu nuit, ligne à trois stations), rendue en PNG 180, 192 et 512 |
 | `design-system/suivi-de-vie/system.css` | Copie de référence de la feuille de style à jetons (la version en service est dans `index.html`) |
 
 ## Modifier l'app
 
-Avant tout changement visuel, lire `design-system/suivi-de-vie/MASTER.md`. Les composants n'utilisent que des jetons sémantiques (`--text-secondary`, `--tint`, `--sp-4`…), jamais de valeur brute.
+Avant tout changement visuel, lire `DESIGN.md` puis `design-system/suivi-de-vie/MASTER.md`. Les composants n'utilisent que des jetons sémantiques (`--text-secondary`, `--tint`, `--sp-4`…), jamais de valeur brute.
 
 Si tu modifies les jetons dans `index.html`, reporte la modification dans `system.css` : les deux doivent rester identiques.
 

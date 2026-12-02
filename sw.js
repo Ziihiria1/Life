@@ -2,8 +2,9 @@
 // The page itself is fetched network-first (updates arrive as soon as you are online);
 // icons, manifest and fonts are served from cache first.
 // bump on every manifest change: the manifest is served cache-first, so Chrome would never see a new one
-const CACHE = 'suivi-de-vie-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
+const CACHE = 'suivi-de-vie-v3';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png',
+  './fonts/fira-sans-400-latin.woff2', './fonts/fira-sans-500-latin.woff2', './fonts/fira-sans-600-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
