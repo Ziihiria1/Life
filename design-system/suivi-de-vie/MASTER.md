@@ -106,7 +106,7 @@ List motion: a completed task is struck through in place (250 ms) before the lis
 | Component | Class | Rules |
 |---|---|---|
 | Day sheet (signature) | `.eph` | Aujourd'hui only. Surface card, `--r-lg`, dotted perforation on the top edge. Weekday (subhead semibold, tint), day numeral (4.5rem bold, tracking −0.04em, tint; 3.75rem ≤ 360 px; 3rem beside the weekday in landscape), month + year (body, secondary). The `<h1>` reads « Aujourd'hui, mardi 1 décembre 2026 » to screen readers. Data button top right. Holds `.dayprog`, then `.ephnote` when a backup is due: « Dernière sauvegarde il y a N jours » or « Aucune sauvegarde pour l'instant », with a « Sauvegarder » link (44 px). On Sundays, while the wheel has not been rated or confirmed since Monday, a « Point de la semaine sur ta roue · Évaluer » line sits above it (`.ephnote` lines stack with one hairline between them). Other tabs keep `.lt`. |
-| Au quotidien | `dailyRow` in `.group` | Aujourd'hui, between the add field and « Au programme ». Today's sport session first, then items that come back every day (sorted by time), ticked per day and reset at midnight. Plain header, no button. Rows are single-line (`.task.daily`), the time right-aligned in `.dtime` (tabular). Empty state points to the « Tous les jours » chip. Created with that chip; fiche: text, time, « Retirer du quotidien ». Counted in the day sheet's progress. |
+| Séance du jour / Chaque jour | `dailyRow` in `.group` | Aujourd'hui, between the add field and « À faire ». « Séance du jour » holds today's sport session alone; « Chaque jour » holds items that come back every day (sorted by time), ticked per day and reset at midnight. Plain header, no button. Rows are single-line (`.task.daily`), the time right-aligned in `.dtime` (tabular). Empty state points to the « Tous les jours » chip. Created with that chip; fiche: text, time, « Retirer du quotidien ». Counted in the day sheet's progress. |
 | Time chip | `timeChip` + `.tp` | « Heure… » chip (`aria-controls`, `aria-expanded`) opens an in-place picker under the chips (no native dialog, so no « Effacer »). First four presets, sorted (next round hour, 12:00, 18:00, 20:00; one tap sets the time), « Autre heure… » and « Annuler ». « Autre heure… » shows the full picker: value (« --:-- » until chosen), 6×4 hour grid, 6×2 five-minute grid, « Annuler » and « Définir » (disabled until an hour is chosen). Focus enters the picker on open; Escape closes it (not the sheet) and returns focus to the chip. Shows « 14:30 » when set, followed by « Sans heure » to clear. Picking a time on an undated task dates it today. Row meta: « Aujourd'hui · 14:30 ». |
 | Large title | `.lt` | Date line (footnote, secondary) above title. Data button on the right, 44 px hit area: cloud (synced), phone (local only; the backup reminder lives in the day sheet's `.ephnote`, not on the icon), crossed cloud (sync failed). It opens the « Tes données » sheet. |
 | Section header | `.hdr` (`role=heading aria-level=2`) / `.hdr2` | Title 3 with optional count on the right (subhead secondary), hidden at 0. `.hdr2` is a quiet sub-label (date groups, pinned ideas); `.hdr2.sect` opens a new section (24 px above). With pinned ideas, the rest reads « Autres idées ». |
@@ -141,7 +141,7 @@ List motion: a completed task is struck through in place (250 ms) before the lis
 - Empty states say what is missing and what to do next, in one line.
 - Entry points: the icon shortcuts open the quick add on Tâche (due today) or Idée (`?new=task|note`); Android's share sheet opens it on Idée with title, text and link prefilled, duplicates removed (`?title&text&url`). The query is dropped at once so a reload does not reopen it.
 - A new day re-renders the app when it returns to the foreground or stays open across midnight.
-- Quick add (« + »): Tâche / Idée first, then text, then chip rows. Due date defaults to today only when opened from Aujourd'hui; elsewhere « Sans date ».
+- Quick add (« + »): Tâche / Idée first, then text, then one summary chip (« Aujourd'hui · Modifier ») that opens the full chip rows on demand, so capture is text plus Enter. Due date defaults to today only when opened from Aujourd'hui; elsewhere « Sans date ».
 - Fiche: « Prioritaire » is a chip in the Options row, beside the time.
 
 ## 5. Copy
@@ -170,3 +170,11 @@ French, informal "tu", sentence case. Controls name their action ("Marquer comme
 - [x] Colour never alone (late, priority, rings, week)
 - [x] Live regions: counter (`role=status`) and toast
 - [ ] Not yet verified with TalkBack on a device
+
+## Input safety (critique 2026-12-02)
+
+- Number fields never show a value-like placeholder: an empty field reads « — ». A suggested value is a one-tap chip (« Fait : 55 kg », `data-fill`) that fills the field and shows pressed.
+- Errors sit under the field (`.ferr`, `aria-describedby`, `aria-invalid`, 2 px danger inset), never only in a toast. « Enregistrer » refuses and focuses the first wrong field; any other dismissal keeps the stored values and says how many entries it ignored.
+- An invalid entry never erases a stored value. Bodyweight and band moves (`NOLOAD`) take no load field.
+- A past date in a date chip shows as a date (« lun. 30 nov. »), never « Hier », so it cannot read as a preset. The time picker closes with « Fermer ».
+- Empty Sport offers one start (the 10 km plan); presets and the editable « Semaine type » wait behind « Autre programme… ».
