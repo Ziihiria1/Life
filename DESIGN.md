@@ -184,7 +184,7 @@ Cards re-map the semantic tokens, so every component inside adapts without its o
 - **Lemon** also marks « next » and highlights: the date on Aujourd'hui, the next segment of the day's progress, S8 and S16 on the 16-week plan, the « + » and undo actions on ink.
 
 ### Pillars
-**Line 1 to 4** (line-1-green, line-2-magenta, line-3-orange, line-4-purple) belong to the four wheel-of-life pillars only: their numbered pastille, their ring on the wheel, their sliders. Each holds at least 4:1 on white and on lemon.
+**Line 1 to 4** (line-1-green, line-2-magenta, line-3-orange, line-4-purple) belong to the four wheel-of-life pillars only: their numbered pastille, their ring and its tint track on the wheel, their percentage pill, their sliders. Each holds at least 4.5:1 against white, so white text sits on them.
 
 ### Named Rules
 **The Tone Cascade Rule.** A card sets its tone; components read `--surface`, `--text`, `--on` and `--on-mark` and never hard-code a card colour.
@@ -231,9 +231,14 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Checkbox:** 26px circle, 2px ink ring, filled with `--on` and a `--on-mark` tick when done.
 - **Chips:** 38px pills on fill; selected in ink.
 - **Segmented control:** pill track on fill, ink thumb.
-- **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row.
+- **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row. Below it, an outlined « Récup » pill with a timer icon starts the rest countdown.
+- **Rest bar** (`.restbar`): ink pill fixed above the dock (above the anchored action when there is one, at the top while a sheet is open). Big tabular countdown, −15 / +15 ghost pills, lemon « Stop ». A lemon line along the bottom empties with time. At zero the bar turns lemon, vibrates and beeps. −15 / +15 becomes that exercise's rest from then on.
+- **Card header action** (`.hdrbtn`): a fill pill at the right of a card title (« Réorganiser »). When active it turns into an `--on` pill reading « OK ».
+- **Moment subheads** (`.hdr2.mo`): Matin, Après-midi, Soir, Dans la journée split À faire and Chaque jour. They appear only when at least one item has a moment. A time decides the moment (before 12h, 12h to 18h, from 18h). Without a time, the picked chip decides it.
+- **Reorder handle** (`.grip`): three short lines at the row's end, 48px wide. Only items without a time get one. Dragging lifts the row with the float shadow while the others slide. Arrow keys move it one place.
 - **Header button:** 48px white circle; an orange badge when offline.
-- **Wheel:** one ring per pillar with rounded ends; a provisional pillar ends on an open station.
+- **Wheel:** one thick ring per pillar, laid on a 14 % tint track of its own colour, rounded ends, 2px gaps. A provisional pillar ends on a white dot. The centre holds the score in big bold Outfit (or « 3/9 évalués » until every factor is rated).
+- **Pillar rows:** name and status, then the percentage in a pill of the pillar colour. The pill is outlined while provisional and grey fill when not rated.
 
 ## Do's and Don'ts
 
