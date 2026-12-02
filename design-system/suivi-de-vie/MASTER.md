@@ -1,6 +1,6 @@
 # Suivi de vie — UI system (MASTER)
 
-> **Visual world replaced on 2026-12-02 (« Ligne », French transit signage).** Colours, type, depth and the signature line are now documented in `/DESIGN.md`, derived from the shipped CSS; where this file still names iOS-era values (warm paper, indigo, glass tab bar, SF/Inter), `DESIGN.md` wins. Component behaviour, gestures, copy and input rules below remain current.
+> **Visual world replaced on 2026-12-02 (« Cartes »: rounded stacked cards, lemon, blue, ink, Outfit).** Colours, type, shape and the card stack are documented in `/DESIGN.md`, derived from the shipped CSS; where this file still names older values (warm paper, indigo, glass tab bar, SF/Inter, the « Ligne » plaque), `DESIGN.md` wins. Component behaviour, gestures, copy and input rules below remain current.
 
 Source of truth for every screen of the app. Page files in `pages/` may override a rule for one screen only; none exist yet.
 Implementation: the `:root` block at the top of the `<style>` in `suivi-de-vie.html` (mirrored in `system.css`).
@@ -8,7 +8,7 @@ Product context and binding decisions: `PRODUCT.md`.
 
 ## 1. Principles
 
-1. **Native idiom.** iOS gestures and behaviours (bottom sheets, tabs, long-press menu with a fiche alternative, Android back closes sheets); the look is the « Ligne » signage world in `/DESIGN.md`. Light mode only, by the owner's decision.
+1. **Native idiom.** iOS gestures and behaviours (bottom sheets, tabs, long-press menu with a fiche alternative, Android back closes sheets); the look is the « Cartes » world in `/DESIGN.md`. Light mode only, by the owner's decision.
 2. **Capture first.** Adding a task or an idea is reachable in one tap from every screen (inline row on Aujourd'hui, "+" everywhere).
 3. **Forgiving.** Every destructive or bulk action is undoable for 5 s through the toast. No confirmation dialogs.
 4. **One-handed.** Primary actions sit in the thumb zone. Every target is 44 px or larger, even when the drawn mark is smaller.
