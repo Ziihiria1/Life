@@ -260,9 +260,9 @@ label.cell{cursor:pointer}
 .chk:active{transform:scale(.94)}
 .chk.on{background:var(--plaque);border-color:var(--plaque)}
 /* the line runs down the leading column; each checkbox is a station on it */
-.group>.sw>.fg.cell:has(>.chk),.group>.cell:has(>.chk){background:linear-gradient(var(--fill-strong),var(--fill-strong)) no-repeat calc(var(--cell-pad-x) + var(--check-size)/2 - 1.5px) 0/3px 100%,var(--surface)}
+.group>.sw>.fg.cell:has(>.chk),.group>.cell:has(>.chk){background:linear-gradient(var(--control-border),var(--control-border)) no-repeat calc(var(--cell-pad-x) + var(--check-size)/2 - 1.5px) 0/3px 100%,var(--surface)}
 .group>.sw:first-child>.fg.cell:has(>.chk),.group>.cell:first-child:has(>.chk){background-position:calc(var(--cell-pad-x) + var(--check-size)/2 - 1.5px) 50%,0 0;background-size:3px 50%,auto}
-.group>.sw:first-child:last-child>.fg.cell:has(>.chk),.group>.cell:first-child:last-child:has(>.chk){background-size:0 0,auto}
+.group>.sw:first-child:last-child>.fg.cell:has(>.chk),.group>.cell:first-child:last-child:has(>.chk){background-position:calc(var(--cell-pad-x) + var(--check-size)/2 - 1.5px) 0,0 0;background-size:3px 100%,auto}
 .group>.sw:last-child:not(:first-child)>.fg.cell:has(>.chk),.group>.cell:last-child:not(:first-child):has(>.chk){background-position:calc(var(--cell-pad-x) + var(--check-size)/2 - 1.5px) 0,0 0;background-size:3px 50%,auto}
 .sw.ctxon .fg.cell:has(>.chk){background-color:var(--surface-pressed)}
 .chk svg{width:13px;height:13px;stroke:var(--text-on-tint);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-base) var(--ease-out)}
@@ -363,7 +363,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .dayprog .row{display:flex;align-items:center;gap:var(--sp-1-5);font-size:var(--fs-subhead);color:var(--text-secondary);margin-bottom:var(--sp-2)}
 .dayprog .row b{color:var(--text);font-weight:var(--fw-semibold)}
 .dayprog .track div{background:var(--tint);transition:transform 300ms var(--ease-out),background-color var(--dur-slow) var(--ease-standard)}
-.dayprog.ok .row{color:var(--success-strong);font-weight:var(--fw-semibold)}
+.dayprog.ok .row{color:var(--text);font-weight:var(--fw-semibold)}
 .dayprog.ok .row svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .dayprog.ok .track div{background:var(--plaque)}
 .dayprog .row b.bump{display:inline-block;animation:bump var(--dur-base) var(--ease-standard) both}
@@ -385,9 +385,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sess{padding:var(--sp-4) var(--sp-4) 0;overflow:visible}
 .sess h3{margin:var(--sp-0-5) 0 var(--sp-2);font-family:var(--font-sign);font-size:var(--fs-title-2);line-height:var(--lh-title-2);font-weight:var(--fw-semibold);letter-spacing:var(--track-title)}
 .sessact{position:sticky;bottom:calc(var(--dockh) + var(--sp-5) + env(safe-area-inset-bottom,0px));z-index:var(--z-sticky);margin:0 calc(-1*var(--sp-4));padding:var(--sp-3) var(--sp-4) var(--sp-4);border-radius:0 0 var(--group-radius) var(--group-radius);background:var(--surface);box-shadow:0 -1px 0 var(--bar-line)}
-.sessact.anchored{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));bottom:calc(var(--dockh) + 2*var(--dock-gap) + env(safe-area-inset-bottom,0px));margin:0;border-radius:var(--group-radius);padding:var(--sp-2);box-shadow:var(--shadow-float)}
+.sessact.anchored{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));bottom:calc(var(--dockh) + var(--dock-gap) + env(safe-area-inset-bottom,0px));margin:0;border-radius:var(--group-radius) var(--group-radius) 0 0;padding:var(--sp-2);box-shadow:0 -6px 16px -8px rgba(14,27,44,.18)}
 /* after « Marquer comme faite », the bar itself says it, in place, then leaves */
-.okbar{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-1) calc(var(--dockh) + var(--dock-gap)) var(--sp-1) var(--sp-4)!important;min-height:var(--dockh)!important;background:var(--plaque)!important;color:var(--plaque-text);font-weight:var(--fw-semibold);animation:okIn var(--dur-base) var(--ease-out) both;transition:opacity var(--dur-base) var(--ease-out)}
+.okbar{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-1) calc(var(--btn-h) + var(--sp-3)) var(--sp-1) var(--sp-4)!important;min-height:calc(var(--btn-h) + 2*var(--sp-1))!important;background:var(--plaque)!important;color:var(--plaque-text);font-weight:var(--fw-semibold);animation:okIn var(--dur-base) var(--ease-out) both;transition:opacity var(--dur-base) var(--ease-out)}
 .okbar svg{width:20px;height:20px;flex:none}
 .okbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .okbar .lnk{min-height:44px;padding:0 var(--sp-2);color:var(--tint-on-dark);font-weight:var(--fw-semibold);border-radius:var(--r-sm);background:rgba(255,255,255,.16)}
@@ -395,7 +395,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @keyframes okIn{from{opacity:.4;transform:translateX(-50%) scale(.98)}}
 /* the band spans the column; its button leaves the + its place on the right */
 .sessact.anchored:not(.okbar){padding:var(--sp-1)}
-.sessact.anchored:not(.okbar) .btn{width:calc(100% - var(--dockh) - var(--dock-gap) + var(--sp-1))}
+.sessact.anchored:not(.okbar) .btn{width:calc(100% - var(--btn-h) - var(--sp-2))}
+body:has(.sessact.anchored) .fab{width:var(--btn-h);height:var(--btn-h);right:var(--sp-1);bottom:calc(100% + var(--sp-1));box-shadow:none}
 body.typing .sessact.anchored{display:none}
 .sessgap{height:calc(50px + 2*var(--sp-2) + var(--sp-4))}
 .exl{list-style:none;margin:0;padding:0}
@@ -983,7 +984,7 @@ function rings(size=250){
  const cats=LIFE.map(p=>({col:p.col,cur:avg(p,'cur'),part:p.factors.some(([id])=>S.life.f[id].cur==null)})),cx=size/2,n=Math.max(1,cats.length),w=Math.min(size*.05,(size*.2)/n),gap=size*.034,t=total();
  const out=cats.map((c,i)=>{const R=cx-w/2-i*(w+gap);if(R<w)return'';const C=2*Math.PI*R,cc=esc(c.col);
   const a=(Math.min(c.cur||0,100)/100*360-90)*Math.PI/180,ex=cx+R*Math.cos(a),ey=cx+R*Math.sin(a);
-  return `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" class="guide" stroke-width="1"/>${c.cur!=null&&c.cur>0?`<circle class="arc" cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc};animation-delay:${i*50}ms${c.part?';opacity:.5':''}" stroke-width="${w}" stroke-linecap="butt" stroke-dasharray="${c.cur>=100?`${C} 0`:`${Math.max(.01,C*c.cur/100)} ${C}`}" transform="rotate(-90 ${cx} ${cx})"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${(w*.62).toFixed(1)}" class="stn" style="stroke:${cc}" stroke-width="${(w*.42).toFixed(1)}"/>`:''}`}).join('');
+  return `<circle cx="${cx}" cy="${cx}" r="${R}" fill="none" class="guide" stroke-width="1"/>${c.cur!=null&&c.cur>0?`<circle class="arc" cx="${cx}" cy="${cx}" r="${R}" fill="none" style="stroke:${cc};animation-delay:${i*50}ms" stroke-width="${w}" stroke-linecap="butt" stroke-dasharray="${c.cur>=100?`${C} 0`:`${Math.max(.01,C*c.cur/100)} ${C}`}" transform="rotate(-90 ${cx} ${cx})"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${(w*.62).toFixed(1)}" class="stn" style="stroke:${cc}${c.part?'':';fill:'+cc}" stroke-width="${(w*.42).toFixed(1)}"/>`:''}`}).join('');
  const inner=cx-n*(w+gap);
  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Roue de la vie, ${t==null?`${ratedN()} facteurs sur ${NF} évalués`:`score global ${t} %`}">${out}
   ${inner>30?`<text x="${cx}" y="${cx+6}" text-anchor="middle" font-size="${Math.min(30,inner*.55)}" font-weight="600" class="lbl-strong" letter-spacing="-.3">${t==null?'—':t}${t==null?'':`<tspan font-size="${Math.min(17,inner*.32)}" class="lbl"> %</tspan>`}</text>
