@@ -154,7 +154,7 @@ components:
 
 ## Overview
 
-Each page is a big title on a neutral grey ground, then a small stack of rounded cards: one card per block of the page. On Aujourd'hui the title is the date, the day and month marked with a lemon highlight; elsewhere it is the tab's name. A coloured card tucks under the card that follows it, and a white card tucks under a coloured one, like cards dealt on a table; two cards of the same colour never touch (Aujourd'hui with a session: lemon, white, blue). The look is friendly, round and flat: large radii, solid colour fields, round ink buttons, one geometric sans. It is a personal daily app, in French, used one-handed on a phone; iOS gestures and sheets are kept.
+Each page is a big title on a neutral grey ground, then a small stack of rounded cards: one card per block of the page. On Aujourd'hui the title is the date, the day and month marked with a lemon highlight; elsewhere it is the tab's name. Colour carries meaning: **lemon is sport, blue is the day's tasks, white is everything else.** A coloured card tucks 18px under the card that follows it, and a white card tucks under a coloured one, like cards dealt on a table; two cards of the same colour never touch (Aujourd'hui with a session: lemon, white, blue). The look is friendly, round and flat: large radii, solid colour fields, round ink buttons, one geometric sans. It is a personal daily app, in French, used one-handed on a phone; iOS gestures and sheets are kept.
 
 This world replaced the « Ligne » signage world (bleu nuit plaques, transit stations), judged too hard. It rejects dark heavy plaques, cream or beige grounds, hard square shapes and glass blur. Light mode only.
 
@@ -169,9 +169,9 @@ This world replaced the « Ligne » signage world (bleu nuit plaques, transit st
 
 ### Card tones
 Cards re-map the semantic tokens, so every component inside adapts without its own rules.
-- **Lemon** (lemon): the first card of a page (the session on Aujourd'hui and Sport, the wheel on Vie, pinned ideas). Ink text, ink controls; separators and fills are ink at low alpha.
-- **Blue** (blue): À faire on Aujourd'hui, Cette semaine on Sport. White text (5.8:1), white checkboxes with a blue tick, white links; overdue dates in pale red, priority marks in lemon.
-- **White** (card-white): every other card. À faire is the one long list on a coloured card, by the owner's choice; the blue is dark enough for it.
+- **Lemon** (lemon) = sport: the Séance du jour card on Aujourd'hui, the head panel of the session card on Sport (title, subtitle, Salle / Maison; the exercise list stays white), the 10 km plan offer. Ink text, ink controls; separators and fills are ink at low alpha.
+- **Blue** (blue) = the day's tasks: À faire on Aujourd'hui, nothing else. White text (5.8:1), white checkboxes with a blue tick, white links; overdue is a solid « en retard » badge (red text on a white pill), the same badge as on light cards (red text on a pale red pill).
+- **White** (card-white): everything else, including the wheel (its four pillar colours read best on white), the week, the plan, the maxima, ideas.
 
 ### Ink and greys
 - **Ink** (ink): text, done marks, primary buttons, the active tab, the quick-add « + », selected chips and time slots.
@@ -188,6 +188,8 @@ Cards re-map the semantic tokens, so every component inside adapts without its o
 
 ### Named Rules
 **The Tone Cascade Rule.** A card sets its tone; components read `--surface`, `--text`, `--on` and `--on-mark` and never hard-code a card colour.
+
+**The Meaning Rule.** A card is lemon only if it is about sport and blue only if it holds the day's tasks. Never assign a tone by position.
 
 **The Ink Is Action Rule.** The primary action of a view is an ink pill. Blue is a card colour and a link colour, never a primary button.
 
@@ -212,7 +214,7 @@ Cards re-map the semantic tokens, so every component inside adapts without its o
 
 ## Layout
 
-One centred column, at most 560px wide, 16px gutter (safe-area aware). Spacing on a 4-point scale. A page opens with its title and the round header button (offline and save status), then reminders as white pills with an ink action, then the inline add row, then the cards. Cards carry their own header; rows inside use 16px inner padding. The dock floats 10px above the bottom safe area: a white pill of four tabs, the active one an ink pill; the 60px ink quick-add « + » sits above it on the right. On Sport, « Marquer comme faite » floats as an ink pill beside the « + » and confirms in place for 3 s. Sheets rise from the bottom on the grey ground with 30px top corners.
+One centred column, at most 560px wide, 16px gutter (safe-area aware). Spacing on a 4-point scale. A page opens with its title and the round header button (offline and save status; an orange badge when a backup is due, which opens « Tes données »), then the Sunday review reminder as a white pill with an ink action, then the inline add row, then the cards. Chaque jour folds to one line once every item is ticked. Cards carry their own header; rows inside use 16px inner padding. The dock floats 10px above the bottom safe area: a white pill of four tabs, the active one an ink pill; the 60px ink quick-add « + » sits above it on the right. On Sport, the session's action floats as an ink pill beside the « + » (16px apart): « Noter les charges » for a strength session, whose sheet ends with « Enregistrer et marquer faite », otherwise « Marquer comme faite »; either confirms in place for 3 s. Sheet grammar: a bottom ink pill commits, the left text button « Annuler » reverts, swiping down or tapping outside closes and keeps; a sheet with nothing to edit says « Fermer ». Sheets rise from the bottom on the grey ground with 30px top corners.
 
 ## Elevation & Depth
 
