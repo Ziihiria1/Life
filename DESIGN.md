@@ -13,11 +13,11 @@ colors:
   lemon: "#f5f85e"
   lemon-hover: "#e9ec4c"
   lemon-pressed: "#dde03f"
-  blue: "#4766ef"
-  blue-hover: "#3a57e0"
-  blue-pressed: "#3049c4"
+  blue: "#3a57e0"
+  blue-hover: "#3049c4"
+  blue-pressed: "#2a40ad"
   blue-text-secondary: "#f3f5ff"
-  link-blue: "#3a57e0"
+  link-blue: "#3049c4"
   line-1-green: "#007852"
   line-2-magenta: "#c04191"
   line-3-orange: "#c84a05"
@@ -154,7 +154,7 @@ components:
 
 ## Overview
 
-Each page is a big title on a neutral grey ground, then a small stack of rounded cards: one card per block of the page. On Aujourd'hui the title is the date, the day and month marked with a lemon highlight; elsewhere it is the tab's name. A coloured card (lemon, then blue) tucks under the card that follows it, like cards dealt on a table. The look is friendly, round and flat: large radii, solid colour fields, round ink buttons, one geometric sans. It is a personal daily app, in French, used one-handed on a phone; iOS gestures and sheets are kept.
+Each page is a big title on a neutral grey ground, then a small stack of rounded cards: one card per block of the page. On Aujourd'hui the title is the date, the day and month marked with a lemon highlight; elsewhere it is the tab's name. A coloured card tucks under the card that follows it, and a white card tucks under a coloured one, like cards dealt on a table; two cards of the same colour never touch (Aujourd'hui with a session: lemon, white, blue). The look is friendly, round and flat: large radii, solid colour fields, round ink buttons, one geometric sans. It is a personal daily app, in French, used one-handed on a phone; iOS gestures and sheets are kept.
 
 This world replaced the « Ligne » signage world (bleu nuit plaques, transit stations), judged too hard. It rejects dark heavy plaques, cream or beige grounds, hard square shapes and glass blur. Light mode only.
 
@@ -170,8 +170,8 @@ This world replaced the « Ligne » signage world (bleu nuit plaques, transit st
 ### Card tones
 Cards re-map the semantic tokens, so every component inside adapts without its own rules.
 - **Lemon** (lemon): the first card of a page (the session on Aujourd'hui and Sport, the wheel on Vie, pinned ideas). Ink text, ink controls; separators and fills are ink at low alpha.
-- **Blue** (blue): the second coloured card (Chaque jour on Aujourd'hui when a session exists, Cette semaine on Sport). White text, white checkboxes with a blue tick, white links.
-- **White** (card-white): every other card, and the long lists. A long list never sits on a coloured card unless it is the page's lead block.
+- **Blue** (blue): À faire on Aujourd'hui, Cette semaine on Sport. White text (5.8:1), white checkboxes with a blue tick, white links; overdue dates in pale red, priority marks in lemon.
+- **White** (card-white): every other card. À faire is the one long list on a coloured card, by the owner's choice; the blue is dark enough for it.
 
 ### Ink and greys
 - **Ink** (ink): text, done marks, primary buttons, the active tab, the quick-add « + », selected chips and time slots.
@@ -236,7 +236,7 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 ## Do's and Don'ts
 
 ### Do:
-- Let the page's lead block take the lemon card and keep long lists on white.
+- Let the page's lead block take the lemon card; keep long lists on white except À faire.
 - Use ink for the one primary action of a view.
 - Keep corners large and consistent; use pills for anything tappable that is not a row.
 

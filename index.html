@@ -16,7 +16,7 @@
 /* VOICE everyday, personal, French; warm and encouraging, never clinical
    IDEA each page is a small stack of rounded cards, one card per block of the day
    PICTURE a lemon card tucked under a blue one, a white one on top
-   COLOUR neutral grey ground #eeeef0, lemon #f5f85e, vivid blue #4766ef, ink #151515; four pillar colours
+   COLOUR neutral grey ground #eeeef0, lemon #f5f85e, vivid blue #3a57e0, ink #151515; four pillar colours
    TYPE Outfit (geometric, round), self-hosted variable font
    LAYOUT one 560px column centred; big title on the ground; cards stacked; iOS gestures and sheets kept */
 /* ==========================================================================
@@ -34,7 +34,7 @@
  --white:#fff;
  --grey-50:#eeeef0;--grey-75:#f6f6f7;--grey-100:#e6e6e9;--grey-400:#85858b;--grey-500:#68686e;--grey-600:#5d5d63;--ink:#151515;
  --lemon:#f5f85e;--lemon-600:#e9ec4c;--lemon-700:#dde03f;
- --blue-500:#4766ef;--blue-600:#3a57e0;--blue-700:#3049c4;--blue-100:#f3f5ff;
+ --blue-500:#3a57e0;--blue-600:#3049c4;--blue-700:#2a40ad;--blue-100:#f3f5ff;
  --red-500:#e4002b;--red-700:#c8102e;--red-100:#ffe1e1;
  --orange-500:#ff8c1a;--orange-700:#ad4500;
  /* four pillar colours (≥4:1 on white and on lemon) */
@@ -83,7 +83,7 @@
  --strike:var(--a-faint);--grabber:var(--a-faint);
  --tint:var(--blue-600);              /* links, selection, focus */
  --tint-on-dark:var(--lemon);
- --tint-selection:rgba(71,102,239,.22);
+ --tint-selection:rgba(58,87,224,.22);
  --on:var(--ink);--on-mark:var(--white); /* a done mark and the check inside it */
  --danger:var(--red-500);
  --danger-text:var(--red-700);
@@ -194,8 +194,8 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 .blk .group{border-radius:var(--r-md)}
 .blk>.group.sess:first-child{padding-top:0}
 /* a coloured card tucks under the next one, like cards dealt on a table */
-.blk.t-y:has(+.blk),.blk.t-b:has(+.blk){padding-bottom:calc(var(--card-radius) + var(--sp-3))}
-.blk.t-y+.blk,.blk.t-b+.blk{margin-top:calc(-1*var(--card-radius));box-shadow:var(--shadow-stack)}
+.blk.t-y:has(+.blk),.blk.t-b:has(+.blk),.blk.t-w:has(+.t-y,+.t-b){padding-bottom:calc(var(--card-radius) + var(--sp-3))}
+.blk.t-y+.blk,.blk.t-b+.blk,.blk.t-w+.t-y,.blk.t-w+.t-b{margin-top:calc(-1*var(--card-radius));box-shadow:var(--shadow-stack)}
 .t-y{--surface:var(--lemon);--surface-hover:var(--lemon-600);--surface-pressed:var(--lemon-700);--separator:rgba(21,21,21,.12);--fill:rgba(21,21,21,.08);--fill-strong:rgba(21,21,21,.14);--control-border:rgba(21,21,21,.55)}
 .t-b{--surface:var(--blue-500);--surface-hover:var(--blue-600);--surface-pressed:var(--blue-700);--text:var(--white);--text-secondary:var(--blue-100);--control-border:rgba(255,255,255,.75);--separator:rgba(255,255,255,.24);--fill:rgba(255,255,255,.16);--fill-strong:rgba(255,255,255,.28);--strike:rgba(255,255,255,.7);--tint:var(--white);--on:var(--white);--on-mark:var(--blue-500);--danger-text:var(--red-100);--warning-text:var(--lemon);--focus-ring:var(--white)}
 .t-b .more,.t-b .lnk{font-weight:var(--fw-semibold)}
@@ -848,9 +848,9 @@ function vTodos(){
    <div class="crow" role="group" aria-label="Options">${timeChip(draft.time,'timeIn','d')}
    ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div></div>${tpSlot('d')}</div>
   ${hasSess?`<div class="hdr" role="heading" aria-level="2" data-tone="y">Séance du jour</div><div class="group">${sessRow}</div>`:''}
-  ${daily.length||!hasSess?`<div class="hdr" role="heading" aria-level="2" data-tone="${hasSess?'b':'y'}">Chaque jour</div>`:''}
+  ${daily.length||!hasSess?`<div class="hdr" role="heading" aria-level="2" data-tone="${hasSess?'w':'y'}">Chaque jour</div>`:''}
   <div class="group">${daily.map(dailyRow).join('')}${daily.length||hasSess?'':`<div class="empty"><b>Rien chaque jour</b>Choisis « Tous les jours » en ajoutant une tâche : elle revient ici chaque matin.</div>`}</div>
-  <div class="hdr" role="heading" aria-level="2">À faire</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}
+  <div class="hdr" role="heading" aria-level="2" data-tone="b">À faire</div><div class="group">${overdue.length>1?`<button class="cell more" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''}${dayT.map(taskRow).join('')}
    ${dayT.length?'':`<div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute une tâche avec le champ « Nouvelle tâche ».'}</div>`}</div>
   ${complete?'<p class="ftr">Tout ce qui était prévu est fait. Les tâches cochées restent visibles jusqu\'à minuit.</p>':''}
   ${pri.length?`<div class="hdr" role="heading" aria-level="2">À ne pas oublier${(n=>n?`<span>${n}</span>`:'')(pri.filter(t=>!t.done).length)}</div><div class="group">${pri.map(taskRow).join('')}</div>`:''}
