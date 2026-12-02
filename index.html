@@ -551,10 +551,16 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 .restb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 var(--sp-3) 0 var(--sp-2);border-radius:var(--r-full);box-shadow:inset 0 0 0 1.5px var(--fill-strong);color:var(--text);font-size:var(--fs-subhead);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
 .restb::after{content:"";position:absolute;inset:-5px 0}
 .restb svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.restbar{position:fixed;left:50%;transform:translateX(-50%);z-index:var(--z-toast);width:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));bottom:calc(var(--dockh) + var(--dock-gap) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:var(--sp-1);min-height:calc(var(--btn-h) + 2*var(--sp-1));padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);border-radius:var(--r-full);background:var(--plaque);color:var(--plaque-text);box-shadow:var(--shadow-float);overflow:hidden;animation:okIn var(--dur-base) var(--ease-out) both}
-body:has(.sessact.anchored) .restbar{bottom:calc(var(--dockh) + var(--dock-gap) + env(safe-area-inset-bottom,0px) + var(--btn-h) + var(--sp-4))}
+.restbar{--rbw:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));position:fixed;left:calc(50% - var(--rbw)/2);z-index:var(--z-toast);width:calc(var(--rbw) - var(--dockh) - var(--sp-2));bottom:calc(var(--dockh) + var(--dock-gap) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:var(--sp-1);min-height:calc(var(--btn-h) + 2*var(--sp-1));padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);border-radius:var(--r-full);background:var(--plaque);color:var(--plaque-text);box-shadow:var(--shadow-float);overflow:hidden;animation:rbIn var(--dur-base) var(--ease-out) both}
+@keyframes rbIn{from{opacity:.4;transform:scale(.98)}}
+body.sheet-on .restbar{width:var(--rbw)}
+.restbar.done .rb-c{display:none}
+.restbar .rb-k{background:var(--ink);color:var(--white)}
+.restbar.done .rb-k~.rb-x{background:rgba(21,21,21,.1);color:var(--ink)}
+@media (max-width:429px){.restbar:not(.done) .rb-n{display:none}}
+
+body:has(.restbar) .sessact.anchored:not(.okbar){display:none}
 body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--sp-3))}
-body:has(.restbar) .fab{display:none}
 .rb-m{flex:1;min-width:0;display:flex;align-items:baseline}
 .rb-c{flex:none;margin-right:var(--sp-2);font-size:var(--fs-title-2);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .rb-n{min-width:0;font-size:var(--fs-footnote);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -564,6 +570,9 @@ body:has(.restbar) .fab{display:none}
 .restbar.done{background:var(--lemon);color:var(--ink)}
 .restbar.done .rb-n{opacity:1;font-weight:var(--fw-semibold)}
 .restbar.done .rb-x{background:var(--ink);color:var(--white)}
+.restbar .rb-m{flex:1 0 auto}
+.restbar.done .rb-m{flex:1 1 0}
+@media (max-width:359px){.restbar{padding-left:var(--sp-3);gap:2px}.restbar button{min-width:42px;padding:0 var(--sp-1-5)}.restbar .rb-c{font-size:var(--fs-title-3);margin-right:var(--sp-1)}}
 .nums.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nums.n4 label:nth-child(odd){border-left:0}
 .nums.n4 label:nth-child(n+3){border-top:1px solid var(--separator)}
@@ -843,8 +852,12 @@ const moOf=t=>t.time?(+t.time.slice(0,2)<12?'m':+t.time.slice(0,2)<18?'a':'s'):(
 function ordered(a,base,isDone,force){const b=base(a);if(!force&&!a.some(t=>t.ord!=null))return b;const bi=new Map(b.map((t,k)=>[t,k])),key=t=>isDone(t)?2:t.time?0:1;
  return a.slice().sort((x,y)=>key(x)-key(y)||(key(x)===0&&x.time!==y.time?(x.time<y.time?-1:1):0)||((x.ord??1e9)-(y.ord??1e9))||bi.get(x)-bi.get(y))}
 // rows split by moment once at least one item has one; « Dans la journée » holds the rest
-function byMoment(list,row,isDone){const g={m:[],a:[],s:[],'':[]};list.forEach(t=>g[moOf(t)].push(t));const split=list.some(t=>moOf(t));
- if(!split)return [{k:'',items:list}];return ['m','a','s',''].filter(k=>g[k].length).map(k=>({k,items:g[k],label:MON[k]}))}
+// en cours and late tasks lead, without a subhead; the rest splits by moment once two moments are present
+const isLead=t=>!t.done&&!!(t.wip||(t.due&&t.due<today()));
+function byMoment(list){const lead=list.filter(isLead),rest=list.filter(t=>!isLead(t)),g={m:[],a:[],s:[],'':[]};rest.forEach(t=>g[moOf(t)].push(t));
+ const keys=['m','a','s',''].filter(k=>g[k].length);
+ if(keys.length<2)return [{k:'',items:list,lead:lead.length>0}];
+ return (lead.length?[{k:'lead',items:lead,lead:true}]:[]).concat(keys.map(k=>({k,items:g[k],label:MON[k]})))}
 let reorder=null;
 const movable=(t,isDone)=>!t.time&&!isDone(t);
 const grip=(kind,t)=>`<button type="button" class="grip" data-grip="${kind}" data-id="${esc(t.id)}" aria-label="Déplacer « ${esc(t.text)} ». Flèches haut et bas"><i></i><i></i><i></i></button>`;
@@ -892,7 +905,7 @@ function vTodos(){
  if(reorder&&!(reoT?canT:canD))reorder=null;
  const reoBtn=(w,on)=>`<button type="button" class="hdrbtn ${on?'on':''}" data-act="reorder" data-w="${w}" aria-pressed="${on}">${on?'OK':'Réorganiser'}</button>`;
  const reoHint=on=>on?'<p class="ftr reohint">Glisse une tâche par sa poignée. Celles qui ont une heure restent rangées par heure.</p>':'';
- const momented=(list,row,isDone,reo)=>byMoment(list,row,isDone).map(g=>`${g.label?`<div class="hdr2 mo">${g.label}</div>`:''}<div class="group" data-moment="${g.k}">${g.items.map(t=>row(t,{reo})).join('')}</div>`).join('');
+ const momented=(list,row,reo,tail='')=>byMoment(list).map(g=>`${g.label?`<div class="hdr2 mo">${g.label}</div>`:''}<div class="group" data-moment="${g.k}">${g.items.map(t=>row(t,{reo})).join('')}${g.lead?tail:''}</div>`).join('');
  const total=daily.length+dayT.length+(hasSess?1:0),done=dN+dayT.filter(t=>t.done).length+(hasSess&&sessDone?1:0),complete=total>0&&done===total;
  const overdue=dayT.filter(t=>!t.done&&t.due&&t.due<tdy);
  const showChips=!!(document.activeElement?.id==='taskIn'||$('#taskIn')?.value||draft.due!==tdy||draft.prio==='h'||draft.time||draft.rep||draft.mo||(tp&&tp.w==='d'));
@@ -915,8 +928,8 @@ function vTodos(){
    ${draft.rep?'':`<button type="button" class="chip ${draft.prio==='h'?'on':''}" data-prio="1" aria-pressed="${draft.prio==='h'}">! Prioritaire</button>`}</div>${moChips(draft.time,draft.mo,'data-mo')}</div>${tpSlot('d')}</div>
   ${hasSess?`<div class="hdr" role="heading" aria-level="2" data-tone="y">Séance du jour</div><div class="group">${sessRow}</div>`:''}
   ${daily.length||!hasSess?`<div class="hdr" data-tone="w"><b role="heading" aria-level="2">Chaque jour</b>${canD&&!(dN===daily.length&&!showDaily)?reoBtn('daily',reoD):''}</div>${reoHint(reoD)}`:''}
-  ${daily.length&&dN===daily.length&&!showDaily?`<div class="group"><button class="cell more quiet" data-act="showdaily" aria-expanded="false">${ic('check','class="okmark" aria-hidden="true"')}Tout est fait · afficher (${daily.length})</button></div>`:daily.length?momented(daily,dailyRow,dDone,reoD):''}${daily.length||hasSess?'':`<div class="group"><div class="empty"><b>Rien chaque jour</b>Choisis « Tous les jours » en ajoutant une tâche : elle revient ici chaque matin.</div></div>`}
-  <div class="hdr" data-tone="b"><b role="heading" aria-level="2">À faire</b>${canT?reoBtn('todo',reoT):''}</div>${reoHint(reoT)}${dayT.length?momented(dayT,taskRow,tDone,reoT):''}${overdue.length>1&&!reoT?`<div class="group"><button class="cell more quiet" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button></div>`:''}
+  ${daily.length&&dN===daily.length&&!showDaily?`<div class="group"><button class="cell more quiet" data-act="showdaily" aria-expanded="false">${ic('check','class="okmark" aria-hidden="true"')}Tout est fait · afficher (${daily.length})</button></div>`:daily.length?momented(daily,dailyRow,reoD):''}${daily.length||hasSess?'':`<div class="group"><div class="empty"><b>Rien chaque jour</b>Choisis « Tous les jours » en ajoutant une tâche : elle revient ici chaque matin.</div></div>`}
+  <div class="hdr" data-tone="b"><b role="heading" aria-level="2">À faire</b>${canT?reoBtn('todo',reoT):''}</div>${reoHint(reoT)}${dayT.length?momented(dayT,taskRow,reoT,overdue.length>1&&!reoT?`<button class="cell more quiet" data-act="postpone">Reporter les ${overdue.length} tâches en retard à demain</button>`:''):''}
    ${dayT.length?'':`<div class="group"><div class="empty"><b>Rien de prévu aujourd'hui</b>${later.length?`Prochaine tâche : ${esc(fmtDate(later[0].due).toLowerCase())}.`:'Ajoute une tâche avec le champ « Nouvelle tâche ».'}</div></div>`}
   ${complete?'<p class="ftr">Tout ce qui était prévu est fait. Les tâches cochées restent visibles jusqu\'à minuit.</p>':''}
   ${pri.length?`<div class="hdr" role="heading" aria-level="2">À ne pas oublier${(n=>n?`<span>${n}</span>`:'')(pri.filter(t=>!t.done).length)}</div><div class="group">${pri.map(taskRow).join('')}</div>`:''}
@@ -1111,19 +1124,27 @@ let okT=0;function okBar(msg,undo){clearTimeout(okT);$('.okbar')?.remove();const
 let rb=null,actx=null;
 const beepInit=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}};
 function beep(){if(!actx)return;try{const t=actx.currentTime;[0,.2,.4].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.2,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.15);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.17)})}catch(e){}}
-function restStop(){if(!rb)return;clearInterval(rb.iv);clearTimeout(rb.out);rb.b.remove();rb=null}
+// the screen stays on while a rest runs, so the signal comes on time; Android releases the lock when the app is hidden
+async function wakeOn(){if(!rb||rb.done||rb.wl||document.hidden)return;try{rb.wl=await navigator.wakeLock.request('screen');rb.wl.addEventListener('release',()=>{if(rb)rb.wl=null})}catch(e){if(rb&&!rb.wlWarned){rb.wlWarned=true;toast('L\'écran peut se mettre en veille : le signal arrivera à ton retour dans l\'appli')}}}
+const wakeOff=()=>{try{rb&&rb.wl&&rb.wl.release()}catch(e){}if(rb)rb.wl=null};
+function restStop(){if(!rb)return;wakeOff();clearInterval(rb.iv);clearTimeout(rb.out);rb.b.remove();rb=null}
 function restStart(name,sec){restStop();const b=document.createElement('div');b.className='restbar';b.setAttribute('role','group');b.setAttribute('aria-label','Récupération : '+name);
  b.innerHTML=`<div class="rb-m"><b class="rb-c">${mmss(sec)}</b><span class="rb-n">${esc(name)}</span></div><button type="button" data-rb="-15" aria-label="Moins 15 secondes">−15</button><button type="button" data-rb="15" aria-label="Plus 15 secondes">+15</button><button type="button" class="rb-x" data-rb="x">Stop</button><i class="rb-p" aria-hidden="true"></i><span class="vh" aria-live="assertive"></span>`;
- document.body.appendChild(b);rb={b,name,sec,end:Date.now()+sec*1000,iv:setInterval(restTick,250)};beepInit();restTick();tick()}
+ document.body.appendChild(b);rb={b,name,sec,base:sec,end:Date.now()+sec*1000,iv:setInterval(restTick,250)};beepInit();restTick();tick();wakeOn()}
 function restTick(){if(!rb||rb.done)return;const rem=Math.max(0,rb.end-Date.now());rb.b.querySelector('.rb-c').textContent=mmss(Math.ceil(rem/1000));rb.b.querySelector('.rb-p').style.transform=`scaleX(${(rem/(rb.sec*1000)).toFixed(4)})`;
- if(rem>0)return;rb.done=true;clearInterval(rb.iv);const b=rb.b;b.classList.add('done');b.querySelector('.rb-n').textContent='C\'est reparti';b.querySelector('.vh').textContent='Récupération terminée';
- b.querySelectorAll('[data-rb="-15"],[data-rb="15"]').forEach(x=>x.hidden=true);b.querySelector('.rb-x').textContent='OK';
- try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();rb.out=setTimeout(restStop,8000)}
-// −15 / +15 also become this exercise's rest from now on
-function restNudge(d){if(!rb||rb.done)return;const sec=Math.max(15,Math.min(600,rb.sec+d));d=sec-rb.sec;if(!d)return;rb.sec=sec;rb.end=Math.max(Date.now()+1000,rb.end+d*1000);
- S.sport.rest[rb.name]=sec;save('sport');document.querySelectorAll('[data-act=rest]').forEach(x=>{if(x.dataset.n===rb.name){x.dataset.s=sec;x.lastChild.textContent='Récup '+fmtRest(sec);x.setAttribute('aria-label',`Lancer ${fmtRest(sec)} de récupération : ${rb.name}`)}});restTick()}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-rb]');if(!x)return;const v=x.dataset.rb;if(v==='x')restStop();else restNudge(+v)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)restTick()});
+ if(rem>0)return;rb.done=true;clearInterval(rb.iv);wakeOff();const b=rb.b,changed=rb.sec!==rb.base;b.classList.add('done');b.querySelector('.vh').textContent='Récupération terminée';
+ b.querySelectorAll('[data-rb="-15"],[data-rb="15"]').forEach(x=>x.hidden=true);b.querySelector('.rb-x').textContent=rb.sec!==rb.base?'Non':'OK';
+ b.querySelector('.rb-n').textContent=changed?`Toujours ${fmtRest(rb.sec)} ?`:'C\'est reparti';
+ if(changed)b.querySelector('.rb-x').insertAdjacentHTML('beforebegin','<button type="button" class="rb-k" data-rb="keep">Garder</button>');
+ try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();rb.out=setTimeout(restStop,changed?20000:8000)}
+// −15 / +15 change this rest only; at zero the bar offers to keep the new length for the exercise
+function restNudge(d){if(!rb||rb.done)return;const sec=Math.max(15,Math.min(600,rb.sec+d));d=sec-rb.sec;if(!d)return;rb.sec=sec;rb.end=Math.max(Date.now()+1000,rb.end+d*1000);restTick()}
+function restLabel(name,sec){document.querySelectorAll('[data-act=rest]').forEach(x=>{if(x.dataset.n===name){x.dataset.s=sec;x.lastChild.textContent='Récup '+fmtRest(sec);x.setAttribute('aria-label',`Lancer ${fmtRest(sec)} de récupération : ${name}`)}})}
+function restKeep(){if(!rb)return;const {name,sec,base}=rb,had=Object.hasOwn(S.sport.rest,name),prev=S.sport.rest[name];restStop();
+ S.sport.rest[name]=sec;save('sport');restLabel(name,sec);
+ toast(`Récup gardée : ${fmtRest(sec)}`,()=>{if(had)S.sport.rest[name]=prev;else delete S.sport.rest[name];save('sport');restLabel(name,base)})}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-rb]');if(!x)return;const v=x.dataset.rb;if(v==='x')restStop();else if(v==='keep')restKeep();else restNudge(+v)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){restTick();wakeOn()}});
 let fabT=0;function fabCheck(){fabT=0;document.body.classList.toggle('tp-on',!!tp);const f=$('.fab');if(!f)return;f.classList.remove('aside');const r=f.getBoundingClientRect();
  const hit=[...document.querySelectorAll('main .btn,main .tp-act button')].some(b=>{if(b.closest('.sessact.anchored'))return false;const q=b.getBoundingClientRect();return q.width&&q.right>r.left-4&&q.left<r.right+4&&q.bottom>r.top-4&&q.top<r.bottom+4});
  f.classList.toggle('aside',hit)}

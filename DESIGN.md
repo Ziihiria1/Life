@@ -232,9 +232,13 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Chips:** 38px pills on fill; selected in ink.
 - **Segmented control:** pill track on fill, ink thumb.
 - **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row. Below it, an outlined « Récup » pill with a timer icon starts the rest countdown.
-- **Rest bar** (`.restbar`): ink pill fixed above the dock (above the anchored action when there is one, at the top while a sheet is open). Big tabular countdown, −15 / +15 ghost pills, lemon « Stop ». A lemon line along the bottom empties with time. At zero the bar turns lemon, vibrates and beeps. −15 / +15 becomes that exercise's rest from then on.
+- **Rest bar** (`.restbar`): ink pill in the anchored action's slot above the dock. While it runs it replaces that action, and it leaves room for the « + ». It moves to the top while a sheet is open.
+  - Contents: big tabular countdown, −15 / +15 ghost pills, lemon « Stop ».
+  - A lemon line along the bottom empties with time. The screen stays on while it runs (Wake Lock).
+  - At zero the bar turns lemon, vibrates and beeps.
+  - −15 / +15 change this rest only. If the length changed, the bar asks « Toujours 2 min 45 ? » with an ink « Garder » and a ghost « Non ». « Garder » saves it for that exercise, with an undo toast.
 - **Card header action** (`.hdrbtn`): a fill pill at the right of a card title (« Réorganiser »). When active it turns into an `--on` pill reading « OK ».
-- **Moment subheads** (`.hdr2.mo`): Matin, Après-midi, Soir, Dans la journée split À faire and Chaque jour. They appear only when at least one item has a moment. A time decides the moment (before 12h, 12h to 18h, from 18h). Without a time, the picked chip decides it.
+- **Moment subheads** (`.hdr2.mo`): Matin, Après-midi, Soir, Dans la journée split À faire and Chaque jour. In-progress and late tasks come first in their own group, without a subhead, followed by « Reporter ». The subheads appear only when the remaining items span at least two moments. A time decides the moment (before 12h, 12h to 18h, from 18h). Without a time, the picked chip decides it.
 - **Reorder handle** (`.grip`): three short lines at the row's end, 48px wide. Only items without a time get one. Dragging lifts the row with the float shadow while the others slide. Arrow keys move it one place.
 - **Header button:** 48px white circle; an orange badge when offline.
 - **Wheel:** one thick ring per pillar, laid on a 14 % tint track of its own colour, rounded ends, 2px gaps. A provisional pillar ends on a white dot. The centre holds the score in big bold Outfit (or « 3/9 évalués » until every factor is rated).
