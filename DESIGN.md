@@ -13,7 +13,7 @@ colors:
   plaque-warning: "#ffb35c"
   line-1-green: "#007852"
   line-2-magenta: "#c04191"
-  line-3-orange: "#e05206"
+  line-3-orange: "#c84a05"
   line-4-purple: "#62259d"
   steel-ground: "#eef1f5"
   cell-white: "#ffffff"
@@ -91,6 +91,26 @@ typography:
     fontSize: "0.6875rem"
     fontWeight: 500
     letterSpacing: "0.005em"
+  display-compact:
+    fontFamily: "Fira Sans, system-ui, -apple-system, sans-serif"
+    fontSize: "3.75rem"
+    fontWeight: 600
+    lineHeight: 0.92
+  display-landscape:
+    fontFamily: "Fira Sans, system-ui, -apple-system, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 600
+    lineHeight: 0.92
+  headline-compact:
+    fontFamily: "Fira Sans, system-ui, -apple-system, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 600
+    lineHeight: 1.206
+  headline-landscape:
+    fontFamily: "Fira Sans, system-ui, -apple-system, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 600
+    lineHeight: 1.206
 rounded:
   xs: "7px"
   sm: "10px"
