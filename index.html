@@ -147,6 +147,8 @@ main{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-3));padding-bottom
 .eph .dayprog{margin:var(--sp-4) 0 0}
 .ephnote{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0 calc(-1*var(--sp-2));padding-top:var(--sp-2);border-top:.5px solid var(--separator);font-size:var(--fs-footnote);line-height:var(--lh-footnote);color:var(--text-secondary)}
 .ephnote span{flex:1}
+.ephnote:has(+.ephnote){margin-bottom:0}
+.ephnote+.ephnote{margin-top:0}
 .sessok{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;border-top:.5px solid var(--separator)}
 .sess .sessok{margin-top:var(--sp-1)}
 .group>.sessok:first-child{border-top:0}
@@ -618,7 +620,11 @@ const segGo=s=>{const t=s.querySelector('.thumb');if(t)void t.offsetWidth;if(t)t
 function seg(key,items,cur,attr){const i=items.findIndex(x=>x[0]===cur);const from=segPrev[key]??i;segPrev[key]=i;
  return `<div class="seg" role="group" data-seg="${key}" data-to="${i}" style="--n:${items.length}"><span class="thumb" style="transform:translateX(${from*100}%)"></span>${items.map(([k,l])=>`<button type="button" class="${k===cur?'on':''}" ${attr}="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`}
 function ephSheet(prog){const d=new Date(),wd=d.toLocaleDateString('fr-FR',{weekday:'long'}),mo=d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
- return `<section class="eph" aria-label="Aujourd'hui"><div class="eph-top"><div><span class="eph-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><h1><span class="vh">Aujourd'hui, ${esc(wd)} </span>${d.getDate()}<span class="vh"> ${esc(mo)}</span></h1><span class="eph-mo" aria-hidden="true">${esc(mo)}</span></div>${cloudBtn()}</div>${prog}${backupLine()}</section>`}
+ return `<section class="eph" aria-label="Aujourd'hui"><div class="eph-top"><div><span class="eph-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><h1><span class="vh">Aujourd'hui, ${esc(wd)} </span>${d.getDate()}<span class="vh"> ${esc(mo)}</span></h1><span class="eph-mo" aria-hidden="true">${esc(mo)}</span></div>${cloudBtn()}</div>${prog}${reviewLine()}${backupLine()}</section>`}
+// Sundays only, while the wheel has not been rated or confirmed since Monday; a missed Sunday is not carried over
+const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-dow());return +d};
+const reviewDue=()=>dow()===6&&lastRated()<weekStart();
+function reviewLine(){return reviewDue()?`<div class="ephnote"><span>Point de la semaine sur ta roue</span><button class="lnk" data-act="weekreview">Évaluer</button></div>`:''}
 function backupLine(){if(!backupDue())return'';const lb=+S.prefs.lastBackup||0,n=Math.floor((Date.now()-lb)/DAY);
  return `<div class="ephnote"><span>${lb?`Dernière sauvegarde il y a ${n} jour${n>1?'s':''}`:'Aucune sauvegarde pour l\'instant'}</span><button class="lnk" data-act="export">Sauvegarder</button></div>`}
 function largeTitle(t){const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -742,19 +748,23 @@ function vLife(){const intro=introRing;introRing=false;const n=ratedN(),lr=lastR
   ${todo?'':`<p class="ftr">${lr?`Dernière mise à jour ${ago(lr)}. `:''}Chaque pilier est la moyenne de ses facteurs ; le score global, la moyenne des quatre piliers. Touche un pilier pour l'évaluer.</p>`}
   ${focusRows()}`}
 const pend=id=>{const f=S.life.f[id];return f.cur==null||!!f.mig},migN=()=>LIFE.reduce((a,p)=>a+p.factors.filter(([id])=>S.life.f[id].mig).length,0);
-const nextPillar=p=>{const i=LIFE.indexOf(p);return LIFE.slice(i+1).find(q=>q.factors.some(([id])=>pend(id)))||null};
-const guideLabel=p=>{const nx=nextPillar(p),miss=p.factors.some(([id])=>S.life.f[id].cur==null);return miss?(nx?'Passer ce pilier':'Passer et terminer'):nx?`Suivant : ${esc(nx.short)}`:'Terminer'};
-function pillarBody(p,guided){const c=avg(p,'cur'),nx=guided?nextPillar(p):null,miss=p.factors.some(([id])=>S.life.f[id].cur==null);
- return `<div data-pillar="${p.id}" ${guided?'data-guided="1"':''}>${guided?`<p class="gstep">Pilier ${LIFE.indexOf(p)+1} sur ${LIFE.length}</p>`:''}<div class="group"><div class="cell lsum"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}</span><span class="trail" id="lsSum">${c==null?'—':c+' %'}</span></div></div>
+// rev: the Sunday review walks every pillar, not only the ones with unrated factors
+const nextPillar=(p,rev)=>{const i=LIFE.indexOf(p);return rev?(LIFE[i+1]||null):LIFE.slice(i+1).find(q=>q.factors.some(([id])=>pend(id)))||null};
+const guideLabel=(p,rev)=>{const nx=nextPillar(p,rev),miss=p.factors.some(([id])=>S.life.f[id].cur==null);return miss?(nx?'Passer ce pilier':'Passer et terminer'):nx?`Suivant : ${esc(nx.short)}`:'Terminer'};
+function pillarBody(p,guided){const c=avg(p,'cur'),rev=guided==='review',nx=guided?nextPillar(p,rev):null,miss=p.factors.some(([id])=>S.life.f[id].cur==null);
+ return `<div data-pillar="${p.id}" ${guided?`data-guided="${rev?'review':'1'}"`:''}>${guided?`<p class="gstep">${rev?'Point de la semaine · pilier':'Pilier'} ${LIFE.indexOf(p)+1} sur ${LIFE.length}</p>`:''}<div class="group"><div class="cell lsum"><span class="dot" style="background:${p.col}"></span><span class="main">${esc(p.name)}</span><span class="trail" id="lsSum">${c==null?'—':c+' %'}</span></div></div>
   <div class="group" style="margin-top:var(--sp-4)">${p.factors.map(([id,name])=>{const v=S.life.f[id].cur,set=v!=null,mg=S.life.f[id].mig;return `<div class="sl"><div class="row"><b>${esc(name)}${mg?'<small>Reprise de l\'ancien cercle, à confirmer</small>':''}</b><span data-v="${id}">${set?v+' %':'À évaluer'}</span></div>
    <input type="range" min="0" max="100" value="${set?v:50}" data-sl="${id}" class="${set?'':'unset'}" style="--c:${p.col};--p:${set?v:0}%" aria-label="${esc(name)}"${set?'':' aria-valuetext="Pas encore évalué"'}></div>`}).join('')}</div>
   <p class="ftr">Où tu en es aujourd'hui, de 0 à 100 %. Le score du pilier est la moyenne de ses facteurs.</p>
-  ${guided?`<div style="margin-top:var(--sp-4)"><button class="btn" data-act="lifenext" data-id="${p.id}">${guideLabel(p)}</button></div>`:''}</div>`}
+  ${guided?`<div style="margin-top:var(--sp-4)"><button class="btn" data-act="lifenext" data-id="${p.id}" ${rev?'data-rev="1"':''}>${guideLabel(p,rev)}</button></div>`:''}
+  ${rev&&ratedN()===NF?`<div class="group" style="margin-top:var(--sp-3)"><button class="cell more" data-act="lifesame">Rien n'a changé</button></div>`:''}</div>`}
 function pillarSheet(id,guided){const p=LIFE.find(x=>x.id===id);if(!p)return;openSheet({title:p.short,left:'Fermer',body:pillarBody(p,guided)})}
-function lifeNext(id){const p=LIFE.find(x=>x.id===id);if(!p)return;
- p.factors.forEach(([fid])=>{const f=S.life.f[fid];if(f.cur!=null&&f.mig){f.mig=false;f.at=Date.now()}});save('life');const nx=nextPillar(p);
- if(nx&&sheet){sheet.el.querySelector('.sbody').innerHTML=pillarBody(nx,true);sheet.el.querySelector('.shead b').textContent=nx.short;sheet.el.setAttribute('aria-label',nx.short);sheet.el.querySelector('.sbody').scrollTop=0;return}
- closeSheet(false);render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});const n=ratedN();toast(n===NF?`Roue complète · score global ${total()} %`:`${n} facteurs sur ${NF} évalués`)}
+function lifeNext(id,rev){const p=LIFE.find(x=>x.id===id);if(!p)return;
+ // in the review, passing a pillar confirms its values as they stand
+ p.factors.forEach(([fid])=>{const f=S.life.f[fid];if(f.cur!=null&&(f.mig||rev)){f.mig=false;f.at=Date.now()}});save('life');const nx=nextPillar(p,rev);
+ if(nx&&sheet){sheet.el.querySelector('.sbody').innerHTML=pillarBody(nx,rev?'review':true);sheet.el.querySelector('.shead b').textContent=nx.short;sheet.el.setAttribute('aria-label',nx.short);sheet.el.querySelector('.sbody').scrollTop=0;return}
+ closeSheet(false);render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});const n=ratedN();toast(rev?`Point de la semaine fait${n===NF?` · score global ${total()} %`:''}`:n===NF?`Roue complète · score global ${total()} %`:`${n} facteurs sur ${NF} évalués`)}
+function lifeSame(){const t=Date.now();Object.values(S.life.f).forEach(f=>{if(f.cur!=null){f.at=t;f.mig=false}});save('life');closeSheet(false);render();toast(`Roue confirmée · score global ${total()} %`)}
 function vNotes(){
  const q=fold(noteQ.trim());const list=S.notes.items.filter(n=>!q||fold(n.text).includes(q)).sort((a,b)=>b.ts-a.ts);
  const pins=list.filter(n=>n.pin),rest=list.filter(n=>!n.pin);
@@ -775,8 +785,11 @@ const TITLES={todos:"Aujourd'hui",sport:'Sport',life:'Roue de la vie',notes:'Id�
 let fabT=0;function fabCheck(){fabT=0;document.body.classList.toggle('tp-on',!!tp);const f=$('.fab');if(!f)return;f.classList.remove('aside');const r=f.getBoundingClientRect();
  const hit=[...document.querySelectorAll('main .btn,main .tp-act button')].some(b=>{if(b.closest('.sessact.anchored'))return false;const q=b.getBoundingClientRect();return q.width&&q.right>r.left-4&&q.left<r.right+4&&q.bottom>r.top-4&&q.top<r.bottom+4});
  f.classList.toggle('aside',hit)}
+let shownDay='';const dayCheck=()=>{if(today()!==shownDay&&!sheet)render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+(function atMidnight(){const n=new Date(),t=new Date(n);t.setHours(24,0,1,0);setTimeout(()=>{dayCheck();atMidnight()},t-n)})();
 const fabSoon=()=>{if(!fabT)fabT=requestAnimationFrame(fabCheck)};addEventListener('scroll',fabSoon,{passive:true});addEventListener('resize',fabSoon);
-function render(){
+function render(){shownDay=today();
  const wasComplete=prevComplete;
  const focusId=document.activeElement?.id,sel=document.activeElement?.selectionStart;
  const keep={taskIn:$('#taskIn')?.value,noteIn:$('#noteIn')?.value};
@@ -863,11 +876,11 @@ function setDraft(d){qDraft=d&&d.text?d:null;try{qDraft?localStorage.setItem('sd
 const readQuick=()=>({kind:quick.kind,due:quick.due,prio:quick.prio,time:quick.time,rep:quick.rep,text:($('#qIn')?.value||'').trim()});
 function commitQuick(){const d=readQuick();if(d.text){setDraft(d);toast('Brouillon gardé pour le prochain +')}return false}
 function cancelQuick(){const d=readQuick();setDraft(null);if(d.text)toast('Brouillon effacé',()=>setDraft(d),'Rétablir')}
-function quickSheet(kind,daily){if(tp&&tp.w!=='d')tp=null;let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
+function quickSheet(kind,daily,pre=''){if(tp&&tp.w!=='d')tp=null;let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
  const d=!kind&&qDraft;
  quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep}:{kind:kind||(tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:tab==='todos'?today():'',prio:'m',time:'',rep:!!daily};
- openSheet({title:quick.kind==='task'?'Nouvelle tâche':'Nouvelle idée',body:quickBody(d?d.text:''),commit:commitQuick,cancel:cancelQuick});
- const q=$('#qIn');if(q&&d){setTimeout(()=>{q.style.height='auto';q.style.height=q.scrollHeight+'px';q.setSelectionRange(q.value.length,q.value.length)},270)}}
+ openSheet({title:quick.kind==='task'?'Nouvelle tâche':'Nouvelle idée',body:quickBody(d?d.text:pre),commit:commitQuick,cancel:cancelQuick});
+ const q=$('#qIn');if(q&&(d||pre)){setTimeout(()=>{q.style.height='auto';q.style.height=q.scrollHeight+'px';q.setSelectionRange(q.value.length,q.value.length)},270)}}
 function quickSwitch(kind){if(!sheet||quick.kind===kind)return;const text=$('#qIn').value;quick.kind=kind;try{localStorage.setItem('sdv-lastquick',kind)}catch(e){}
  sheet.el.querySelector('.sbody').innerHTML=quickBody(text);sheet.el.setAttribute('aria-label',kind==='task'?'Nouvelle tâche':'Nouvelle idée');sheet.el.querySelector('.shead b').textContent=kind==='task'?'Nouvelle tâche':'Nouvelle idée';
  requestAnimationFrame(()=>{const s=sheet&&sheet.el.querySelector('.seg');if(s)segGo(s)});
@@ -1026,7 +1039,9 @@ document.addEventListener('click',ev=>{
  else if(act==='postpone'){const od=S.todos.items.filter(t=>!t.done&&t.due&&t.due<today()),prev=od.map(t=>[t,t.due]);const tm=plusDays(1);od.forEach(t=>t.due=tm);save('todos');render();toast(od.length+' tâches reportées à demain',()=>{prev.forEach(([t,d])=>t.due=d);save('todos');render()})}
  else if(act==='opensess')sessSheet();
  else if(act==='lifeguide'){const p=LIFE.find(q=>q.factors.some(([id])=>pend(id)));if(p)pillarSheet(p.id,true)}
- else if(act==='lifenext')lifeNext(id);
+ else if(act==='lifenext')lifeNext(id,a.dataset.rev==='1');
+ else if(act==='lifesame')lifeSame();
+ else if(act==='weekreview')pillarSheet(LIFE[0].id,'review');
  else if(act==='pillar')pillarSheet(id);
  else if(act==='gosport'){closeSheet(false);go('sport')}
  else if(act==='sessdone'){const inSheet=!!sheet;if(inSheet)closeSheet(false);const i=+a.dataset.i,k=weekKey(),w=S.sport.done[k]||[],was=w.includes(i);S.sport.done[k]=was?w.filter(x=>x!==i):[...w,i];justDone=was?null:'sess';save('sport');render();
@@ -1073,7 +1088,7 @@ document.addEventListener('change',ev=>{if(ev.target.id==='restoreIn'){const f=e
 document.addEventListener('pointerup',ev=>{const sl=ev.target.closest&&ev.target.closest('input[data-sl].unset');if(sl)setTimeout(()=>{if(sl.classList.contains('unset'))sl.dispatchEvent(new Event('input',{bubbles:true}))},0)});
 document.addEventListener('input',ev=>{
  const sl=ev.target.closest('[data-sl]');
- if(sl){const id=sl.dataset.sl,f=S.life.f[id],p=pillarOf(id);if(!f||!p)return;f.cur=+sl.value;f.at=Date.now();f.mig=false;const gb=sl.closest('[data-guided]')&&$('.sheet [data-act=lifenext]');if(gb)gb.textContent=guideLabel(p);sl.classList.remove('unset');sl.removeAttribute('aria-valuetext');sl.style.setProperty('--p',sl.value+'%');
+ if(sl){const id=sl.dataset.sl,f=S.life.f[id],p=pillarOf(id);if(!f||!p)return;f.cur=+sl.value;f.at=Date.now();f.mig=false;const gb=sl.closest('[data-guided]')&&$('.sheet [data-act=lifenext]');if(gb)gb.textContent=guideLabel(p,sl.closest('[data-guided]').dataset.guided==='review');sl.classList.remove('unset');sl.removeAttribute('aria-valuetext');sl.style.setProperty('--p',sl.value+'%');
   document.querySelector(`[data-v="${id}"]`).textContent=sl.value+' %';const sm=$('#lsSum');if(sm)sm.textContent=avg(p,'cur')+' %';
   save('life');if(tab==='life')$('#view').innerHTML=vLife();return}
  if(ev.target.id==='noteQ'){noteQ=ev.target.value;render();return}
@@ -1095,6 +1110,13 @@ function nudgeBackup(){if(sheet||!backupDue()||Date.now()-(+S.prefs.lastNudge||0
  toast(lb?`Aucune sauvegarde depuis ${Math.floor((Date.now()-lb)/DAY)} jours`:'Aucune sauvegarde pour l\'instant',dataSheet,'Sauvegarder')}
 const h=(location.hash||'').slice(1);if(['todos','sport','life','notes'].includes(h))tab=h;
 render();
+// ?new=task|note (icon shortcuts) or ?title&text&url (share target): open the quick add, then drop the query
+(()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}if(![...q.keys()].length)return;
+ try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}
+ const nw=q.get('new');if(nw==='task'||nw==='note'){quickSheet(nw);return}
+ const v=['title','text','url'].map(k=>(q.get(k)||'').trim()).filter(Boolean);
+ const parts=v.filter((x,i)=>!v.some((y,j)=>j!==i&&y.includes(x)&&(y!==x||j<i)));
+ if(parts.length)quickSheet('note',false,parts.join('\n').slice(0,4000))})();
 async function boot(){if(booting)return;booting=true;
  try{
   const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);

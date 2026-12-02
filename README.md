@@ -18,12 +18,21 @@ Tout tient dans un seul fichier, `index.html`, sans dépendance ni étape de bui
 
 Une fois GitHub Pages activé, ouvre l'adresse dans Chrome sur Android, puis menu ⋮ → **Installer l'application** (ou « Ajouter à l'écran d'accueil »). L'app s'ouvre alors en plein écran, sans barre d'adresse, et fonctionne hors ligne grâce au service worker (`sw.js`).
 
+### Saisir depuis l'extérieur de l'app
+
+- **Appui long sur l'icône** : « Nouvelle tâche » (échéance aujourd'hui) ou « Nouvelle idée ».
+- **Partager vers Suivi de vie** depuis n'importe quelle app (texte, lien) : l'ajout rapide s'ouvre sur « Idée », prérempli ; tu peux basculer sur « Tâche ».
+
+Ces deux entrées viennent du manifeste. Android les ajoute quand Chrome met à jour l'app installée, en général sous un jour. Ne réinstalle pas l'app pour les obtenir sans exporter d'abord : désinstaller efface les données.
+
 ## Où sont les données
 
 En dehors de claude.ai, les données sont enregistrées **dans le navigateur de l'appareil** (`localStorage`, clé `suivi-de-vie-v1`). Conséquences :
 
 - elles ne se synchronisent pas entre appareils ; l'icône de téléphone en haut à droite le rappelle ;
 - vider les données du site dans le navigateur les efface. L'app demande au navigateur de les protéger (`navigator.storage.persist()`), sans garantie.
+
+L'app de référence est la version installée depuis GitHub Pages. La version publiée sur claude.ai est une démo figée, qui n'est plus mise à jour : ses données sont séparées et ne rejoignent jamais celles du téléphone. Son code de synchronisation reste dans `index.html`, inactif ailleurs.
 
 ### Sauvegarder et restaurer
 
@@ -32,9 +41,11 @@ Touche l'icône en haut à droite pour ouvrir **Tes données** :
 - **Exporter une sauvegarde** crée un fichier `suivi-de-vie-AAAA-MM-JJ.json`. Sur Android, la feuille de partage s'ouvre : envoie-le dans Drive ou par mail. Ailleurs, il est téléchargé.
 - **Restaurer une sauvegarde…** remplace les données par celles du fichier. Le toast propose « Annuler » pendant 5 secondes.
 
-Un point orange sur l'icône et un rappel apparaissent quand la dernière sauvegarde date de plus d'une semaine.
+Quand la dernière sauvegarde date de plus d'une semaine, une ligne « Dernière sauvegarde il y a N jours · Sauvegarder » apparaît dans le feuillet d'Aujourd'hui.
 
-La version publiée sur claude.ai utilise en plus la base de données de l'artifact pour synchroniser. Ce code est conservé dans `index.html` mais reste inactif ailleurs.
+### Point de la semaine
+
+Le dimanche, si la roue n'a pas été notée depuis lundi, le feuillet affiche « Point de la semaine sur ta roue · Évaluer ». Le parcours repasse les quatre piliers avec les valeurs actuelles ; « Rien n'a changé » confirme tout en un appui. Un dimanche manqué n'est pas reporté. La roue ne garde pas d'historique : chaque note remplace la précédente.
 
 ## Contenu du dépôt
 

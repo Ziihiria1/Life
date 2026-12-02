@@ -1,7 +1,8 @@
 // Service worker: lets the installed app open without a network connection.
 // The page itself is fetched network-first (updates arrive as soon as you are online);
 // icons, manifest and fonts are served from cache first.
-const CACHE = 'suivi-de-vie-v1';
+// bump on every manifest change: the manifest is served cache-first, so Chrome would never see a new one
+const CACHE = 'suivi-de-vie-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 
 self.addEventListener('install', e => {
