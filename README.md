@@ -3,7 +3,7 @@
 Application personnelle de suivi de vie, pensée pour le téléphone (style iOS, mode clair) :
 
 - **Aujourd'hui** : tâches du jour, en retard et en cours, séance de sport du jour, compteur « N sur M terminées », puis « À ne pas oublier », idées épinglées, « Plus tard », « Sans date ».
-- **Sport** : programme sur 7 jours, séance du jour, suivi de la semaine et série de semaines complètes.
+- **Sport** : programme 10 km sur 16 semaines (renfo lundi, jeudi et dimanche, jujitsu le mercredi, course le samedi), séance du jour avec variante salle ou maison, temps et distance de chaque course, allures recalées par les tests (S1, S8, S16), semaines allégées S4, S8, S12, S15. Sans programme lancé, l'ancienne semaine type modifiable reste disponible.
 - **Vie** : roue de la vie à quatre piliers (vie personnelle et bien-être, relations et entourage, vie professionnelle et matérielle, épanouissement et cadre de vie). Chaque pilier est la moyenne de ses facteurs (santé, développement personnel, famille, vie amoureuse, vie sociale, carrière, finances, loisirs, environnement), notés de 0 à 100 % ; le score global est la moyenne des quatre piliers.
 - **Idées** : carnet d'idées avec recherche et épinglage.
 
