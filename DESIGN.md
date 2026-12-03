@@ -245,9 +245,13 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Pillar rows:** name and status, then the percentage in a pill of the pillar colour. The pill is outlined while provisional and grey fill when not rated.
 - **Account table** (`.mtab`): the last card of Vie. While locked it is a single row with a lock icon in a fill circle. Unlocked, it shows:
   - the month between two 44px fill circles;
-  - three totals on a fill band (two rows below 375px), then the cumulative line;
+  - the balance at the end of the month in title-2 tabular figures. Beside it, an ink-outlined pill « −84,35 € à venir » holds what is not yet ticked « Débité ». Outlined means not yet happened, as with provisional pillar pills. It turns into a grey « Tout est débité » once everything has gone through;
+  - the month's gains, losses and balance on a fill band (two rows below 375px);
+  - the ink pill « Nouvelle opération », above the table so it never drifts down as the month fills;
   - the table itself, as a CSS subgrid: day of the month (the navigation already shows the month), name, gain, loss, and a 26px checkbox for « Débité » in a 44px column. The columns size to their content, so the header always lines up.
+  - The header row only shows when the month has rows.
   - Names are hyphenated in French and stop at two lines with an ellipsis; the full name lives in the sheet and in the row's spoken label. The whole row opens the edit sheet, whose amount and date fields are wide enough to read back a figure like « 12 450,00 ».
+- **Operation sheet:** a Dépense / Rentrée segmented control (Dépense first), then Montant (focused), Nom, Date, Débité. One amount fills the Gain or the Perte column. Editing adds « Copier en <mois suivant> » for monthly rows such as rent. While Compte is open, the « + » quick add gains a third segment, « Opération », selected by default; text typed as a task or an idea carries over as the name.
 - **Code pad** (`.pin`): six 14px dots, then a 3×4 grid of 72px fill circles; the erase key is a drawn icon on no fill. Typing updates only the dots and the message, so the key keeps its focus. A wrong code turns the dots red, shakes them (no shake under reduced motion) and says « Code incorrect ». No lock-out and no vibration: the code is a curtain, and « Code oublié ? » replaces it anyway.
 
 ## Do's and Don'ts

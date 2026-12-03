@@ -7,7 +7,8 @@ Application personnelle de suivi de vie, pensée pour le téléphone (gestes iOS
 - **Vie** : roue de la vie à quatre piliers (vie personnelle et bien-être, relations et entourage, vie professionnelle et matérielle, épanouissement et cadre de vie). Chaque pilier est la moyenne de ses facteurs (santé, développement personnel, famille, vie amoureuse, vie sociale, carrière, finances, loisirs, environnement), notés de 0 à 100 % ; le score global est la moyenne des quatre piliers. Tout en bas, le bloc **Compte** :
   - suivi des gains et des pertes de décembre 2026 à novembre 2027, mois par mois ;
   - colonnes Date, Nom, Gain, Perte et une coche « Débité » (passé sur le compte) ;
-  - totaux du mois, puis solde cumulé depuis décembre 2026, dont la part déjà débitée ;
+  - solde cumulé depuis décembre 2026 en tête, avec le montant « à venir » (opérations pas encore cochées « Débité »), puis les totaux du mois ;
+  - saisie rapide : bouton « Nouvelle opération » au-dessus du tableau, ou le « + » quand le compte est ouvert ; un choix Dépense / Rentrée et un seul montant ; « Copier en <mois suivant> » pour les opérations qui reviennent chaque mois ;
   - un code à 6 chiffres est demandé à l'ouverture, et le bloc se reverrouille quand on change d'onglet ou qu'on quitte l'app.
 
   Ce code sert de simple rideau. Les opérations restent lisibles en clair dans le stockage du navigateur, dans la synchronisation et dans les sauvegardes exportées. Un code oublié se remplace sans perdre les opérations.
