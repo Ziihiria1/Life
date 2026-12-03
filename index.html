@@ -763,14 +763,16 @@ const RUNS=[
 // [gym, home, sets, reps gym, reps home]
 const RF={
  A:["Renfo A","Force bas du corps + prévention",[
+  ["Sauts en longueur, réception stable","Sauts en longueur, réception stable",3,"3","3"],
   ["Squat barre","Goblet squat kettlebell, descente en 3 s",4,"5","8–10"],
   ["Soulevé de terre jambes tendues, barre","Soulevé de terre jambes tendues, haltères",3,"6","10"],
   ["Fentes bulgares, haltères","Fentes bulgares, haltères",3,"8 / jambe","8 / jambe"],
   ["Hip thrust barre","Hip thrust sur une jambe",3,"8","12 / jambe"],
-  ["Mollets debout, machine","Mollets sur une jambe, haltère",3,"12","12 / jambe"],
+  ["Mollets sur une jambe, haltère","Mollets sur une jambe, haltère",3,"12 / jambe","12 / jambe"],
   ["Planche latérale adducteurs","Planche latérale adducteurs",3,"20 s / côté","20 s / côté"],
   ["Releveurs de cheville","Releveurs de cheville, élastique",2,"15","15"]]],
  B:["Renfo B","Force haut du corps + grip",[
+  ["Lancers de medecine-ball contre un mur","Pompes explosives, sur les genoux si besoin",3,"5","5"],
   ["Développé couché barre","Développé haltères au sol",4,"5","8–10"],
   ["Tractions, assistées si besoin","Rowing haltère un bras",4,"5","8 / bras"],
   ["Développé militaire, haltères","Développé militaire, haltères",3,"8","8"],
@@ -780,7 +782,7 @@ const RF={
   ["Nuque : flexion et extension, élastique","Nuque : flexion et extension, élastique",2,"15","15"]]],
  C:["Renfo C","Volume haut du corps + gainage + cardio combat",[
   ["Superset rowing poulie / pompes","Superset rowing élastique / pompes",3,"12 + 12","12 + 12"],
-  ["Élévations latérales","Élévations latérales, haltères",3,"12","12"],
+  ["Kettlebell swing","Swing kettlebell ou haltère",3,"12","12"],
   ["Curl biceps + extension triceps","Curl + extension triceps, haltères",3,"12","12"],
   ["Pallof press, poulie","Pallof press, élastique",3,"10 / côté","10 / côté"],
   ["Dead bug","Dead bug",3,"10","10"],
@@ -795,11 +797,16 @@ const kmFr=k=>String(k).replace('.',',');
 // 10 km pace from the latest test (Riegel, exponent 1.06); 6:00/km until one is logged
 function pace10(){const t=Object.entries(S.sport.runs).filter(([,r])=>r.t).sort((a,b)=>a[0]<b[0]?1:-1)[0];
  if(!t)return {p:360,src:''};const r=t[1];return {p:r.sec*Math.pow(10/r.km,1.06)/10,src:t[0]}}
+// the Tuesday run came in with the week of 7 December 2026; a plan started earlier gets it from that week on
+const tueFrom=()=>{const pl=S.sport.plan;return pl?Math.max(1,Math.floor(Math.round((isoMs('2026-12-07')-isoMs(pl.start))/DAY)/7)+1):1};
 function planDay(w,i,home){const light=LIGHT.includes(w);
  const L=k=>{const [title,sub,ex]=RF[k];return {title,sub,kind:'renfo',light,
-  items:[{name:home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors',sets:'',reps:'10 min',load:''}].concat(ex.map(([g,h,n,rg,rh])=>({name:home?h:g,sets:n>1?String(light?Math.max(2,Math.round(n*.6)):n):'',reps:home?rh:rg,load:''}))),
+  items:[{name:home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors',sets:'',reps:'6 min',load:''},{name:'Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques',sets:'',reps:'4 min',load:''}].concat(ex.map(([g,h,n,rg,rh])=>({name:home?h:g,sets:n>1?String(light?Math.max(2,Math.round(n*.6)):n):'',reps:home?rh:rg,load:''}))),
   note:(light?'Semaine allégée : moins de séries, charges un peu plus légères. ':'')+(k==='C'?'Première séance à sauter si la semaine déborde ; ne la rattrape pas le lendemain.':'Garde deux répétitions de marge ; quand toutes les séries passent proprement, monte la charge.')}};
  if(i===0)return L('A');if(i===3)return L('B');if(i===6)return L('C');
+ if(i===1&&w>=tueFrom()){const {p}=pace10(),min=(w<=4?30:w<=8?35:w<=14?40:30)-(light?5:0);
+  return {title:'Footing facile',sub:`Course · ${min+2} min`,kind:'run',light,items:[{name:'Footing facile',sets:'',reps:`${min} min`,load:''},{name:'Accélérations progressives de 20 s',sets:'',reps:'× 4',load:''}],
+   note:`Facile : ${mmss(p+60)} à ${mmss(p+90)}/km, tu dois pouvoir parler. Les accélérations : 20 s de plus en plus vite, retour en marchant.`}}
  if(i===2)return {title:'Jujitsu',sub:'Cours du soir',kind:'jjb',items:[],note:'Demain, renfo du haut du corps : si le combat a été dur, garde de la marge.'};
  if(i===5){const [title,min,steps,test]=RUNS[w-1],{p,src}=pace10();
   return {title,sub:`Course · ${min} min`,kind:'run',test:test||'',light,items:steps.map(([name,v])=>({name,sets:'',reps:v,load:''})),
@@ -810,7 +817,9 @@ const nbsp=t=>t.replace(/ ([;:!?])/g,'\u00a0$1');
 const REST=DAYS.map(()=>({title:'',items:[]}));
 const sdays=()=>S.sport.plan?(planOn()?DAYS.map((_,i)=>{const d=planDay(planW(),i,atHome(i));if(d.note)d.note=nbsp(d.note);if(d.items)d.items=d.items.map(e=>({...e,name:nbsp(e.name)}));return d}):REST):S.sport.days;
 const planned=()=>sdays().map((d,i)=>d.title?i:-1).filter(i=>i>=0);
-function streak(){let k=weekKey(),n=0;const p=planned().length;if(!p)return 0;if((S.sport.done[k]||[]).length<p)k=prevWeek(k);while((S.sport.done[k]||[]).length>=p){n++;k=prevWeek(k)}return n}
+function needAt(t,p){const pl=S.sport.plan;if(!pl)return p;const w=Math.floor(Math.round((t-isoMs(pl.start))/DAY)/7)+1;return w>=1&&w<=PLAN_W?DAYS.filter((_,i)=>planDay(w,i,false).title).length:p}
+function streak(){let k=weekKey(),t=weekStart(),n=0;const p=planned().length;if(!p)return 0;if((S.sport.done[k]||[]).length<p){k=prevWeek(k);t-=7*DAY}
+ while((S.sport.done[k]||[]).length>=needAt(t,p)){n++;k=prevWeek(k);t-=7*DAY}return n}
 const total=()=>ratedN()<NF?null:Math.round(LIFE.reduce((a,p)=>a+p.factors.reduce((b,[id])=>b+S.life.f[id].cur,0)/p.factors.length,0)/LIFE.length);
 
 // ---------- spring (Apple: damping ratio + response) ----------
@@ -960,7 +969,7 @@ function sessBody(i){const td=sdays()[i];
 // rest between sets: 2 min 30 on the main lifts, 75 s elsewhere, none for warm-ups, runs and single sets;
 // a value set by hand (editor, or −15 / +15 on the timer) is kept per exercise in S.sport.rest
 const MAINRX=/^(Squat|Soulevé de terre|Développé couché|Développé militaire|Rowing barre)/;
-function restDef(e,k,td){if(td.kind==='run'||td.kind==='jjb'||(td.kind==='renfo'&&k===0)||/^(Finisher|Footing|Cardio|Échauffement|Retour au calme)/i.test(e.name))return 0;
+function restDef(e,k,td){if(td.kind==='run'||td.kind==='jjb'||(td.kind==='renfo'&&k===0)||/^(Mobilité|Finisher|Footing|Cardio|Échauffement|Retour au calme)/i.test(e.name))return 0;
  return parseInt(e.sets)>1?(MAIN.includes(e.name)||MAINRX.test(e.name)?150:75):0}
 const restOf=(e,k,td)=>td.kind==='run'||td.kind==='jjb'?0:Object.hasOwn(S.sport.rest,e.name)?S.sport.rest[e.name]:restDef(e,k,td);
 const fmtRest=v=>v<60?`${v} s`:v%60?`${Math.floor(v/60)} min ${two(v%60)}`:`${v/60} min`;
@@ -970,7 +979,7 @@ function restParse(t){t=String(t).trim().toLowerCase().replace(',','.');if(!t)re
  if((m=/^(\d+(?:\.\d+)?)\s*(?:min|mn|m|')\s*(\d{1,2})?\s*(?:s|sec)?$/.exec(t)))return Math.round(+m[1]*60+(+m[2]||0));
  if((m=/^(\d{1,3})\s*(?:s|sec|")?$/.exec(t)))return +m[1];return NaN}
 // loads: one working weight per exercise and date; the footing (first row) and the finisher take none
-const NOLOAD=/^(Finisher|Planche|Dead bug|Releveurs de cheville$|Hip thrust sur une jambe)|élastique/;
+const NOLOAD=/^(Mobilité|Sauts|Lancers|Pompes explosives|Finisher|Planche|Dead bug|Releveurs de cheville$|Hip thrust sur une jambe)|élastique/;
 const liftable=(td)=>td.kind==='renfo'?td.items.filter((e,k)=>k>0&&!NOLOAD.test(e.name)):[];
 // a typed load: '' = none, NaN = invalid, else kg
 const kgVal=s=>{s=String(s).trim();if(!s)return'';const v=/^\d{1,3}([.,]\d{1,2})?$/.test(s)?parseFloat(s.replace(',','.')):NaN;return v>0&&v<=500?v:NaN};
@@ -1035,7 +1044,7 @@ function planSection(){const pw=planW(),D=sdays(),{p,src}=pace10();
   <div class="group">${MAIN.map((n,k)=>{const m=S.sport.maxes[n];return `<button class="cell tap prow" data-act="maxset" data-n="${k}" aria-label="${esc(n)} : ${m?kgFr(m.kg)+' kg':'à renseigner'}. Modifier"><span class="main">${esc(n)}</span><span class="trail ${m?'on':''}">${m?kgFr(m.kg)+' kg':'À renseigner'}</span>${chev}</button>`}).join('')}</div>
   <p class="ftr">Ils fixent les charges cibles : environ 75 % du max en semaine 1, jusqu'à 84 % en fin de cycle. Un max monte tout seul quand une charge notée sans série ratée le dépasse. Les autres exercices se règlent au ressenti.</p>
   <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="planstop">Arrêter le programme</button></div>`}
-const planOffer=()=>`<div class="group planoffer" data-blk data-tone="y"><div class="cell"><div class="main">Programme 10 km · 16 semaines<small>Renfo lundi, jeudi et dimanche, jujitsu le mercredi, course le samedi. Objectif : 10 km en moins de 60 min.</small></div></div><button class="cell more" data-act="planstart">Démarrer cette semaine</button></div>`;
+const planOffer=()=>`<div class="group planoffer" data-blk data-tone="y"><div class="cell"><div class="main">Programme 10 km · 16 semaines<small>Renfo lundi, jeudi et dimanche, jujitsu le mercredi, course le mardi et le samedi. Objectif : 10 km en moins de 60 min.</small></div></div><button class="cell more" data-act="planstart">Démarrer cette semaine</button></div>`;
 // empty Sport offers one start; the other ways wait behind « Autre programme… »
 let sportAlt=false,showDaily=false;
 function vSport(){
