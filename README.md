@@ -9,7 +9,9 @@ Application personnelle de suivi de vie, pensée pour le téléphone (gestes iOS
   - colonnes Date, Nom, Gain, Perte et une coche « Débité » (passé sur le compte) ;
   - solde cumulé depuis décembre 2026 en tête, avec le montant « à venir » (opérations pas encore cochées « Débité »), puis les totaux du mois ;
   - saisie rapide : bouton « Nouvelle opération » au-dessus du tableau, ou le « + » quand le compte est ouvert ; un choix Dépense / Rentrée et un seul montant ; « Copier en <mois suivant> » pour les opérations qui reviennent chaque mois ;
-  - un code à 6 chiffres est demandé à l'ouverture, et le bloc se reverrouille quand on change d'onglet ou qu'on quitte l'app.
+  - coche « Habituelle » pour les dépenses et rentrées qui reviennent (abonnements, loyer, salaire) : l'opération est recréée chaque mois jusqu'en novembre 2027 ; modifier le montant met à jour les mois suivants pas encore débités ;
+  - un code à 6 chiffres est demandé à l'ouverture, ou l'empreinte si tu l'actives (Chrome sur Android, sur l'adresse GitHub Pages) ;
+  - le bloc se reverrouille quand on change d'onglet ou qu'on quitte l'app, ou seulement après 5 minutes d'absence si tu actives « Rester ouvert 5 min ».
 
   Ce code sert de simple rideau. Les opérations restent lisibles en clair dans le stockage du navigateur, dans la synchronisation et dans les sauvegardes exportées. Un code oublié se remplace sans perdre les opérations.
 - **Idées** : carnet d'idées avec recherche et épinglage.

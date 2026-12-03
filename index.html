@@ -600,6 +600,9 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .mpend b{font-size:inherit;line-height:inherit;letter-spacing:0}
 .mpend.done{box-shadow:none;background:var(--fill);color:var(--text-secondary)}
 .madd{margin:var(--sp-3) 0 var(--sp-2)}
+.mrec{display:inline-block;margin-left:.35em;vertical-align:-1px;color:var(--text-secondary)}
+.mrec svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mset{margin-top:var(--sp-5)}
 .mtab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 44px;column-gap:var(--sp-2)}
 .mtab>.empty{grid-column:1/-1}
 .mrow{position:relative;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px}
@@ -667,7 +670,7 @@ const P={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
- play:'<path d="M7 5v14l12-7z"/>',del:'<path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a2 2 0 0 1-1.5-.7L3 12l4.7-5.8a2 2 0 0 1 1.5-.7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
+ play:'<path d="M7 5v14l12-7z"/>',rep:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',finger:'<path d="M12 11.5v3a6 6 0 0 1-1.3 3.7"/><path d="M8.5 9.3A4 4 0 0 1 16 11.5v2a10 10 0 0 1-.8 3.9"/><path d="M6.2 7.4A7 7 0 0 1 19 11.5v1"/><path d="M5 11.5a7 7 0 0 0 .3 2M8 12.5v1a9 9 0 0 1-1.7 5.2"/><path d="M8.8 3.8A9 9 0 0 1 20.7 8"/>',del:'<path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a2 2 0 0 1-1.5-.7L3 12l4.7-5.8a2 2 0 0 1 1.5-.7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
  pin:'<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  chev:'<path d="M1.5 1.5L6.5 6.5L1.5 11.5"/>',
@@ -709,7 +712,7 @@ const DEF={
  sport:{days:DAYS.map(()=>({title:'',items:[]})),done:{}},
  life:{f:Object.fromEntries(LIFE.flatMap(p=>p.factors.map(([id])=>[id,{cur:null,goal:null,at:0}])))},
  notes:{items:[]},
- money:{pin:'',salt:'',rows:[]},
+ money:{pin:'',salt:'',grace:false,bio:'',rows:[]},
  prefs:{name:''}
 };
 const S=JSON.parse(JSON.stringify(DEF));
@@ -758,8 +761,8 @@ function sanitize(){
   if(!at&&cur===50&&(v.goal==null||+v.goal===50))cur=null; // the old 50/50 default was never a real rating
   return[id,{cur,goal:v.goal==null?null:clamp(v.goal,0,100),at,mig:cur!=null&&!at&&(fromOld||!!v.mig)}]})))};
  const MO0=S.money&&typeof S.money==='object'?S.money:{},amt=v=>v===''||v==null||!(+v>=0&&+v<=1e7)?null:Math.round(+v*100)/100;
- S.money={pin:/^[0-9a-f]{64}$/.test(MO0.pin||'')?MO0.pin:'',salt:typeof MO0.salt==='string'?MO0.salt.slice(0,64):'',
-  rows:arr(MO0.rows).filter(r=>isDay(r.d)&&r.d>=M_FIRST&&r.d<=M_LAST&&String(r.name??'').trim()).map(r=>({id:String(r.id||uid()),d:r.d,name:String(r.name).slice(0,80),gain:amt(r.gain),loss:amt(r.loss),deb:!!r.deb,ts:+r.ts||Date.now()})).filter(r=>r.gain!=null||r.loss!=null)};
+ S.money={pin:/^[0-9a-f]{64}$/.test(MO0.pin||'')?MO0.pin:'',salt:typeof MO0.salt==='string'?MO0.salt.slice(0,64):'',grace:!!MO0.grace,bio:typeof MO0.bio==='string'&&/^[A-Za-z0-9_-]{8,400}$/.test(MO0.bio)?MO0.bio:'',
+  rows:arr(MO0.rows).filter(r=>isDay(r.d)&&r.d>=M_FIRST&&r.d<=M_LAST&&String(r.name??'').trim()).map(r=>({id:String(r.id||uid()),d:r.d,name:String(r.name).slice(0,80),gain:amt(r.gain),loss:amt(r.loss),deb:!!r.deb,rec:typeof r.rec==='string'&&r.rec?r.rec.slice(0,40):null,ts:+r.ts||Date.now()})).filter(r=>r.gain!=null||r.loss!=null)};
  if(!S.prefs||typeof S.prefs!=='object')S.prefs={name:''};S.prefs.lastBackup=+S.prefs.lastBackup||0;S.prefs.lastNudge=+S.prefs.lastNudge||0;
 }
 const timers={},busy={},again={};
@@ -1147,7 +1150,9 @@ function focusRows(){if(ratedN()<5)return'';const L=LIFE.flatMap(p=>p.factors.ma
 // The code is a curtain against a glance at the phone: rows are stored as plain data (local, synced, in backups)
 const M_FIRST='2026-12-01',M_LAST='2027-11-30',MONTHS_FR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const M_LIST=Array.from({length:12},(_,k)=>{const d=new Date(2026,11+k,1);return d.getFullYear()+'-'+two(d.getMonth()+1)});
-let moneyOpen=false,mMonth=null,pinSt=null,mLast=null;
+let moneyOpen=false,mMonth=null,pinSt=null,mLast=null,mNote='',mUndo=null,mLeft=0,bioOk=false;
+// the account is open here and now (not in its 5-minute grace while away)
+const mHere=()=>moneyOpen&&!mLeft&&tab==='life';
 const mCur=()=>{if(!mMonth){const t=today().slice(0,7);mMonth=t<M_LIST[0]?M_LIST[0]:t>M_LIST[11]?M_LIST[11]:t}return mMonth};
 const mLabel=ym=>{const [y,m]=ym.split('-');return MONTHS_FR[+m-1]+' '+y};
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
@@ -1167,9 +1172,11 @@ function moneyBlock(){
   <div class="group mstats" aria-label="${esc(cap(mLabel(ym)))}"><div><span>Gains du mois</span><b>${eur(g)} €</b></div><div><span>Pertes du mois</span><b>${eur(l)} €</b></div><div><span>Solde du mois</span><b>${sEur(g-l)}</b></div></div>
   <div class="madd"><button class="btn" data-act="madd">Nouvelle opération</button></div>
   <div class="group mtab">${rows.length?'<div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Date</span><span>Nom</span><span>Gain</span><span>Perte</span></div><span>Débité</span></div>':''}
-  ${rows.map(r=>{const d=new Date(r.d+'T12:00'),dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}. Modifier"><span>${two(d.getDate())}</span><span class="mn" dir="auto">${esc(r.name)}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button><button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button></div>`}).join('')}
+  ${rows.map(r=>{const d=new Date(r.d+'T12:00'),dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}${r.rec?', habituelle':''}. Modifier"><span>${two(d.getDate())}</span><span class="mn" dir="auto">${esc(r.name)}${r.rec?`<i class="mrec" aria-hidden="true">${ic('rep')}</i>`:''}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button><button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button></div>`}).join('')}
   ${rows.length?'':`<div class="empty"><b>Aucune opération en ${esc(MONTHS_FR[+ym.slice(5)-1])}</b>Touche « Nouvelle opération » pour noter une dépense ou une rentrée.</div>`}</div>
-  <div class="mfoot"><button class="lnk" data-act="mpin">Changer le code</button></div>`}
+  <div class="group mset"><label class="cell"><span class="main">Rester ouvert 5 min<small>Quand tu passes sur une autre appli ou un autre onglet</small></span><input type="checkbox" class="switch" role="switch" data-mgrace ${S.money.grace?'checked':''}></label>
+   ${bioOk?`<label class="cell"><span class="main">Empreinte<small>Proposée avant le code</small></span><input type="checkbox" class="switch" role="switch" data-mbio ${S.money.bio?'checked':''}></label>`:''}
+   <button class="cell more" data-act="mpin">Changer le code</button></div>`}
 // ---- code ----
 async function pinHash(pin,salt){const t=salt+':'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
  catch(e){let h=[0x811c9dc5,0x01000193,0x9e3779b9,0x85ebca6b,0xc2b2ae35,0x27d4eb2f,0x165667b1,0xd3a2646c];for(let r=0;r<64;r++)for(let i=0;i<t.length;i++)h=h.map((x,j)=>Math.imul(x^t.charCodeAt(i)^(r+j),16777619)>>>0);return h.map(x=>x.toString(16).padStart(8,'0')).join('')}}
@@ -1179,7 +1186,7 @@ function pinBody(){const st=pinSt;
  return `<div class="pin"><p class="pin-t" id="pinT">${PIN_T[st.mode]}</p>
   <div class="pin-dots ${st.err?'err':''}" role="img" aria-label="${st.buf.length} chiffre${st.buf.length>1?'s':''} sur 6">${Array.from({length:6},(_,i)=>`<i class="${i<st.buf.length?'on':''}"></i>`).join('')}</div>
   <p class="pin-msg" role="alert">${esc(st.msg||'')}</p>
-  <div class="pin-pad" role="group" aria-labelledby="pinT">${['1','2','3','4','5','6','7','8','9','','0','b'].map(v=>v===''?'<span></span>':v==='b'?`<button type="button" data-pin="b" aria-label="Effacer">${ic('del')}</button>`:`<button type="button" data-pin="${v}">${v}</button>`).join('')}</div>
+  <div class="pin-pad" role="group" aria-labelledby="pinT">${['1','2','3','4','5','6','7','8','9',st.mode==='enter'&&S.money.bio&&bioOk?'f':'','0','b'].map(v=>v===''?'<span></span>':v==='f'?`<button type="button" data-pin="f" aria-label="Utiliser l'empreinte">${ic('finger')}</button>`:v==='b'?`<button type="button" data-pin="b" aria-label="Effacer">${ic('del')}</button>`:`<button type="button" data-pin="${v}">${v}</button>`).join('')}</div>
   <div class="mfoot" ${st.mode==='enter'?'':'hidden'}><button class="lnk" data-act="mforgot">Code oublié ?</button></div></div>`}
 // typing only touches the dots and the message, so the pressed key keeps its focus and state
 function pinRender(){const root=$('.sheet .pin'),st=pinSt;if(!root||!st)return;
@@ -1190,31 +1197,52 @@ function pinRender(){const root=$('.sheet .pin'),st=pinSt;if(!root||!st)return;
  const m=root.querySelector('.pin-msg');if(m.textContent!==(st.msg||''))m.textContent=st.msg||'';root.querySelector('.mfoot').hidden=st.mode!=='enter'}
 function pinSheet(mode){pinSt={mode,buf:'',msg:'',first:'',err:false};
  openSheet({title:'Compte',body:`<div>${pinBody()}</div>`,focus:false,cancel:()=>{},commit:()=>false})}
+function mOpened(){moneyOpen=true;mLeft=0;pinSt=null;closeSheet(false);render();setTimeout(()=>document.querySelector('.mmonth')?.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}),60)}
+// fingerprint through the platform authenticator (WebAuthn). Like the code, a curtain: nothing is encrypted with it
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-t.length%4)%4)),c=>c.charCodeAt(0));
+try{if(window.PublicKeyCredential&&isSecureContext)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{bioOk=!!v;if(bioOk&&mHere())render()}).catch(()=>{})}catch(e){}
+async function bioOn(t){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Suivi de vie'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'compte',displayName:'Compte'},
+  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+ S.money.bio=b64u(c.rawId);save('money');toast('Empreinte activée : elle sera proposée à l\'ouverture')}catch(e){t.checked=false;toast('Empreinte non enregistrée. Le code reste utilisable.')}}
+function bioTry(){if(!S.money.bio||!bioOk||!pinSt||pinSt.mode!=='enter')return;
+ navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(S.money.bio),transports:['internal']}],userVerification:'required',timeout:60000}})
+  .then(c=>{if(c&&pinSt&&$('.sheet .pin'))mOpened()}).catch(()=>{})}
 async function pinDone(){const st=pinSt,v=st.buf;
  if(st.mode==='enter'||st.mode==='old'){const ok=(await pinHash(v,S.money.salt))===S.money.pin;
   if(ok){if(st.mode==='old'){Object.assign(st,{mode:'new1',buf:'',msg:'',err:false});pinRender();return}
-   moneyOpen=true;pinSt=null;closeSheet(false);render();setTimeout(()=>document.querySelector('.mmonth')?.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}),60);return}
+   mOpened();return}
   Object.assign(st,{buf:'',err:true,msg:'Code incorrect'});pinRender();return}
  if(st.mode==='new1'){Object.assign(st,{mode:'new2',first:v,buf:'',msg:'',err:false});pinRender();return}
  if(v!==st.first){Object.assign(st,{mode:'new1',buf:'',first:'',err:true,msg:'Les deux codes diffèrent. Recommence.'});pinRender();return}
  const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');S.money.salt=salt;S.money.pin=await pinHash(v,salt);save('money');
  const had=moneyOpen;moneyOpen=true;pinSt=null;closeSheet(false);render();toast(had?'Code changé':'Code créé. Il sera demandé à chaque ouverture du compte.')}
-function pinKey(k){const st=pinSt;if(!st||st.mode==='forgot'||st.busy)return;if(k==='b')st.buf=st.buf.slice(0,-1);else if(st.buf.length<6)st.buf+=k;st.err=false;st.msg='';pinRender();if(st.buf.length===6){st.busy=true;setTimeout(()=>{st.busy=false;pinDone()},120)}}
+function pinKey(k){const st=pinSt;if(k==='f'){bioTry();return}if(!st||st.mode==='forgot'||st.busy)return;if(k==='b')st.buf=st.buf.slice(0,-1);else if(st.buf.length<6)st.buf+=k;st.err=false;st.msg='';pinRender();if(st.buf.length===6){st.busy=true;setTimeout(()=>{st.busy=false;pinDone()},120)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(b)pinKey(b.dataset.pin)});
 document.addEventListener('keydown',e=>{if(!pinSt||!$('.sheet .pin'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('b')}});
 // leaving Vie or the app locks the account again
-function moneyLock(){if(!moneyOpen)return;moneyOpen=false;if(sheet&&$('.sheet [data-mform]'))closeSheet(true);render()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)moneyLock()});
+const GRACE=5*60000;
+function moneyAway(){if(!moneyOpen)return;if(S.money.grace){if(!mLeft)mLeft=Date.now()}else moneyLock()}
+function moneyBack(){if(!moneyOpen||!mLeft)return;if(Date.now()-mLeft>GRACE)moneyLock();else if(!document.hidden&&tab==='life')mLeft=0}
+function moneyLock(){mLeft=0;if(!moneyOpen)return;moneyOpen=false;if(sheet&&$('.sheet [data-mform]'))closeSheet(true);render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)moneyAway();else moneyBack()});
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-mgrace]')){S.money.grace=t.checked;save('money');toast(t.checked?'Le compte reste ouvert 5 min quand tu le quittes':'Le compte se verrouille dès que tu le quittes')}
+ else if(t.matches('[data-mbio]')){if(t.checked)bioOn(t);else{S.money.bio='';save('money');toast('Empreinte désactivée')}}});
 // ---- one row ----
 // next month, same day (clamped to the month's length); null past November 2027
-function mNext(d){const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m,1),last=new Date(y,m+1,0).getDate(),n=t.getFullYear()+'-'+two(t.getMonth()+1)+'-'+two(Math.min(dd,last));return n<=M_LAST?n:null}
+function mAdd(d,k){const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+k,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),n=t.getFullYear()+'-'+two(t.getMonth()+1)+'-'+two(Math.min(dd,last));return n<=M_LAST?n:null}
+const mNext=d=>mAdd(d,1);
+// a habitual row is copied into every later month (same day, kept within the month), not ticked
+function mSpread(r){let k=1,d,n=0;while((d=mAdd(r.d,k++))){S.money.rows.push({id:uid(),d,name:r.name,gain:r.gain,loss:r.loss,deb:false,rec:r.rec,ts:Date.now()});n++}return n?`Reportée sur ${n} mois suivant${n>1?'s':''}`:''}
+const mLater=r=>S.money.rows.filter(x=>x!==r&&x.rec===r.rec&&x.d>r.d);
 function mFormBody(r,pre=''){const ym=mCur(),t=today(),d=r?r.d:(t.startsWith(ym)?t:ym+'-01');
- const n=r?(r.gain||0)-(r.loss||0):0,kind=n>0?'gain':'loss',amt=Math.abs(n),nx=r&&mNext(r.d);segPrev.mk=kind==='gain'?1:0;
+ const n=r?(r.gain||0)-(r.loss||0):0,kind=n>0?'gain':'loss',amt=Math.abs(n),nx=r&&!r.rec&&mNext(r.d);segPrev.mk=kind==='gain'?1:0;
  return `<div data-mform="${r?esc(r.id):''}" data-kind="${kind}">${seg('mk',[['loss','Dépense'],['gain','Rentrée']],kind,'data-mk')}
   <div class="group" style="margin-top:var(--sp-3)"><label class="cell runf"><span class="main">Montant</span><input id="mA" inputmode="decimal" maxlength="12" placeholder="0,00" autocomplete="off" value="${amt?eur(amt):''}" aria-describedby="mAErr"><span class="u">€</span></label><p class="ferr cellerr" id="mAErr" hidden></p>
   <label class="cell runf mname"><span class="main">Nom</span><input id="mN" maxlength="80" dir="auto" autocomplete="off" enterkeyhint="done" placeholder="Loyer, salaire…" value="${esc(r?r.name:pre)}" aria-describedby="mNErr"></label><p class="ferr cellerr" id="mNErr" hidden></p>
   <label class="cell runf"><span class="main">Date</span><input type="date" id="mD" value="${d}" min="${M_FIRST}" max="${M_LAST}" aria-describedby="mDErr"></label><p class="ferr cellerr" id="mDErr" hidden></p>
-  <label class="cell"><span class="main">Débité<small>Passé sur le compte</small></span><input type="checkbox" class="switch" role="switch" id="mB" ${r&&r.deb?'checked':''}></label></div>
+  <label class="cell"><span class="main">Débité<small>Passé sur le compte</small></span><input type="checkbox" class="switch" role="switch" id="mB" ${r&&r.deb?'checked':''}></label>
+  <label class="cell"><span class="main">Habituelle<small>Reportée chaque mois jusqu'en novembre 2027</small></span><input type="checkbox" class="switch" role="switch" id="mR" ${r&&r.rec?'checked':''}></label></div>
   <p class="ftr">Les dates vont de décembre 2026 à novembre 2027.</p>
   <div class="sfoot"><button class="btn" data-act="msave">Enregistrer</button></div>
   ${r?`<div class="group" style="margin-top:var(--sp-6)">${nx?`<button class="cell more" data-act="mcopy">Copier en ${esc(mLabel(nx.slice(0,7)))}</button>`:''}<button class="cell danger" data-act="mdel">Supprimer l'opération</button></div>`:''}</div>`}
@@ -1223,7 +1251,7 @@ function mRowSheet(id){const r=id?S.money.rows.find(x=>x.id===id):null;if(id&&!r
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]'),f=b&&b.closest('[data-mform]');if(!f)return;const k=b.dataset.mk,sg=b.closest('.seg');f.dataset.kind=k;sg.dataset.to=segPrev.mk=k==='gain'?1:0;
  sg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});segGo(sg);$('#mA')?.focus({preventScroll:true})});
 function mRead(show){const f=$('.sheet [data-mform]'),di=$('#mD'),ni=$('#mN'),ai=$('#mA');if(!f||!ai)return null;const a=amtVal(ai.value),k=f.dataset.kind;
- const o={d:di.value,name:ni.value.trim(),gain:k==='gain'?a:null,loss:k==='gain'?null:a,deb:$('#mB').checked};
+ const o={d:di.value,name:ni.value.trim(),gain:k==='gain'?a:null,loss:k==='gain'?null:a,deb:$('#mB').checked,rec:!!$('#mR')?.checked};
  const dOk=isDay(o.d)&&o.d>=M_FIRST&&o.d<=M_LAST,aOk=a>0;
  if(show){fieldErr(ai,aOk?'':Number.isNaN(a)?'Montant en euros, par exemple 1250 ou 12,50.':'Indique le montant.');fieldErr(ni,o.name?'':'Donne un nom à l\'opération.');
   fieldErr(di,dOk?'':'Choisis une date entre le 1er décembre 2026 et le 30 novembre 2027.')}
@@ -1232,10 +1260,17 @@ function mRead(show){const f=$('.sheet [data-mform]'),di=$('#mD'),ni=$('#mN'),ai
 const mShow=()=>requestAnimationFrame(()=>{const e=mLast&&$(`[data-act=medit][data-id="${CSS.escape(mLast)}"]`);if(e)e.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})});
 function mCommit(show){const f=$('.sheet [data-mform]');if(!f)return false;const id=f.dataset.mform,o=mRead(show);if(!o)return false;
  if(!o.ok){if(!show&&o.touched)toast(id?'Opération non modifiée : un champ est incomplet':'Opération non ajoutée : un champ est incomplet');return false}
- const v={d:o.d,name:o.name.slice(0,80),gain:o.gain||null,loss:o.loss||null,deb:o.deb};
- if(id){const r=S.money.rows.find(x=>x.id===id);if(!r)return false;mLast=id;if(JSON.stringify({d:r.d,name:r.name,gain:r.gain,loss:r.loss,deb:r.deb})===JSON.stringify(v))return false;Object.assign(r,v)}
- else{mLast=uid();S.money.rows.push({id:mLast,...v,ts:Date.now()})}
- mMonth=o.d.slice(0,7);save('money');return true}
+ const v={d:o.d,name:o.name.slice(0,80),gain:o.gain||null,loss:o.loss||null,deb:o.deb},before=JSON.stringify(S.money.rows);mNote='';mUndo=null;
+ if(id){const r=S.money.rows.find(x=>x.id===id);if(!r)return false;mLast=id;
+  if(JSON.stringify({d:r.d,name:r.name,gain:r.gain,loss:r.loss,deb:r.deb,rec:!!r.rec})===JSON.stringify({...v,rec:o.rec}))return false;
+  const was=!!r.rec;Object.assign(r,v);
+  if(was&&o.rec){const up=mLater(r).filter(x=>!x.deb);up.forEach(x=>Object.assign(x,{name:v.name,gain:v.gain,loss:v.loss}));if(up.length)mNote=`Mise à jour sur ${up.length} mois suivant${up.length>1?'s':''}`}
+  else if(was){const later=mLater(r),gone=later.filter(x=>!x.deb);S.money.rows=S.money.rows.filter(x=>!gone.includes(x));later.forEach(x=>{x.rec=null});r.rec=null;if(gone.length)mNote=`Retirée de ${gone.length} mois suivant${gone.length>1?'s':''}`}
+  else if(o.rec){r.rec=uid();mNote=mSpread(r)}}
+ else{mLast=uid();const r={id:mLast,...v,rec:o.rec?uid():null,ts:Date.now()};S.money.rows.push(r);if(r.rec)mNote=mSpread(r)}
+ mMonth=o.d.slice(0,7);save('money');
+ if(mNote){mUndo=()=>{S.money.rows=JSON.parse(before);save('money');render()};if(!show)toast(mNote,mUndo)}
+ return true}
 function vLife(){const intro=introRing;introRing=false;const n=ratedN(),lr=lastRated(),todo=n<NF||migN();
  return largeTitle('Roue de la vie')+
  (todo?`<div class="lifecta"><button class="btn" data-act="lifeguide">${n<NF?(n?'Terminer mon évaluation':`Évaluer mes ${NF} facteurs`):'Confirmer les valeurs reprises'}</button>
@@ -1339,7 +1374,7 @@ function render(){shownDay=today();
  dayJustClosed=tab==='todos'&&wasComplete===false&&prevComplete===true;if(dayJustClosed)tick([10,70,22]);
  justDone=null;
 }
-function go(t){if(t===tab){window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return}tab=t;moneyOpen=false;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function go(t){if(t===tab){window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return}if(t!=='life')moneyAway();tab=t;if(t==='life')moneyBack();try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function onScroll(){$('#navbar').classList.toggle('show',window.scrollY>48)}
 addEventListener('scroll',onScroll,{passive:true});
 
@@ -1405,7 +1440,7 @@ function qChips(){const r=quick.rep,d=r?'':quick.due,pick=d&&d!==today()&&d!==pl
   `<span class="chip ${pick?'on':''}">${pick?esc(chipDate(d)):'Date…'}<input type="date" id="qDue" aria-label="Choisir une date" value="${esc(pick?d:'')}"></span>`+
   repChip(r,'data-qrep="1"')+`<button type="button" class="chip ${!r&&!d?'on':''}" data-qdue="" aria-pressed="${!r&&!d}">Sans date</button></div><div class="crow" role="group" aria-label="Options">`+timeChip(quick.time,'qTime','q')+
   (r?'':`<button type="button" class="chip ${quick.prio==='h'?'on':''}" data-qprio="1" aria-pressed="${quick.prio==='h'}">! Prioritaire</button>`)+`</div>`+moChips(quick.time,quick.mo,'data-qmo')}
-const QK=()=>[['task','Tâche'],['note','Idée']].concat(moneyOpen?[['money','Opération']]:[]),QT=k=>k==='task'?'Nouvelle tâche':k==='money'?'Nouvelle opération':'Nouvelle idée';
+const QK=()=>[['task','Tâche'],['note','Idée']].concat(mHere()?[['money','Opération']]:[]),QT=k=>k==='task'?'Nouvelle tâche':k==='money'?'Nouvelle opération':'Nouvelle idée';
 function quickBody(text=''){const t=quick.kind==='task';
  if(quick.kind==='money')return `<div style="margin-bottom:var(--sp-3)">${seg('qk',QK(),'money','data-qk')}</div>${mFormBody(null,text)}`;
  return `<div style="margin-bottom:var(--sp-3)">${seg('qk',QK(),quick.kind,'data-qk')}</div>
@@ -1418,8 +1453,8 @@ const readQuick=()=>({kind:quick.kind,due:quick.due,prio:quick.prio,time:quick.t
 function commitQuick(){if(quick.kind==='money')return mCommit(false);const d=readQuick();if(d.text){setDraft(d);toast('Brouillon gardé pour le prochain +')}return false}
 function cancelQuick(){if(quick.kind==='money')return;const d=readQuick();setDraft(null);if(d.text)toast('Brouillon effacé',()=>setDraft(d),'Rétablir')}
 function quickSheet(kind,daily,pre=''){if(tp&&tp.w!=='d')tp=null;let last='task';try{last=localStorage.getItem('sdv-lastquick')||'task'}catch(e){}
- const d=!kind&&!moneyOpen&&qDraft;
- quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep,mo:MOS.includes(d.mo)?d.mo:''}:{kind:kind||(moneyOpen?'money':tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:tab==='todos'?today():'',prio:'m',time:'',rep:!!daily,mo:''};
+ const d=!kind&&!mHere()&&qDraft;
+ quick=d?{kind:d.kind==='note'?'note':'task',due:isDay(d.due)?d.due:'',prio:d.prio==='h'?'h':'m',time:isTime(d.time)?d.time:'',rep:!!d.rep,mo:MOS.includes(d.mo)?d.mo:''}:{kind:kind||(mHere()?'money':tab==='notes'?'note':tab==='todos'?'task':(last==='note'?'note':'task')),due:tab==='todos'?today():'',prio:'m',time:'',rep:!!daily,mo:''};
  openSheet({title:QT(quick.kind),body:quickBody(d?d.text:pre),commit:commitQuick,cancel:cancelQuick});
  const q=$('#qIn');if(q&&(d||pre)){setTimeout(()=>{q.style.height='auto';q.style.height=q.scrollHeight+'px';q.setSelectionRange(q.value.length,q.value.length)},270)}}
 function quickSwitch(kind){if(!sheet||quick.kind===kind)return;const text=($('#qIn')||$('#mN'))?.value||'';quick.kind=kind;if(kind!=='money')try{localStorage.setItem('sdv-lastquick',kind)}catch(e){}
@@ -1656,7 +1691,7 @@ document.addEventListener('click',ev=>{
  else if(act==='sessdone'){const inSheet=!!sheet;if(inSheet)closeSheet(false);sessToggle(+a.dataset.i,inSheet,!inSheet&&tab==='sport'&&!!a.closest('.sessact.anchored'))}
  else if(act==='editday')dayEditor(+a.dataset.i);
  else if(act==='rest')restStart(a.dataset.n,+a.dataset.s);
- else if(act==='munlock')pinSheet(S.money.pin?'enter':'new1');
+ else if(act==='munlock'){pinSheet(S.money.pin?'enter':'new1');bioTry()}
  else if(act==='mlock'){moneyLock();$('[data-act=munlock]')?.focus({preventScroll:true})}
  else if(act==='mpin')pinSheet('old');
  else if(act==='mforgot'){pinSt.mode='forgot';pinRender()}
@@ -1664,7 +1699,7 @@ document.addEventListener('click',ev=>{
  else if(act==='mmonth'){const k=M_LIST.indexOf(mCur())+ +a.dataset.d;if(k>=0&&k<12){mMonth=M_LIST[k];render();$(`.mnav.${+a.dataset.d<0?'prev':'next'}`)?.focus({preventScroll:true})}}
  else if(act==='madd')mRowSheet(null);
  else if(act==='medit')mRowSheet(a.dataset.id);
- else if(act==='msave'){if(!mRead(true).ok){$('.sheet [aria-invalid="true"]')?.focus();return}sheet.settled=true;const ch=mCommit(true);closeSheet(false);if(ch){render();mShow();toast('Opération enregistrée')}}
+ else if(act==='msave'){if(!mRead(true).ok){$('.sheet [aria-invalid="true"]')?.focus();return}sheet.settled=true;const ch=mCommit(true);closeSheet(false);if(ch){render();mShow();toast(mNote||'Opération enregistrée',mNote?mUndo:null)}}
  else if(act==='mcopy'){if(!mRead(true).ok){$('.sheet [aria-invalid="true"]')?.focus();return}sheet.settled=true;const ch=mCommit(true),r=S.money.rows.find(x=>x.id===mLast),nd=r&&mNext(r.d);closeSheet(false);if(!nd){if(ch)render();return}
   const c={id:uid(),d:nd,name:r.name,gain:r.gain,loss:r.loss,deb:false,ts:Date.now()};S.money.rows.push(c);save('money');render();
   toast(`Copiée en ${mLabel(nd.slice(0,7))}`,()=>{const i=S.money.rows.findIndex(x=>x.id===c.id);if(i>=0){S.money.rows.splice(i,1);save('money');render()}})}
