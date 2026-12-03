@@ -243,6 +243,12 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Header button:** 48px white circle; an orange badge when offline.
 - **Wheel:** one thick ring per pillar, laid on a 14 % tint track of its own colour, rounded ends, 2px gaps. A provisional pillar ends on a white dot. The centre holds the score in big bold Outfit (or « 3/9 évalués » until every factor is rated).
 - **Pillar rows:** name and status, then the percentage in a pill of the pillar colour. The pill is outlined while provisional and grey fill when not rated.
+- **Account table** (`.mtab`): the last card of Vie. While locked it is a single row with a lock icon in a fill circle. Unlocked, it shows:
+  - the month between two 44px fill circles;
+  - three totals on a fill band (two rows below 375px), then the cumulative line;
+  - the table itself, as a CSS subgrid: day, name, gain, loss, and a 26px checkbox for « Débité ». The columns size to their content, so the header always lines up. Below 375px the date drops the month, since the navigation already shows it.
+  - Names are hyphenated in French and never cut mid-word. The whole row opens the edit sheet.
+- **Code pad** (`.pin`): six 12px dots, then a 3×4 grid of 72px fill circles. A wrong code shakes the dots (no shake under reduced motion) and says « Code incorrect ». Five misses lock the pad for 30 s.
 
 ## Do's and Don'ts
 

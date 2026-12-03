@@ -578,6 +578,58 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .nums.n4 label:nth-child(n+3){border-top:1px solid var(--separator)}
 @media (min-width:430px){.nums.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.nums.n4 label:nth-child(n){border-left:1px solid var(--separator);border-top:0}.nums.n4 label:first-child{border-left:0}}
 @media (prefers-reduced-motion:reduce){.dragging>.sw,.rb-p{transition:none}}
+/* Compte */
+.mlock .lockic{width:36px;height:36px;flex:none;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.lockic svg,.mlock svg:not(.chev){width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mmonth{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin:0 var(--sp-2) var(--sp-3)}
+.mmonth b{font-size:var(--fs-title-3);font-weight:var(--fw-semibold);text-align:center;flex:1}
+.mnav{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text)}
+.mnav .chev{width:8px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mnav.prev .chev{transform:scaleX(-1)}
+.mnav:disabled{opacity:.35}
+.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--fill)}
+.mstats div{display:grid;gap:2px;padding:var(--sp-3);min-width:0}
+.mstats div+div{border-left:1px solid var(--separator)}
+.mstats span{font-size:var(--fs-caption-1);color:var(--text-secondary);letter-spacing:var(--track-small)}
+.mstats b{font-size:var(--fs-subhead);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcum{margin:var(--sp-2) var(--sp-4) var(--sp-4)!important}
+.mcum b{color:var(--text);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 56px;column-gap:var(--sp-3)}
+.mtab>.empty{grid-column:1/-1}
+.mrow{position:relative;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px}
+.mrow+.mrow::before,.mrow+.empty::before{content:"";position:absolute;top:0;left:var(--sp-3);right:var(--sp-3);height:1px;background:var(--separator)}
+.mcells{grid-column:1/5;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);text-align:left;color:var(--text);font-size:var(--fs-subhead);font-variant-numeric:tabular-nums}
+.mcells span:nth-child(3),.mcells span:nth-child(4){text-align:right}
+.mcells .mn{font-size:var(--fs-body);overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:8 4 4;line-height:var(--lh-subhead);min-width:0}
+.mcells span:nth-child(3),.mcells span:nth-child(4){min-width:3.2em;white-space:nowrap}
+.mmo{font-style:normal}
+.mrow .chk{justify-self:center}
+.mhead{min-height:0}
+.mhead .mcells,.mhead>span{min-height:0;padding-top:var(--sp-2);padding-bottom:var(--sp-1);font-size:var(--fs-caption-1);color:var(--text-secondary);letter-spacing:var(--track-small)}
+.mhead>span{text-align:center;padding-right:0}
+.mtab .empty{position:relative}
+.mfoot{display:flex;justify-content:center;margin-top:var(--sp-3)}
+.mfoot .lnk{min-height:44px;padding:0 var(--sp-3)}
+@media (hover:hover) and (pointer:fine){.mcells:hover{background:var(--surface-hover)}}
+@media (max-width:374px){.mtab{column-gap:var(--sp-2);grid-template-columns:auto minmax(0,1fr) auto auto 48px}.mcells{font-size:var(--fs-footnote)}.mcells .mn{font-size:var(--fs-subhead)}.mmo{display:none}
+ .mstats{grid-template-columns:1fr 1fr}.mstats div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--separator)}}
+.mname input{width:auto;flex:1;min-width:0;text-align:left}
+/* code pad */
+.pin{display:grid;justify-items:center;padding:var(--sp-2) 0 var(--sp-4)}
+.pin-t{font-size:var(--fs-title-3);font-weight:var(--fw-semibold);margin:var(--sp-2) 0 var(--sp-4);text-align:center}
+.pin-dots{display:flex;gap:var(--sp-3)}
+.pin-dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--text);transition:background-color var(--dur-fast) var(--ease-standard)}
+.pin-dots i.on{background:var(--text)}
+.pin-dots.err{animation:pinShake .32s var(--ease-out)}
+.pin-dots.err i{box-shadow:inset 0 0 0 2px var(--danger-text)}
+@keyframes pinShake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.pin-msg{min-height:22px;margin:var(--sp-2) 0 var(--sp-3);font-size:var(--fs-subhead);color:var(--danger-text);text-align:center}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:var(--sp-3) var(--sp-5)}
+.pin-pad button{width:72px;height:72px;border-radius:50%;background:var(--fill);color:var(--text);font-size:var(--fs-title-2);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;transition:background-color var(--dur-fast) var(--ease-standard)}
+.pin-pad button:active{background:var(--fill-strong)}
+.pin-pad button:disabled{opacity:.4}
+.pin .sfoot{width:100%}
+@media (prefers-reduced-motion:reduce){.pin-dots.err{animation:none}}
 </style>
 </head>
 <body>
@@ -605,7 +657,7 @@ const P={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
- play:'<path d="M7 5v14l12-7z"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
+ play:'<path d="M7 5v14l12-7z"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
  pin:'<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  chev:'<path d="M1.5 1.5L6.5 6.5L1.5 11.5"/>',
@@ -647,6 +699,7 @@ const DEF={
  sport:{days:DAYS.map(()=>({title:'',items:[]})),done:{}},
  life:{f:Object.fromEntries(LIFE.flatMap(p=>p.factors.map(([id])=>[id,{cur:null,goal:null,at:0}])))},
  notes:{items:[]},
+ money:{pin:'',salt:'',rows:[]},
  prefs:{name:''}
 };
 const S=JSON.parse(JSON.stringify(DEF));
@@ -694,6 +747,9 @@ function sanitize(){
   const at=+v.at||0;let cur=v.cur==null||v.cur===''?null:clamp(v.cur,0,100);
   if(!at&&cur===50&&(v.goal==null||+v.goal===50))cur=null; // the old 50/50 default was never a real rating
   return[id,{cur,goal:v.goal==null?null:clamp(v.goal,0,100),at,mig:cur!=null&&!at&&(fromOld||!!v.mig)}]})))};
+ const MO0=S.money&&typeof S.money==='object'?S.money:{},amt=v=>v===''||v==null||!(+v>=0&&+v<=1e7)?null:Math.round(+v*100)/100;
+ S.money={pin:/^[0-9a-f]{64}$/.test(MO0.pin||'')?MO0.pin:'',salt:typeof MO0.salt==='string'?MO0.salt.slice(0,64):'',
+  rows:arr(MO0.rows).filter(r=>isDay(r.d)&&r.d>=M_FIRST&&r.d<=M_LAST&&String(r.name??'').trim()).map(r=>({id:String(r.id||uid()),d:r.d,name:String(r.name).slice(0,80),gain:amt(r.gain),loss:amt(r.loss),deb:!!r.deb,ts:+r.ts||Date.now()})).filter(r=>r.gain!=null||r.loss!=null)};
  if(!S.prefs||typeof S.prefs!=='object')S.prefs={name:''};S.prefs.lastBackup=+S.prefs.lastBackup||0;S.prefs.lastNudge=+S.prefs.lastNudge||0;
 }
 const timers={},busy={},again={};
@@ -709,7 +765,7 @@ function setSync(ok){online=ok;const el=$('#cloud');if(el)el.outerHTML=cloudBtn(
 // Without the claude.ai runtime (installed PWA), data lives on this phone only: that is a normal state, not an error.
 const isLocal=()=>!(window.claude&&window.claude.use);
 const DAY=864e5,ago=ts=>{const d=Math.floor((Date.now()-ts)/DAY);return d<=0?"aujourd'hui":d===1?'hier':`il y a ${d} jours`};
-const hasData=()=>S.todos.items.length+S.notes.items.length>0||(!!S.sport.plan||S.sport.days.some(d=>d.title))||Object.values(S.life.f).some(f=>f.cur!=null);
+const hasData=()=>S.todos.items.length+S.notes.items.length>0||(!!S.sport.plan||S.sport.days.some(d=>d.title))||Object.values(S.life.f).some(f=>f.cur!=null)||S.money.rows.length>0;
 const backupDue=()=>isLocal()&&hasData()&&Date.now()-(+S.prefs.lastBackup||0)>7*DAY;
 let persisted=false;
 function cloudBtn(){const st=online?'cloud':isLocal()?'local':'off';
@@ -720,7 +776,7 @@ function dataSheet(){const lb=+S.prefs.lastBackup||0;
  const head=online?['Synchronisées avec ton compte','Une copie reste aussi sur ce téléphone.']:isLocal()?['Enregistrées sur ce téléphone',persisted?'Protégées contre l\'effacement automatique du navigateur.':'Le navigateur peut les effacer s\'il manque de place : garde une sauvegarde.']:['Synchronisation impossible','Tout reste enregistré sur ce téléphone.'];
  openSheet({title:'Tes données',left:'Fermer',body:`<div class="group"><div class="cell"><span class="main">${head[0]}<small>${head[1]}</small></span></div>${!online&&!isLocal()?'<button class="cell more" data-act="retrysync">Réessayer la synchronisation</button>':''}</div>
   <div style="margin-top:var(--sp-5)"><button class="btn" data-act="export">Exporter une sauvegarde</button></div>
-  <p class="ftr">${lb?`Dernière sauvegarde : ${ago(lb)}.`:'Aucune sauvegarde pour l\'instant.'} Le fichier contient tes tâches, ton programme, ta roue et tes idées : garde-le dans Drive ou envoie-le-toi par mail.</p>
+  <p class="ftr">${lb?`Dernière sauvegarde : ${ago(lb)}.`:'Aucune sauvegarde pour l\'instant.'} Le fichier contient tes tâches, ton programme, ta roue, tes idées et ton compte : garde-le dans Drive ou envoie-le-toi par mail.</p>
   <div class="group" style="margin-top:var(--sp-5)"><label class="cell tap more">Restaurer une sauvegarde…<input type="file" id="restoreIn" accept="application/json,.json" hidden></label></div>
   <p class="ftr">Remplace les données de l'app par celles du fichier. Tu pourras annuler.</p>`})}
 async function exportData(){const d=new Date(),name=`suivi-de-vie-${ymd(d)}.json`;
@@ -1077,13 +1133,93 @@ function legendRows(){return LIFE.map(p=>{const c=avg(p,'cur'),k=p.factors.filte
  return `<button class="cell tap rl" data-act="pillar" data-id="${p.id}" aria-label="${esc(p.name)} : ${c==null?'pas encore évalué':c+' %'}${sub&&k?', '+sub:''}. Évaluer"><span class="main">${esc(p.name)}${sub?`<small>${sub}</small>`:''}</span><span class="pct ${c==null?'none':part?'prov':''}" style="--pc:${p.col}" aria-hidden="true">${c==null?'—':c+' %'}</span>${chev}</button>`}).join('')}
 function focusRows(){if(ratedN()<5)return'';const L=LIFE.flatMap(p=>p.factors.map(([id,name])=>({id,name,p,cur:S.life.f[id].cur}))).filter(x=>x.cur!=null&&x.cur<100).sort((a,b)=>a.cur-b.cur).slice(0,3);
  return L.length?`<div class="hdr" role="heading" aria-level="2">À travailler</div><div class="group">${L.map(x=>`<button class="cell tap rf" data-act="pillar" data-id="${x.p.id}" aria-label="${esc(x.name)}, ${esc(x.p.short)} : ${x.cur} %. Évaluer"><span class="dot" style="background:${x.p.col}" aria-hidden="true">${LIFE.indexOf(x.p)+1}</span><span class="main">${esc(x.name)}<small>${esc(x.p.short)}</small></span><span class="trail">${x.cur} %</span>${chev}</button>`).join('')}</div><p class="ftr">${L.length>1?`Tes ${L.length===3?'trois':'deux'} facteurs les plus bas.`:'Le seul facteur sous 100 %.'}</p>`:''}
+// ---------- Compte: money in and out, December 2026 to November 2027, behind a 6-digit code ----------
+// The code is a curtain against a glance at the phone: rows are stored as plain data (local, synced, in backups)
+const M_FIRST='2026-12-01',M_LAST='2027-11-30',MONTHS_FR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const M_LIST=Array.from({length:12},(_,k)=>{const d=new Date(2026,11+k,1);return d.getFullYear()+'-'+two(d.getMonth()+1)});
+let moneyOpen=false,mMonth=null,pinSt=null;
+const mCur=()=>{if(!mMonth){const t=today().slice(0,7);mMonth=t<M_LIST[0]?M_LIST[0]:t>M_LIST[11]?M_LIST[11]:t}return mMonth};
+const mLabel=ym=>{const [y,m]=ym.split('-');return MONTHS_FR[+m-1]+' '+y};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const eur=v=>(Math.round(v*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sEur=v=>(v>0?'+':v<0?'−':'')+eur(Math.abs(v))+' €';
+// '12', '12,5', '1 250,00' → number; '' → null; anything else NaN
+const amtVal=t=>{t=String(t).replace(/[\s  ]/g,'').replace(',','.');if(!t)return null;return /^\d{1,7}(\.\d{1,2})?$/.test(t)?+t:NaN};
+const net=r=>(r.gain||0)-(r.loss||0);
+function moneyBlock(){
+ if(!moneyOpen)return `<div class="hdr" role="heading" aria-level="2">Compte</div><div class="group"><button class="cell tap mlock" data-act="munlock"><span class="lockic" aria-hidden="true">${ic('lock')}</span><span class="main">${S.money.pin?'Déverrouiller':'Créer ton code'}<small>${S.money.pin?'Code à 6 chiffres':'6 chiffres, demandés à chaque ouverture'}</small></span>${chev}</button></div>`;
+ const ym=mCur(),k=M_LIST.indexOf(ym),end=ym+'-31',rows=S.money.rows.filter(r=>r.d.startsWith(ym)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.ts-b.ts);
+ const g=rows.reduce((a,r)=>a+(r.gain||0),0),l=rows.reduce((a,r)=>a+(r.loss||0),0),upto=S.money.rows.filter(r=>r.d<=end),cum=upto.reduce((a,r)=>a+net(r),0),deb=upto.filter(r=>r.deb).reduce((a,r)=>a+net(r),0);
+ const arrow=(dir,on)=>`<button class="mnav ${dir}" data-act="mmonth" data-d="${dir==='prev'?-1:1}" ${on?'':'disabled'} aria-label="${dir==='prev'?'Mois précédent':'Mois suivant'}">${chev}</button>`;
+ return `<div class="hdr"><b role="heading" aria-level="2">Compte</b><button type="button" class="hdrbtn" data-act="mlock">Verrouiller</button></div>
+  <div class="mmonth">${arrow('prev',k>0)}<b aria-live="polite">${cap(mLabel(ym))}</b>${arrow('next',k<11)}</div>
+  <div class="group mstats"><div><span>Gains</span><b>${eur(g)} €</b></div><div><span>Pertes</span><b>${eur(l)} €</b></div><div><span>Solde du mois</span><b>${sEur(g-l)}</b></div></div>
+  <p class="ftr mcum">Solde cumulé fin ${esc(mLabel(ym))} : <b>${sEur(cum)}</b>, dont <b>${sEur(deb)}</b> passés sur le compte.</p>
+  <div class="group mtab"><div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Date</span><span>Nom</span><span>Gain</span><span>Perte</span></div><span>Débité</span></div>
+  ${rows.map(r=>{const d=new Date(r.d+'T12:00'),dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}. Modifier"><span>${two(d.getDate())}<i class="mmo">/${two(d.getMonth()+1)}</i></span><span class="mn" dir="auto">${esc(r.name)}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button><button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button></div>`}).join('')}
+  ${rows.length?'':`<div class="empty"><b>Aucune opération en ${esc(MONTHS_FR[+ym.slice(5)-1])}</b>Ajoute un gain ou une perte avec le bouton ci-dessous.</div>`}</div>
+  <div class="group" style="margin-top:var(--sp-3)"><button class="cell addex" data-act="madd"><span class="plus">${ic('plus')}</span>Ajouter une opération</button></div>
+  <div class="mfoot"><button class="lnk" data-act="mpin">Changer le code</button></div>`}
+// ---- code ----
+async function pinHash(pin,salt){const t=salt+':'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ catch(e){let h=[0x811c9dc5,0x01000193,0x9e3779b9,0x85ebca6b,0xc2b2ae35,0x27d4eb2f,0x165667b1,0xd3a2646c];for(let r=0;r<64;r++)for(let i=0;i<t.length;i++)h=h.map((x,j)=>Math.imul(x^t.charCodeAt(i)^(r+j),16777619)>>>0);return h.map(x=>x.toString(16).padStart(8,'0')).join('')}}
+const PIN_T={enter:'Entre ton code',old:'Entre ton code actuel',new1:'Choisis un code à 6 chiffres',new2:'Confirme ton code',forgot:'Code oublié'};
+function pinBody(){const st=pinSt,wait=Math.max(0,Math.ceil((st.until-Date.now())/1000));
+ if(st.mode==='forgot')return `<div class="pin"><p class="pin-t">Créer un nouveau code ?</p><p class="ftr">Tes opérations sont conservées : le code ne fait que cacher l'écran.</p><div class="sfoot"><button class="btn" data-act="mpinreset">Créer un nouveau code</button></div></div>`;
+ return `<div class="pin"><p class="pin-t" id="pinT">${PIN_T[st.mode]}</p>
+  <div class="pin-dots ${st.err?'err':''}" role="img" aria-label="${st.buf.length} chiffre${st.buf.length>1?'s':''} sur 6">${Array.from({length:6},(_,i)=>`<i class="${i<st.buf.length?'on':''}"></i>`).join('')}</div>
+  <p class="pin-msg" role="alert">${wait?`Trop d'essais. Réessaie dans ${wait} s.`:esc(st.msg||'')}</p>
+  <div class="pin-pad" role="group" aria-labelledby="pinT">${['1','2','3','4','5','6','7','8','9','','0','b'].map(v=>v===''?'<span></span>':v==='b'?`<button type="button" data-pin="b" aria-label="Effacer" ${wait?'disabled':''}>⌫</button>`:`<button type="button" data-pin="${v}" ${wait?'disabled':''}>${v}</button>`).join('')}</div>
+  ${st.mode==='enter'?'<div class="mfoot"><button class="lnk" data-act="mforgot">Code oublié ?</button></div>':''}</div>`}
+function pinRender(){const b=$('.sheet .pin')?.parentNode;if(b&&pinSt)b.innerHTML=pinBody()}
+function pinSheet(mode){pinSt={mode,buf:'',msg:'',first:'',err:false,fails:pinSt?.fails||0,until:pinSt?.until||0};
+ openSheet({title:'Compte',body:`<div>${pinBody()}</div>`,focus:false,cancel:()=>{},commit:()=>false});
+ if(pinSt.until>Date.now()){const t=setInterval(()=>{if(!pinSt||!sheet){clearInterval(t);return}pinRender();if(pinSt.until<=Date.now())clearInterval(t)},1000)}}
+async function pinDone(){const st=pinSt,v=st.buf;
+ if(st.mode==='enter'||st.mode==='old'){const ok=(await pinHash(v,S.money.salt))===S.money.pin;
+  if(ok){st.fails=0;if(st.mode==='old'){Object.assign(st,{mode:'new1',buf:'',msg:'',err:false});pinRender();return}
+   moneyOpen=true;pinSt=null;closeSheet(false);render();setTimeout(()=>document.querySelector('.mmonth')?.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}),60);return}
+  st.fails++;tick([60,40,60]);Object.assign(st,{buf:'',err:true,msg:'Code incorrect'});if(st.fails>=5){st.fails=0;st.until=Date.now()+30000;pinSheet(st.mode);return}pinRender();return}
+ if(st.mode==='new1'){Object.assign(st,{mode:'new2',first:v,buf:'',msg:'',err:false});pinRender();return}
+ if(v!==st.first){Object.assign(st,{mode:'new1',buf:'',first:'',err:true,msg:'Les deux codes diffèrent. Recommence.'});pinRender();return}
+ const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');S.money.salt=salt;S.money.pin=await pinHash(v,salt);save('money');
+ const had=moneyOpen;moneyOpen=true;pinSt=null;closeSheet(false);render();toast(had?'Code changé':'Code créé. Il sera demandé à chaque ouverture du compte.')}
+function pinKey(k){const st=pinSt;if(!st||st.until>Date.now()||st.mode==='forgot')return;if(k==='b')st.buf=st.buf.slice(0,-1);else if(st.buf.length<6)st.buf+=k;st.err=false;st.msg='';pinRender();if(st.buf.length===6)setTimeout(pinDone,120)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(b)pinKey(b.dataset.pin)});
+document.addEventListener('keydown',e=>{if(!pinSt||!$('.sheet .pin'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('b')}});
+// leaving Vie or the app locks the account again
+function moneyLock(){if(!moneyOpen)return;moneyOpen=false;if(sheet&&$('.sheet [data-mform]'))closeSheet(true);render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)moneyLock()});
+// ---- one row ----
+function mRowSheet(id){const r=id?S.money.rows.find(x=>x.id===id):null;if(id&&!r)return;const ym=mCur(),t=today();
+ const d=r?r.d:(t.startsWith(ym)?t:ym+'-01'),last=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+ const body=`<div data-mform="${r?esc(r.id):''}"><div class="group"><label class="cell runf"><span class="main">Date</span><input type="date" id="mD" value="${d}" min="${M_FIRST}" max="${M_LAST}" aria-describedby="mDErr"></label><p class="ferr cellerr" id="mDErr" hidden></p>
+  <label class="cell runf mname"><span class="main">Nom</span><input id="mN" maxlength="80" dir="auto" autocomplete="off" placeholder="Loyer, salaire…" value="${r?esc(r.name):''}" aria-describedby="mNErr"></label><p class="ferr cellerr" id="mNErr" hidden></p>
+  <label class="cell runf"><span class="main">Gain</span><input id="mG" inputmode="decimal" maxlength="12" placeholder="—" value="${r&&r.gain?eur(r.gain):''}" aria-describedby="mGErr"><span class="u">€</span></label><p class="ferr cellerr" id="mGErr" hidden></p>
+  <label class="cell runf"><span class="main">Perte</span><input id="mL" inputmode="decimal" maxlength="12" placeholder="—" value="${r&&r.loss?eur(r.loss):''}" aria-describedby="mLErr"><span class="u">€</span></label><p class="ferr cellerr" id="mLErr" hidden></p>
+  <label class="cell"><span class="main">Débité<small>Passé sur le compte</small></span><input type="checkbox" class="switch" role="switch" id="mB" ${r&&r.deb?'checked':''}></label></div>
+  <p class="ftr">Remplis le gain ou la perte. Les dates vont de décembre 2026 à novembre 2027.</p>
+  <div class="sfoot"><button class="btn" data-act="msave">Enregistrer</button></div>
+  ${r?'<div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="mdel">Supprimer l\'opération</button></div>':''}</div>`;
+ openSheet({title:r?'Opération':'Nouvelle opération',body,focus:!r,cancel:()=>{},commit:()=>mCommit(false)})}
+function mRead(show){const di=$('#mD'),ni=$('#mN'),gi=$('#mG'),li=$('#mL');if(!di)return null;const o={d:di.value,name:ni.value.trim(),gain:amtVal(gi.value),loss:amtVal(li.value),deb:$('#mB').checked};
+ const dOk=isDay(o.d)&&o.d>=M_FIRST&&o.d<=M_LAST,gOk=!Number.isNaN(o.gain),lOk=!Number.isNaN(o.loss),any=(o.gain||0)+(o.loss||0)>0;
+ if(show){fieldErr(di,dOk?'':'Choisis une date entre le 1er décembre 2026 et le 30 novembre 2027.');fieldErr(ni,o.name?'':'Donne un nom à l\'opération.');
+  fieldErr(gi,!gOk?'Montant en euros, par exemple 1250 ou 12,50.':any?'':'Indique un gain ou une perte.');fieldErr(li,lOk?'':'Montant en euros, par exemple 1250 ou 12,50.')}
+ o.ok=dOk&&!!o.name&&gOk&&lOk&&any;o.touched=!!(o.name||ni.value||gi.value||li.value);return o}
+function mCommit(show){const f=$('.sheet [data-mform]');if(!f)return false;const id=f.dataset.mform,o=mRead(show);if(!o)return false;
+ if(!o.ok){if(!show&&o.touched)toast(id?'Opération non modifiée : un champ est incomplet':'Opération non ajoutée : un champ est incomplet');return false}
+ const v={d:o.d,name:o.name.slice(0,80),gain:o.gain||null,loss:o.loss||null,deb:o.deb};
+ if(id){const r=S.money.rows.find(x=>x.id===id);if(!r)return false;if(JSON.stringify({d:r.d,name:r.name,gain:r.gain,loss:r.loss,deb:r.deb})===JSON.stringify(v))return false;Object.assign(r,v)}
+ else S.money.rows.push({id:uid(),...v,ts:Date.now()});
+ mMonth=o.d.slice(0,7);save('money');return true}
 function vLife(){const intro=introRing;introRing=false;const n=ratedN(),lr=lastRated(),todo=n<NF||migN();
  return largeTitle('Roue de la vie')+
  (todo?`<div class="lifecta"><button class="btn" data-act="lifeguide">${n<NF?(n?'Terminer mon évaluation':`Évaluer mes ${NF} facteurs`):'Confirmer les valeurs reprises'}</button>
   <p class="ftr">${n<NF?`Environ une minute : un curseur par facteur, pilier par pilier. Le score global apparaît quand les ${NF} sont notés.`:'Certaines valeurs viennent de l\'ancien cercle : vérifie qu\'elles te ressemblent encore.'}</p></div>`:'')+
  `<div class="group" data-blk><div class="ring ${intro?'intro':''}" id="ringBox">${rings()}</div><div id="legend">${legendRows()}</div></div>
   ${todo?'':`<p class="ftr">${lr?`Dernière mise à jour ${ago(lr)}. `:''}Chaque pilier est la moyenne de ses facteurs ; le score global, la moyenne des quatre piliers. Touche un pilier pour l'évaluer.</p>`}
-  ${focusRows()}`}
+  ${focusRows()}${moneyBlock()}`}
 const pend=id=>{const f=S.life.f[id];return f.cur==null||!!f.mig},migN=()=>LIFE.reduce((a,p)=>a+p.factors.filter(([id])=>S.life.f[id].mig).length,0);
 // rev: the Sunday review walks every pillar, not only the ones with unrated factors
 const nextPillar=(p,rev)=>{const i=LIFE.indexOf(p);return rev?(LIFE[i+1]||null):LIFE.slice(i+1).find(q=>q.factors.some(([id])=>pend(id)))||null};
@@ -1180,7 +1316,7 @@ function render(){shownDay=today();
  dayJustClosed=tab==='todos'&&wasComplete===false&&prevComplete===true;if(dayJustClosed)tick([10,70,22]);
  justDone=null;
 }
-function go(t){if(t===tab){window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return}tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function go(t){if(t===tab){window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return}tab=t;moneyOpen=false;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
 function onScroll(){$('#navbar').classList.toggle('show',window.scrollY>48)}
 addEventListener('scroll',onScroll,{passive:true});
 
@@ -1495,6 +1631,17 @@ document.addEventListener('click',ev=>{
  else if(act==='sessdone'){const inSheet=!!sheet;if(inSheet)closeSheet(false);sessToggle(+a.dataset.i,inSheet,!inSheet&&tab==='sport'&&!!a.closest('.sessact.anchored'))}
  else if(act==='editday')dayEditor(+a.dataset.i);
  else if(act==='rest')restStart(a.dataset.n,+a.dataset.s);
+ else if(act==='munlock')pinSheet(S.money.pin?'enter':'new1');
+ else if(act==='mlock'){moneyLock();$('[data-act=munlock]')?.focus({preventScroll:true})}
+ else if(act==='mpin')pinSheet('old');
+ else if(act==='mforgot'){pinSt.mode='forgot';pinRender()}
+ else if(act==='mpinreset'){Object.assign(pinSt,{mode:'new1',buf:'',msg:'',err:false});pinRender()}
+ else if(act==='mmonth'){const k=M_LIST.indexOf(mCur())+ +a.dataset.d;if(k>=0&&k<12){mMonth=M_LIST[k];render();$(`.mnav.${+a.dataset.d<0?'prev':'next'}`)?.focus({preventScroll:true})}}
+ else if(act==='madd')mRowSheet(null);
+ else if(act==='medit')mRowSheet(a.dataset.id);
+ else if(act==='msave'){if(!mRead(true).ok){$('.sheet [aria-invalid="true"]')?.focus();return}sheet.settled=true;const ch=mCommit(true);closeSheet(false);if(ch){render();toast('Opération enregistrée')}}
+ else if(act==='mdel'){const id=$('.sheet [data-mform]').dataset.mform,i=S.money.rows.findIndex(x=>x.id===id);if(i<0)return;const r=S.money.rows.splice(i,1)[0];save('money');sheet.settled=true;closeSheet(false);render();toast('Opération supprimée',()=>{S.money.rows.push(r);save('money');render()})}
+ else if(act==='mdeb'){const r=S.money.rows.find(x=>x.id===a.dataset.id);if(!r)return;r.deb=!r.deb;tick();save('money');render();$(`[data-act=mdeb][data-id="${CSS.escape(r.id)}"]`)?.focus({preventScroll:true})}
  else if(act==='addex'){readDay();editDay.items.push({name:'',sets:'',reps:'',load:''});daySheet();const r=document.querySelectorAll('.exg');r[r.length-1]?.querySelector('input').focus()}
  else if(act==='delex'){readDay();editDay.items.splice(+a.dataset.k,1);daySheet()}
  else if(act==='saveday'){if(sheet)closeSheet(false)}
