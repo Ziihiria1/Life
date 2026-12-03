@@ -258,6 +258,14 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Operation sheet:** titled « Nouvelle opération » or « Opération » (never the row's name). A Dépense / Rentrée segmented control (Dépense first), then Montant (focused; Enter goes to Nom), Nom (Enter saves), Date, Débité. « Enregistrer » sticks to the bottom of the sheet so it stays above the keyboard. One amount fills the Gain or the Perte column. A last switch, « Habituelle », copies the row into every later month up to November 2027, not ticked. Editing a habitual row updates the later rows not yet débitées, and switching it off removes them; both with an undo toast. One-off rows offer « Copier en <mois suivant> » instead. While Compte is open, the « + » quick add gains a third segment, « Opération », selected by default; text typed as a task or an idea carries over as the name.
 - **Code pad** (`.pin`): six 14px dots, then a 3×4 grid of 72px fill circles; the erase key is a drawn icon on no fill. Typing updates only the dots and the message, so the key keeps its focus. A wrong code turns the dots red, shakes them (no shake under reduced motion) and says « Code incorrect ». No lock-out and no vibration: the code is a curtain, and « Code oublié ? » replaces it anyway. With the fingerprint on, the system prompt opens with the pad, and the empty bottom-left cell becomes a fingerprint key to ask again.
 
+## Motion
+
+- **Curves:** one strong ease-out (`--ease-out`, `cubic-bezier(.16,1,.3,1)`) for anything that enters, leaves or moves; never `ease-in`. Durations: 100ms press, 180ms state change, 250ms movement; only rare moments (a day closed, the wheel's first draw) run longer.
+- **Press:** pressable things shrink to `scale(.97)` for 100ms. A check mark grows from `scale(.8)` with a fade.
+- **Sheets:** a spring that follows the finger, can be caught mid-way, and closes on a flick.
+- **Lists:** rows glide to their new place (FLIP, 280ms) and new rows fade in. Ticking a task draws its strike once, then the row moves; the strike is never replayed.
+- **Reduced motion:** movement goes, fades and colour changes stay (sheets and the long-press menu fade).
+
 ## Do's and Don'ts
 
 ### Do:
