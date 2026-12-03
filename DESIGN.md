@@ -246,9 +246,9 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Account table** (`.mtab`): the last card of Vie. While locked it is a single row with a lock icon in a fill circle. Unlocked, it shows:
   - the month between two 44px fill circles;
   - three totals on a fill band (two rows below 375px), then the cumulative line;
-  - the table itself, as a CSS subgrid: day, name, gain, loss, and a 26px checkbox for « Débité ». The columns size to their content, so the header always lines up. Below 375px the date drops the month, since the navigation already shows it.
-  - Names are hyphenated in French and never cut mid-word. The whole row opens the edit sheet.
-- **Code pad** (`.pin`): six 12px dots, then a 3×4 grid of 72px fill circles. A wrong code shakes the dots (no shake under reduced motion) and says « Code incorrect ». Five misses lock the pad for 30 s.
+  - the table itself, as a CSS subgrid: day of the month (the navigation already shows the month), name, gain, loss, and a 26px checkbox for « Débité » in a 44px column. The columns size to their content, so the header always lines up.
+  - Names are hyphenated in French and stop at two lines with an ellipsis; the full name lives in the sheet and in the row's spoken label. The whole row opens the edit sheet, whose amount and date fields are wide enough to read back a figure like « 12 450,00 ».
+- **Code pad** (`.pin`): six 14px dots, then a 3×4 grid of 72px fill circles; the erase key is a drawn icon on no fill. Typing updates only the dots and the message, so the key keeps its focus. A wrong code turns the dots red, shakes them (no shake under reduced motion) and says « Code incorrect ». No lock-out and no vibration: the code is a curtain, and « Code oublié ? » replaces it anyway.
 
 ## Do's and Don'ts
 

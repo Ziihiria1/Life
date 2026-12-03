@@ -594,26 +594,27 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .mstats b{font-size:var(--fs-subhead);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcum{margin:var(--sp-2) var(--sp-4) var(--sp-4)!important}
 .mcum b{color:var(--text);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
-.mtab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 56px;column-gap:var(--sp-3)}
+.mtab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 44px;column-gap:var(--sp-2)}
 .mtab>.empty{grid-column:1/-1}
 .mrow{position:relative;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px}
 .mrow+.mrow::before,.mrow+.empty::before{content:"";position:absolute;top:0;left:var(--sp-3);right:var(--sp-3);height:1px;background:var(--separator)}
 .mcells{grid-column:1/5;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);text-align:left;color:var(--text);font-size:var(--fs-subhead);font-variant-numeric:tabular-nums}
 .mcells span:nth-child(3),.mcells span:nth-child(4){text-align:right}
-.mcells .mn{font-size:var(--fs-body);overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:8 4 4;line-height:var(--lh-subhead);min-width:0}
+.mcells .mn{font-size:var(--fs-body);line-height:var(--lh-subhead);min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 .mcells span:nth-child(3),.mcells span:nth-child(4){min-width:3.2em;white-space:nowrap}
-.mmo{font-style:normal}
 .mrow .chk{justify-self:center}
 .mhead{min-height:0}
 .mhead .mcells,.mhead>span{min-height:0;padding-top:var(--sp-2);padding-bottom:var(--sp-1);font-size:var(--fs-caption-1);color:var(--text-secondary);letter-spacing:var(--track-small)}
-.mhead>span{text-align:center;padding-right:0}
+.mhead>span{text-align:center;padding-right:0;white-space:nowrap}
 .mtab .empty{position:relative}
 .mfoot{display:flex;justify-content:center;margin-top:var(--sp-3)}
 .mfoot .lnk{min-height:44px;padding:0 var(--sp-3)}
 @media (hover:hover) and (pointer:fine){.mcells:hover{background:var(--surface-hover)}}
-@media (max-width:374px){.mtab{column-gap:var(--sp-2);grid-template-columns:auto minmax(0,1fr) auto auto 48px}.mcells{font-size:var(--fs-footnote)}.mcells .mn{font-size:var(--fs-subhead)}.mmo{display:none}
+@media (max-width:374px){.mcells{font-size:var(--fs-footnote)}.mcells .mn{font-size:var(--fs-subhead)}
  .mstats{grid-template-columns:1fr 1fr}.mstats div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--separator)}}
 .mname input{width:auto;flex:1;min-width:0;text-align:left}
+[data-mform] .runf:not(.mname) input{width:11ch;min-width:0}
+[data-mform] #mD{width:auto;max-width:60%}
 /* code pad */
 .pin{display:grid;justify-items:center;padding:var(--sp-2) 0 var(--sp-4)}
 .pin-t{font-size:var(--fs-title-3);font-weight:var(--fw-semibold);margin:var(--sp-2) 0 var(--sp-4);text-align:center}
@@ -627,7 +628,9 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:var(--sp-3) var(--sp-5)}
 .pin-pad button{width:72px;height:72px;border-radius:50%;background:var(--fill);color:var(--text);font-size:var(--fs-title-2);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;transition:background-color var(--dur-fast) var(--ease-standard)}
 .pin-pad button:active{background:var(--fill-strong)}
-.pin-pad button:disabled{opacity:.4}
+.pin-pad button{display:grid;place-items:center}
+.pin-pad [data-pin=b]{background:none}
+.pin-pad svg{width:28px;height:28px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pin .sfoot{width:100%}
 @media (prefers-reduced-motion:reduce){.pin-dots.err{animation:none}}
 </style>
@@ -657,7 +660,7 @@ const P={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
- play:'<path d="M7 5v14l12-7z"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
+ play:'<path d="M7 5v14l12-7z"/>',del:'<path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a2 2 0 0 1-1.5-.7L3 12l4.7-5.8a2 2 0 0 1 1.5-.7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
  pin:'<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  chev:'<path d="M1.5 1.5L6.5 6.5L1.5 11.5"/>',
@@ -1156,7 +1159,7 @@ function moneyBlock(){
   <div class="group mstats"><div><span>Gains</span><b>${eur(g)} €</b></div><div><span>Pertes</span><b>${eur(l)} €</b></div><div><span>Solde du mois</span><b>${sEur(g-l)}</b></div></div>
   <p class="ftr mcum">Solde cumulé fin ${esc(mLabel(ym))} : <b>${sEur(cum)}</b>, dont <b>${sEur(deb)}</b> passés sur le compte.</p>
   <div class="group mtab"><div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Date</span><span>Nom</span><span>Gain</span><span>Perte</span></div><span>Débité</span></div>
-  ${rows.map(r=>{const d=new Date(r.d+'T12:00'),dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}. Modifier"><span>${two(d.getDate())}<i class="mmo">/${two(d.getMonth()+1)}</i></span><span class="mn" dir="auto">${esc(r.name)}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button><button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button></div>`}).join('')}
+  ${rows.map(r=>{const d=new Date(r.d+'T12:00'),dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}. Modifier"><span>${two(d.getDate())}</span><span class="mn" dir="auto">${esc(r.name)}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button><button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button></div>`}).join('')}
   ${rows.length?'':`<div class="empty"><b>Aucune opération en ${esc(MONTHS_FR[+ym.slice(5)-1])}</b>Ajoute un gain ou une perte avec le bouton ci-dessous.</div>`}</div>
   <div class="group" style="margin-top:var(--sp-3)"><button class="cell addex" data-act="madd"><span class="plus">${ic('plus')}</span>Ajouter une opération</button></div>
   <div class="mfoot"><button class="lnk" data-act="mpin">Changer le code</button></div>`}
@@ -1164,27 +1167,32 @@ function moneyBlock(){
 async function pinHash(pin,salt){const t=salt+':'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
  catch(e){let h=[0x811c9dc5,0x01000193,0x9e3779b9,0x85ebca6b,0xc2b2ae35,0x27d4eb2f,0x165667b1,0xd3a2646c];for(let r=0;r<64;r++)for(let i=0;i<t.length;i++)h=h.map((x,j)=>Math.imul(x^t.charCodeAt(i)^(r+j),16777619)>>>0);return h.map(x=>x.toString(16).padStart(8,'0')).join('')}}
 const PIN_T={enter:'Entre ton code',old:'Entre ton code actuel',new1:'Choisis un code à 6 chiffres',new2:'Confirme ton code',forgot:'Code oublié'};
-function pinBody(){const st=pinSt,wait=Math.max(0,Math.ceil((st.until-Date.now())/1000));
+function pinBody(){const st=pinSt;
  if(st.mode==='forgot')return `<div class="pin"><p class="pin-t">Créer un nouveau code ?</p><p class="ftr">Tes opérations sont conservées : le code ne fait que cacher l'écran.</p><div class="sfoot"><button class="btn" data-act="mpinreset">Créer un nouveau code</button></div></div>`;
  return `<div class="pin"><p class="pin-t" id="pinT">${PIN_T[st.mode]}</p>
   <div class="pin-dots ${st.err?'err':''}" role="img" aria-label="${st.buf.length} chiffre${st.buf.length>1?'s':''} sur 6">${Array.from({length:6},(_,i)=>`<i class="${i<st.buf.length?'on':''}"></i>`).join('')}</div>
-  <p class="pin-msg" role="alert">${wait?`Trop d'essais. Réessaie dans ${wait} s.`:esc(st.msg||'')}</p>
-  <div class="pin-pad" role="group" aria-labelledby="pinT">${['1','2','3','4','5','6','7','8','9','','0','b'].map(v=>v===''?'<span></span>':v==='b'?`<button type="button" data-pin="b" aria-label="Effacer" ${wait?'disabled':''}>⌫</button>`:`<button type="button" data-pin="${v}" ${wait?'disabled':''}>${v}</button>`).join('')}</div>
-  ${st.mode==='enter'?'<div class="mfoot"><button class="lnk" data-act="mforgot">Code oublié ?</button></div>':''}</div>`}
-function pinRender(){const b=$('.sheet .pin')?.parentNode;if(b&&pinSt)b.innerHTML=pinBody()}
-function pinSheet(mode){pinSt={mode,buf:'',msg:'',first:'',err:false,fails:pinSt?.fails||0,until:pinSt?.until||0};
- openSheet({title:'Compte',body:`<div>${pinBody()}</div>`,focus:false,cancel:()=>{},commit:()=>false});
- if(pinSt.until>Date.now()){const t=setInterval(()=>{if(!pinSt||!sheet){clearInterval(t);return}pinRender();if(pinSt.until<=Date.now())clearInterval(t)},1000)}}
+  <p class="pin-msg" role="alert">${esc(st.msg||'')}</p>
+  <div class="pin-pad" role="group" aria-labelledby="pinT">${['1','2','3','4','5','6','7','8','9','','0','b'].map(v=>v===''?'<span></span>':v==='b'?`<button type="button" data-pin="b" aria-label="Effacer">${ic('del')}</button>`:`<button type="button" data-pin="${v}">${v}</button>`).join('')}</div>
+  <div class="mfoot" ${st.mode==='enter'?'':'hidden'}><button class="lnk" data-act="mforgot">Code oublié ?</button></div></div>`}
+// typing only touches the dots and the message, so the pressed key keeps its focus and state
+function pinRender(){const root=$('.sheet .pin'),st=pinSt;if(!root||!st)return;
+ if(st.mode==='forgot'||!root.querySelector('.pin-pad')){root.parentNode.innerHTML=pinBody();return}
+ root.querySelector('.pin-t').textContent=PIN_T[st.mode];
+ const d=root.querySelector('.pin-dots'),n=st.buf.length;d.setAttribute('aria-label',`${n} chiffre${n>1?'s':''} sur 6`);d.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<n));
+ d.classList.remove('err');if(st.err){void d.offsetWidth;d.classList.add('err')}
+ const m=root.querySelector('.pin-msg');if(m.textContent!==(st.msg||''))m.textContent=st.msg||'';root.querySelector('.mfoot').hidden=st.mode!=='enter'}
+function pinSheet(mode){pinSt={mode,buf:'',msg:'',first:'',err:false};
+ openSheet({title:'Compte',body:`<div>${pinBody()}</div>`,focus:false,cancel:()=>{},commit:()=>false})}
 async function pinDone(){const st=pinSt,v=st.buf;
  if(st.mode==='enter'||st.mode==='old'){const ok=(await pinHash(v,S.money.salt))===S.money.pin;
-  if(ok){st.fails=0;if(st.mode==='old'){Object.assign(st,{mode:'new1',buf:'',msg:'',err:false});pinRender();return}
+  if(ok){if(st.mode==='old'){Object.assign(st,{mode:'new1',buf:'',msg:'',err:false});pinRender();return}
    moneyOpen=true;pinSt=null;closeSheet(false);render();setTimeout(()=>document.querySelector('.mmonth')?.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}),60);return}
-  st.fails++;tick([60,40,60]);Object.assign(st,{buf:'',err:true,msg:'Code incorrect'});if(st.fails>=5){st.fails=0;st.until=Date.now()+30000;pinSheet(st.mode);return}pinRender();return}
+  Object.assign(st,{buf:'',err:true,msg:'Code incorrect'});pinRender();return}
  if(st.mode==='new1'){Object.assign(st,{mode:'new2',first:v,buf:'',msg:'',err:false});pinRender();return}
  if(v!==st.first){Object.assign(st,{mode:'new1',buf:'',first:'',err:true,msg:'Les deux codes diffèrent. Recommence.'});pinRender();return}
  const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');S.money.salt=salt;S.money.pin=await pinHash(v,salt);save('money');
  const had=moneyOpen;moneyOpen=true;pinSt=null;closeSheet(false);render();toast(had?'Code changé':'Code créé. Il sera demandé à chaque ouverture du compte.')}
-function pinKey(k){const st=pinSt;if(!st||st.until>Date.now()||st.mode==='forgot')return;if(k==='b')st.buf=st.buf.slice(0,-1);else if(st.buf.length<6)st.buf+=k;st.err=false;st.msg='';pinRender();if(st.buf.length===6)setTimeout(pinDone,120)}
+function pinKey(k){const st=pinSt;if(!st||st.mode==='forgot'||st.busy)return;if(k==='b')st.buf=st.buf.slice(0,-1);else if(st.buf.length<6)st.buf+=k;st.err=false;st.msg='';pinRender();if(st.buf.length===6){st.busy=true;setTimeout(()=>{st.busy=false;pinDone()},120)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(b)pinKey(b.dataset.pin)});
 document.addEventListener('keydown',e=>{if(!pinSt||!$('.sheet .pin'))return;if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('b')}});
 // leaving Vie or the app locks the account again
