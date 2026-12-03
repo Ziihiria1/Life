@@ -226,6 +226,8 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 
 ## Components
 
+- **Sheet title bar:** Annuler, title, action in three columns; a long title is cut with an ellipsis and never covers the side links.
+- **Focus and fixed chrome:** `html` carries scroll padding for the title bar and for the dock plus the « + », so a focused element never lands under them.
 - **Card** (`.blk`, tones `.t-y`, `.t-b`, `.t-w`): built at render time. A card opens at each section header or at a block marked `data-blk`, and runs to the next one. `data-tone` chooses the tone.
 - **Buttons:** ink pill, 54px; done state lemon with ink text; ghost on fill with ink text.
 - **Checkbox:** 26px circle, 2px ink ring, filled with `--on` and a `--on-mark` tick when done.
@@ -245,7 +247,7 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Pillar rows:** name and status, then the percentage in a pill of the pillar colour. The pill is outlined while provisional and grey fill when not rated.
 - **Account table** (`.mtab`): the last card of Vie. While locked it is a single row with a lock icon in a fill circle. Unlocked, it shows:
   - the month between two 44px fill circles;
-  - the balance at the end of the month in title-2 tabular figures. Beside it, an ink-outlined pill « −84,35 € à venir » holds what is not yet ticked « Débité ». Outlined means not yet happened, as with provisional pillar pills. It turns into a grey « Tout est débité » once everything has gone through;
+  - the balance at the end of the month in title-2 tabular figures. Beside it, an ink-outlined pill « −84,35 € à venir » holds what is not yet ticked « Débité ». Outlined means not yet happened, as with provisional pillar pills. It turns into a grey « Tout est débité » once everything has gone through. While something is pending, a footnote line « Déjà débité : +X € » sits under the balance;
   - the month's gains, losses and balance on a fill band (two rows below 375px);
   - the ink pill « Nouvelle opération », above the table so it never drifts down as the month fills;
   - the table itself, as a CSS subgrid: day of the month (the navigation already shows the month), name, gain, loss, and a 26px checkbox for « Débité » in a 44px column. The columns size to their content, so the header always lines up.
@@ -253,7 +255,7 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
   - A habitual row carries a 14px secondary repeat icon after its name.
   - Settings close the card as a plain group: « Rester ouvert 5 min » switch, « Empreinte » switch (only where the device offers it), « Changer le code ».
   - Names are hyphenated in French and stop at two lines with an ellipsis; the full name lives in the sheet and in the row's spoken label. The whole row opens the edit sheet, whose amount and date fields are wide enough to read back a figure like « 12 450,00 ».
-- **Operation sheet:** a Dépense / Rentrée segmented control (Dépense first), then Montant (focused), Nom, Date, Débité. One amount fills the Gain or the Perte column. A last switch, « Habituelle », copies the row into every later month up to November 2027, not ticked. Editing a habitual row updates the later rows not yet débitées, and switching it off removes them; both with an undo toast. One-off rows offer « Copier en <mois suivant> » instead. While Compte is open, the « + » quick add gains a third segment, « Opération », selected by default; text typed as a task or an idea carries over as the name.
+- **Operation sheet:** titled « Nouvelle opération » or « Opération » (never the row's name). A Dépense / Rentrée segmented control (Dépense first), then Montant (focused; Enter goes to Nom), Nom (Enter saves), Date, Débité. « Enregistrer » sticks to the bottom of the sheet so it stays above the keyboard. One amount fills the Gain or the Perte column. A last switch, « Habituelle », copies the row into every later month up to November 2027, not ticked. Editing a habitual row updates the later rows not yet débitées, and switching it off removes them; both with an undo toast. One-off rows offer « Copier en <mois suivant> » instead. While Compte is open, the « + » quick add gains a third segment, « Opération », selected by default; text typed as a task or an idea carries over as the name.
 - **Code pad** (`.pin`): six 14px dots, then a 3×4 grid of 72px fill circles; the erase key is a drawn icon on no fill. Typing updates only the dots and the message, so the key keeps its focus. A wrong code turns the dots red, shakes them (no shake under reduced motion) and says « Code incorrect ». No lock-out and no vibration: the code is a curtain, and « Code oublié ? » replaces it anyway. With the fingerprint on, the system prompt opens with the pad, and the empty bottom-left cell becomes a fingerprint key to ask again.
 
 ## Do's and Don'ts

@@ -120,6 +120,7 @@
 /* ---------- base ---------- */
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
+html{scroll-padding-top:72px;scroll-padding-bottom:calc(2*var(--dockh) + 2*var(--dock-gap) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--font-ui);letter-spacing:var(--track-body);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
@@ -389,6 +390,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sessact.anchored:not(.okbar) .btn{width:calc(100% - var(--btn-h) - var(--sp-4))}
 .sess:has(.sessact.anchored [data-then]) .runlog{display:none}
 .sfoot{margin-top:var(--sp-5)}
+[data-mform] .sfoot{position:sticky;bottom:calc(-1*(var(--sp-6) + env(safe-area-inset-bottom,0px)));z-index:1;margin-top:var(--sp-3);padding:var(--sp-2) 0 calc(var(--sp-6) + env(safe-area-inset-bottom,0px));margin-bottom:calc(-1*(var(--sp-6) + env(safe-area-inset-bottom,0px)));background:var(--bg)}
 body:has(.sessact.anchored) .fab{width:var(--btn-h);height:var(--btn-h);right:var(--sp-1);bottom:calc(100% + var(--sp-1))}
 body.typing .sessact.anchored{display:none}
 .sessgap{height:calc(50px + 2*var(--sp-2) + var(--sp-4))}
@@ -506,8 +508,8 @@ body.tp-on .fab,.fab.aside{opacity:0;pointer-events:none;transform:scale(.9)}
 .sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:var(--z-sheet);margin:0 auto;max-width:var(--content-max);background:var(--bg);border-radius:var(--sheet-radius) var(--sheet-radius) 0 0;max-height:calc(var(--vvh,100svh)*.92);display:flex;flex-direction:column;box-shadow:var(--shadow-sheet);will-change:transform}
 .shead{touch-action:none;padding:var(--sp-1-5) var(--sp-4) var(--sp-1);cursor:grab}
 .grab{width:36px;height:5px;border-radius:var(--r-full);background:var(--grabber);margin:0 auto var(--sp-2)}
-.shead .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:var(--sp-10)}
-.shead .bar b{font-size:var(--fs-body);font-weight:var(--fw-semibold);text-align:center}
+.shead .bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);column-gap:var(--sp-2);align-items:center;min-height:var(--sp-10)}
+.shead .bar b{font-size:var(--fs-body);font-weight:var(--fw-semibold);text-align:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .shead .bar .r{justify-self:end;font-weight:var(--fw-semibold)}
 .shead .bar .l{justify-self:start}
 .sbody{overflow:auto;overscroll-behavior:contain;padding:var(--sp-2) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom,0px))}
@@ -597,6 +599,8 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .mbal span{font-size:var(--fs-footnote);color:var(--text-secondary)}
 .mbal>div b{font-size:var(--fs-title-2);line-height:var(--lh-title-2);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
 .mpend{flex:none;margin:0 0 2px;min-height:32px;padding:0 var(--sp-3);display:flex;align-items:center;gap:.3em;border-radius:var(--r-full);box-shadow:inset 0 0 0 2px var(--text);font-size:var(--fs-subhead);white-space:nowrap}
+.mdone{font-style:normal;font-size:var(--fs-footnote);color:var(--text-secondary);margin-top:2px}
+.mdone strong{color:var(--text);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mpend b{font-size:inherit;line-height:inherit;letter-spacing:0}
 .mpend.done{box-shadow:none;background:var(--fill);color:var(--text-secondary)}
 .madd{margin:var(--sp-3) 0 var(--sp-2)}
@@ -1168,7 +1172,7 @@ function moneyBlock(){
  const arrow=(dir,on)=>`<button class="mnav ${dir}" data-act="mmonth" data-d="${dir==='prev'?-1:1}" ${on?'':'disabled'} aria-label="${dir==='prev'?'Mois précédent':'Mois suivant'}">${chev}</button>`;
  return `<div class="hdr"><b role="heading" aria-level="2">Compte</b><button type="button" class="hdrbtn" data-act="mlock">Verrouiller</button></div>
   <div class="mmonth">${arrow('prev',k>0)}<b aria-live="polite">${cap(mLabel(ym))}</b>${arrow('next',k<11)}</div>
-  <div class="mbal"><div><span>Solde fin ${esc(mLabel(ym))}</span><b>${sEur(cum)}</b></div>${Math.abs(pend)>=.005?`<p class="mpend" aria-label="${esc(sEur(pend))} à venir, pas encore débités"><b>${sEur(pend)}</b> à venir</p>`:upto.length?'<p class="mpend done">Tout est débité</p>':''}</div>
+  <div class="mbal"><div><span>Solde fin ${esc(mLabel(ym))}</span><b>${sEur(cum)}</b>${Math.abs(pend)>=.005?`<em class="mdone">Déjà débité : <strong>${sEur(cum-pend)}</strong></em>`:''}</div>${Math.abs(pend)>=.005?`<p class="mpend"><b>${sEur(pend)}</b> à venir<span class="vh">, pas encore débités</span></p>`:upto.length?'<p class="mpend done">Tout est débité</p>':''}</div>
   <div class="group mstats" aria-label="${esc(cap(mLabel(ym)))}"><div><span>Gains du mois</span><b>${eur(g)} €</b></div><div><span>Pertes du mois</span><b>${eur(l)} €</b></div><div><span>Solde du mois</span><b>${sEur(g-l)}</b></div></div>
   <div class="madd"><button class="btn" data-act="madd">Nouvelle opération</button></div>
   <div class="group mtab">${rows.length?'<div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Date</span><span>Nom</span><span>Gain</span><span>Perte</span></div><span>Débité</span></div>':''}
@@ -1238,7 +1242,7 @@ const mLater=r=>S.money.rows.filter(x=>x!==r&&x.rec===r.rec&&x.d>r.d);
 function mFormBody(r,pre=''){const ym=mCur(),t=today(),d=r?r.d:(t.startsWith(ym)?t:ym+'-01');
  const n=r?(r.gain||0)-(r.loss||0):0,kind=n>0?'gain':'loss',amt=Math.abs(n),nx=r&&!r.rec&&mNext(r.d);segPrev.mk=kind==='gain'?1:0;
  return `<div data-mform="${r?esc(r.id):''}" data-kind="${kind}">${seg('mk',[['loss','Dépense'],['gain','Rentrée']],kind,'data-mk')}
-  <div class="group" style="margin-top:var(--sp-3)"><label class="cell runf"><span class="main">Montant</span><input id="mA" inputmode="decimal" maxlength="12" placeholder="0,00" autocomplete="off" value="${amt?eur(amt):''}" aria-describedby="mAErr"><span class="u">€</span></label><p class="ferr cellerr" id="mAErr" hidden></p>
+  <div class="group" style="margin-top:var(--sp-3)"><label class="cell runf"><span class="main">Montant</span><input id="mA" inputmode="decimal" enterkeyhint="next" maxlength="12" placeholder="0,00" autocomplete="off" value="${amt?eur(amt):''}" aria-describedby="mAErr"><span class="u">€</span></label><p class="ferr cellerr" id="mAErr" hidden></p>
   <label class="cell runf mname"><span class="main">Nom</span><input id="mN" maxlength="80" dir="auto" autocomplete="off" enterkeyhint="done" placeholder="Loyer, salaire…" value="${esc(r?r.name:pre)}" aria-describedby="mNErr"></label><p class="ferr cellerr" id="mNErr" hidden></p>
   <label class="cell runf"><span class="main">Date</span><input type="date" id="mD" value="${d}" min="${M_FIRST}" max="${M_LAST}" aria-describedby="mDErr"></label><p class="ferr cellerr" id="mDErr" hidden></p>
   <label class="cell"><span class="main">Débité<small>Passé sur le compte</small></span><input type="checkbox" class="switch" role="switch" id="mB" ${r&&r.deb?'checked':''}></label>
@@ -1247,7 +1251,7 @@ function mFormBody(r,pre=''){const ym=mCur(),t=today(),d=r?r.d:(t.startsWith(ym)
   <div class="sfoot"><button class="btn" data-act="msave">Enregistrer</button></div>
   ${r?`<div class="group" style="margin-top:var(--sp-6)">${nx?`<button class="cell more" data-act="mcopy">Copier en ${esc(mLabel(nx.slice(0,7)))}</button>`:''}<button class="cell danger" data-act="mdel">Supprimer l'opération</button></div>`:''}</div>`}
 function mRowSheet(id){const r=id?S.money.rows.find(x=>x.id===id):null;if(id&&!r)return;
- openSheet({title:r?r.name:'Nouvelle opération',body:mFormBody(r),focus:!r,cancel:()=>{},commit:()=>mCommit(false)})}
+ openSheet({title:r?'Opération':'Nouvelle opération',body:mFormBody(r),focus:!r,cancel:()=>{},commit:()=>mCommit(false)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]'),f=b&&b.closest('[data-mform]');if(!f)return;const k=b.dataset.mk,sg=b.closest('.seg');f.dataset.kind=k;sg.dataset.to=segPrev.mk=k==='gain'?1:0;
  sg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});segGo(sg);$('#mA')?.focus({preventScroll:true})});
 function mRead(show){const f=$('.sheet [data-mform]'),di=$('#mD'),ni=$('#mN'),ai=$('#mA');if(!f||!ai)return null;const a=amtVal(ai.value),k=f.dataset.kind;
@@ -1756,6 +1760,7 @@ document.addEventListener('input',ev=>{if(ev.target.closest&&ev.target.closest('
 });
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!tp)return;const w=tp.w;tp=null;tpRender(w);$('#'+({d:'timeIn',q:'qTime',e:'eTime'})[w])?.focus({preventScroll:true});ev.stopImmediatePropagation();ev.preventDefault()},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sheet)closeSheet(false);
+ if(ev.key==='Enter'&&!ev.isComposing&&(ev.target.id==='mA'||ev.target.id==='mN')&&ev.target.closest('.sheet [data-mform]')){ev.preventDefault();if(ev.target.id==='mA')$('#mN').focus();else $('.sheet [data-act=msave]').click();return}
  if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.target.id==='qIn'&&quick.kind==='task'){ev.preventDefault();$('#qGo').click();return}
  if(!sheet&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey&&(ev.key==='n'||ev.key==='N')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)){ev.preventDefault();quickSheet();return}
 if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)&&ev.target.id==='noteIn')$('#fnote').requestSubmit();if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)&&ev.target.id==='eText')saveEdit()});
