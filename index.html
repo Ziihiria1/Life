@@ -556,6 +556,16 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 .sw.lift .grip{cursor:grabbing}
 /* rest between sets */
 .restw{flex-basis:100%;display:flex}
+.sets{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-top:var(--sp-1)}
+.set{position:relative;width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--control-border);color:var(--text-secondary);font-size:var(--fs-footnote);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;transition:background-color var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard),transform var(--dur-press) var(--ease-standard)}
+.set::after{content:"";position:absolute;inset:-6px -4px}
+.set:active{transform:scale(.97)}
+.set.next{box-shadow:inset 0 0 0 2.5px var(--text);color:var(--text)}
+.set.on{background:var(--on);box-shadow:none;color:var(--on-mark)}
+.set svg{width:14px;height:14px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.restq{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--sp-1);color:var(--text-secondary);font-size:var(--fs-subhead);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
+.restq svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.exl li.done>span:first-child{color:var(--text-secondary)}
 .restb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 var(--sp-3) 0 var(--sp-2);border-radius:var(--r-full);box-shadow:inset 0 0 0 1.5px var(--fill-strong);color:var(--text);font-size:var(--fs-subhead);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
 .restb::after{content:"";position:absolute;inset:-5px 0}
 .restb svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -761,6 +771,7 @@ function sanitize(){
  for(const n in M0){const m=M0[n];if(n.length<=80&&m&&+m.kg>0&&+m.kg<=500)S.sport.maxes[n]={kg:Math.round(+m.kg*2)/2,d:isDay(m.d)?m.d:''}}
  for(const k in X0)if(isDay(k)&&Array.isArray(X0[k])){const v=X0[k].map(String).filter(n=>n.length<=80);if(v.length)S.sport.miss[k]=[...new Set(v)]}
  const RS0=sp.rest&&typeof sp.rest==='object'?sp.rest:{};S.sport.rest={};for(const n in RS0){const v=+RS0[n];if(n.length<=80&&v>=0&&v<=900)S.sport.rest[n]=Math.round(v)}
+ const ST0=sp.sets&&typeof sp.sets==='object'?sp.sets:{};S.sport.sets={};for(const k in ST0){if(!isDay(k)||k<plusDays(-14)||!ST0[k]||typeof ST0[k]!=='object')continue;const o={};for(const n in ST0[k]){const v=+ST0[k][n];if(n&&n.length<=80&&Number.isInteger(v)&&v>0&&v<=10)o[n]=v}if(Object.keys(o).length)S.sport.sets[k]=o}
  S.sport.where={};for(const k in W0)if(isDay(k)&&k>=plusDays(-30)&&W0[k]==='home')S.sport.where[k]='home';
  const L=S.life&&typeof S.life==='object'?S.life:{},src=L.f&&typeof L.f==='object'?L.f:null,old=arr(L.cats);
  const OLD={sante:['sport'],famille:['famille'],loisirs:['loisirs']};
@@ -1046,8 +1057,21 @@ function sessHead(i,h=''){const td=sdays()[i];
  return `${h}${td.sub?`<p class="sesssub">${esc(td.sub)}${td.light?' · semaine allégée':''}</p>`:''}
   ${td.kind==='renfo'?`<div class="sesswhere" data-i="${i}">${seg('where',[['gym','Salle'],['home','Maison']],atHome(i)?'home':'gym','data-wv')}</div>`:''}`}
 function sessBody(i){const td=sdays()[i];
- return `${td.kind==='run'&&td.items.length?runBar(td.items):''}${td.items.length?`<ul class="exl">${td.items.map((e,k)=>{const kg=td.kind==='renfo'?(S.sport.lifts[dayYmd(i)]||{})[e.name]:null;const tg=kg==null&&td.kind==='renfo'?liftTarget(e.name,parseInt(e.reps),planW(),dayYmd(i)):null;const r=restOf(e,k,td);return `<li><span>${esc(e.name)}</span><span>${exLine(e)}${kg!=null?` · ${kgFr(kg)} kg`:tg?` · cible ${kgFr(tg.kg)} kg`:''}</span>${r?`<div class="restw"><button type="button" class="restb" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}Récup ${fmtRest(r)}</button></div>`:''}</li>`}).join('')}</ul>${liftLine(i)}`:td.kind==='jjb'?'':'<p class="ftr" style="margin:0 0 var(--sp-1)">Aucun exercice détaillé.</p>'}
+ return `${td.kind==='run'&&td.items.length?runBar(td.items):''}${td.items.length?`${exList(i)}${liftLine(i)}`:td.kind==='jjb'?'':'<p class="ftr" style="margin:0 0 var(--sp-1)">Aucun exercice détaillé.</p>'}
   ${td.note?`<p class="ftr sessnote">${esc(td.note)}</p>`:''}`}
+// today's session can be followed set by set: one circle per set, ticking one starts the rest
+const setsN=e=>Math.max(1,Math.min(10,parseInt(e.sets)||1));
+const setsDone=(i,e)=>Math.min(setsN(e),((S.sport.sets||{})[dayYmd(i)]||{})[e.name]||0);
+function exList(i){const td=sdays()[i],live=i===dow(),nx=live?(k=>k>=0?k:td.items.findIndex(e=>setsDone(i,e)<setsN(e)))(td.items.findIndex(e=>setsDone(i,e)>0&&setsDone(i,e)<setsN(e))):-1;
+ return `<ul class="exl" data-exl="${i}">${td.items.map((e,k)=>{const kg=td.kind==='renfo'?(S.sport.lifts[dayYmd(i)]||{})[e.name]:null;const tg=kg==null&&td.kind==='renfo'?liftTarget(e.name,parseInt(e.reps),planW(),dayYmd(i)):null;const r=restOf(e,k,td),ns=setsN(e),nd=live?setsDone(i,e):0;return `<li class="${live&&nd>=ns?'done':''}"><span>${esc(e.name)}</span><span>${exLine(e)}${kg!=null?` · ${kgFr(kg)} kg`:tg?` · cible ${kgFr(tg.kg)} kg`:''}</span>${live?`<div class="sets" role="group" aria-label="Séries : ${esc(e.name)}">${Array.from({length:ns},(_,j)=>`<button type="button" class="set ${j<nd?'on':''} ${k===nx&&j===nd?'next':''}" data-act="set" data-i="${i}" data-k="${k}" data-j="${j}" aria-pressed="${j<nd}" aria-label="${ns>1?`Série ${j+1} sur ${ns}`:'Fait'} : ${esc(e.name)}">${j<nd?ic('check'):ns>1?j+1:''}</button>`).join('')}${r?`<button type="button" class="restq" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}${fmtRest(r)}</button>`:''}</div>`:r?`<div class="restw"><button type="button" class="restb" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}Récup ${fmtRest(r)}</button></div>`:''}</li>`}).join('')}</ul>`}
+// tap a set: ticks it and those before it, or unticks back to it; a new tick starts the rest unless the session is over
+function setTap(i,k,j){const td=sdays()[i],e=td.items[k];if(!e)return;const y=dayYmd(i),o={...((S.sport.sets||{})[y]||{})},d=setsDone(i,e),nd=j<d?j:j+1;
+ if(nd)o[e.name]=nd;else delete o[e.name];S.sport.sets=S.sport.sets||{};if(Object.keys(o).length)S.sport.sets[y]=o;else delete S.sport.sets[y];save('sport');
+ document.querySelectorAll(`[data-exl="${i}"]`).forEach(ul=>{const t=document.createElement('div');t.innerHTML=exList(i);ul.replaceWith(t.firstElementChild)});
+ const f=document.querySelector(`[data-exl="${i}"] [data-k="${k}"][data-j="${j}"]`);if(f)f.focus({preventScroll:true});
+ if(nd<=d){tick(4);return}tick();const all=td.items.every(x=>setsDone(i,x)>=setsN(x)),r=restOf(e,k,td);
+ if(all){restStop();toast(wk().includes(i)?'Toutes les séries sont faites':'Toutes les séries sont faites · marque la séance comme faite');return}
+ if(r)restStart(e.name,r)}
 // rest between sets: 2 min 30 on the main lifts, 75 s elsewhere, none for warm-ups, runs and single sets;
 // a value set by hand (editor, or −15 / +15 on the timer) is kept per exercise in S.sport.rest
 const MAINRX=/^(Squat|Soulevé de terre|Développé couché|Développé militaire|Rowing barre)/;
@@ -1078,10 +1102,10 @@ function liftTarget(name,reps,w,y){if(!MAIN.includes(name)||!reps)return null;
  const hist=Object.keys(S.sport.lifts).filter(k=>k<y&&S.sport.lifts[k][name]!=null).sort(),missed=k=>!!k&&(S.sport.miss[k]||[]).includes(name);
  const last=hist[hist.length-1],prev=hist[hist.length-2],step=/haltères/.test(name)?1:2.5,r=v=>Math.round(v/step)*step;
  if(missed(last))return missed(prev)?{kg:r(S.sport.lifts[last][name]*.9),why:'reset'}:{kg:S.sport.lifts[last][name],why:'hold'};
- // never below the last clean load plus one step, except in a light week
- const m=S.sport.maxes[name],wi=Math.min(Math.max(w,1),PLAN_W),pct=m?r(m.kg/(1+(reps+2)/30)*WMOD[wi-1]):0,up=last&&!LIGHT.includes(wi)?S.sport.lifts[last][name]+step:0;
+ // never below the last clean load plus one step (a light week's load does not count), except in a light week
+ const m=S.sport.maxes[name],wi=Math.min(Math.max(w,1),PLAN_W),pct=m?r(m.kg/(1+(reps+2)/30)*WMOD[wi-1]):0,up=last&&!LIGHT.includes(wi)?Math.max(S.sport.lifts[last][name],prev&&!missed(prev)?S.sport.lifts[prev][name]:0)+step:0;
  return pct||up?(up>pct?{kg:up,why:'up'}:{kg:pct,why:''}):null}
-const WHY={up:'un cran au-dessus de la dernière séance réussie',hold:'charge gardée après une série ratée',reset:'−10 % après deux séances bloquées'};
+const WHY={up:'un cran au-dessus de tes dernières séances',hold:'charge gardée après une série ratée',reset:'−10 % après deux séances bloquées'};
 function liftLine(i){const td=sdays()[i];const ex=liftable(td);if(!ex.length)return'';const o=S.sport.lifts[dayYmd(i)]||{},n=ex.filter(e=>o[e.name]!=null).length;
  return `<div class="runlog"><span>${n?`Charges notées : ${n} sur ${ex.length}`:'Charges à noter'}</span><button class="lnk" data-act="liftlog" data-i="${i}">${n?'Modifier':'Noter'}</button></div>`}
 function liftSheet(i,then){const td=sdays()[i],y=dayYmd(i),o=S.sport.lifts[y]||{},ex=liftable(td),fin=then&&!wk().includes(i);let chips=0,hasMain=false;
@@ -1703,6 +1727,7 @@ document.addEventListener('click',ev=>{
  else if(act==='sessdone'){const inSheet=!!sheet;if(inSheet)closeSheet(false);sessToggle(+a.dataset.i,inSheet,!inSheet&&tab==='sport'&&!!a.closest('.sessact.anchored'))}
  else if(act==='editday')dayEditor(+a.dataset.i);
  else if(act==='rest')restStart(a.dataset.n,+a.dataset.s);
+ else if(act==='set')setTap(+a.dataset.i,+a.dataset.k,+a.dataset.j);
  else if(act==='munlock'){pinSheet(S.money.pin?'enter':'new1');bioTry()}
  else if(act==='mlock'){moneyLock();$('[data-act=munlock]')?.focus({preventScroll:true})}
  else if(act==='mpin')pinSheet('old');

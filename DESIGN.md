@@ -233,7 +233,8 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Checkbox:** 26px circle, 2px ink ring, filled with `--on` and a `--on-mark` tick when done.
 - **Chips:** 38px pills on fill; selected in ink.
 - **Segmented control:** pill track on fill, ink thumb.
-- **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row. Below it, an outlined « Récup » pill with a timer icon starts the rest countdown.
+- **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row. On another day, an outlined « Récup » pill with a timer icon sits below and starts the rest countdown.
+- **Set circles** (today's session only): under each exercise, one 32px ringed circle per set, numbered (a single unnumbered circle when there is one set or a duration). Tapping one ticks it and those before it (ink fill, white tick); tapping a ticked one unticks back to it. A new tick starts that exercise's rest at once; the rest length stays as a quiet secondary timer label at the row's end to start it by hand. The next set to do carries a thicker ink ring, on the exercise in progress or else the first unfinished one. A finished exercise's name turns secondary. When every set is ticked the rest stops and a toast says so; marking the session done stays an explicit action.
 - **Rest bar** (`.restbar`): ink pill in the anchored action's slot above the dock. While it runs it replaces that action, and it leaves room for the « + ». It moves to the top while a sheet is open.
   - Contents: big tabular countdown, −15 / +15 ghost pills, lemon « Stop ».
   - A lemon line along the bottom empties with time. The screen stays on while it runs (Wake Lock).
