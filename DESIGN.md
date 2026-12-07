@@ -234,6 +234,8 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Chips:** 38px pills on fill; selected in ink.
 - **Segmented control:** pill track on fill, ink thumb.
 - **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row. On another day, an outlined « Récup » pill with a timer icon sits below and starts the rest countdown.
+- **Séance du jour row** (Aujourd'hui): once a set is ticked, its subtitle reads « N séries sur T » until the session is marked done.
+- **Long names:** exercise names wrap anywhere rather than overflow; a session title over 18 characters drops to title-2 size.
 - **Set circles** (today's session only): under each exercise, one 32px ringed circle per set, numbered (a single unnumbered circle when there is one set or a duration). Tapping one ticks it and those before it (ink fill, white tick); tapping a ticked one unticks back to it. A new tick starts that exercise's rest at once; the rest length stays as a quiet secondary timer label at the row's end to start it by hand. The next set to do carries a thicker ink ring, on the exercise in progress or else the first unfinished one. A finished exercise's name turns secondary. When every set is ticked the rest stops; if loads are still to note, the « Charges » sheet opens with the proposed loads already typed in (« Enregistrer et marquer faite » validates, « Annuler » leaves nothing), otherwise a toast says so. Every loaded exercise has a « Série ratée » chip; main lifts follow the max-based target, accessories earn one step (1 kg dumbbell, 2,5 kg bar) after two sessions running with every set ticked at the same load.
 - **Rest bar** (`.restbar`): ink pill in the anchored action's slot above the dock. While it runs it replaces that action, and it leaves room for the « + ». It moves to the top while a sheet is open.
   - Contents: big tabular countdown, −15 / +15 ghost pills, lemon « Stop ».
@@ -265,7 +267,7 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 ## Motion
 
 - **Curves:** one strong ease-out (`--ease-out`, `cubic-bezier(.16,1,.3,1)`) for anything that enters, leaves or moves; never `ease-in`. Durations: 100ms press, 180ms state change, 250ms movement; only rare moments (a day closed, the wheel's first draw) run longer.
-- **Press:** pressable things shrink to `scale(.97)` for 100ms. A check mark grows from `scale(.8)` with a fade.
+- **Press:** every pressable thing answers on touch-down: buttons, chips, set circles, card header actions and the rest bar's keys shrink to `scale(.97)` for 100ms; text links in sheet bars dim; rows darken. A check mark grows from `scale(.8)` with a fade. Control labels are not selectable and never open the long-press callout; content text stays selectable.
 - **Sheets:** a spring that follows the finger, can be caught mid-way, and closes on a flick.
 - **Lists:** rows glide to their new place (FLIP, 280ms) and new rows fade in. Ticking a task draws its strike once, then the row moves; the strike is never replayed.
 - **Reduced motion:** movement goes, fades and colour changes stay (sheets and the long-press menu fade).

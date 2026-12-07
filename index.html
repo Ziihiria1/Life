@@ -120,10 +120,10 @@
 /* ---------- base ---------- */
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-html{scroll-padding-top:72px;scroll-padding-bottom:calc(2*var(--dockh) + 2*var(--dock-gap) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-top:72px;scroll-padding-bottom:calc(2*var(--dockh) + 2*var(--dock-gap) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--font-ui);letter-spacing:var(--track-body);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
-button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 ::selection{background:var(--tint-selection)}
 input,textarea{caret-color:var(--tint)}
 [hidden]{display:none!important}
@@ -324,7 +324,7 @@ label.cell{cursor:pointer}
 .btn.done{background:var(--lemon);color:var(--ink)}
 .btn.ghost{background:var(--fill);color:var(--text)}
 .btn.dis{opacity:.4;pointer-events:none}
-.link{color:var(--tint);font-size:var(--fs-body);min-height:var(--hit-min);padding:0 var(--sp-1);display:inline-flex;align-items:center}
+.link{color:var(--tint);-webkit-user-select:none;user-select:none;font-size:var(--fs-body);min-height:var(--hit-min);padding:0 var(--sp-1);display:inline-flex;align-items:center}
 .link.dis{opacity:.35;pointer-events:none}
 
 /* ---------- inputs ---------- */
@@ -379,7 +379,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .wsum{padding:var(--sp-1-5) var(--sp-4) var(--sp-4);font-size:var(--fs-subhead);line-height:var(--lh-subhead);color:var(--text-secondary)}
 .wsum b{color:var(--text);font-weight:var(--fw-semibold)}
 .sess{padding:var(--sp-1) var(--sp-4) 0;overflow:visible}
-.sess h3{margin:var(--sp-0-5) 0 var(--sp-2);font-size:var(--fs-large-title);line-height:var(--lh-large-title);letter-spacing:var(--track-display);line-height:var(--lh-title-2);font-weight:var(--fw-semibold);letter-spacing:var(--track-title)}
+.sess h3.long{font-size:var(--fs-title-2);line-height:var(--lh-title-2)}
+.sess h3{text-wrap:balance;overflow-wrap:anywhere;margin:var(--sp-0-5) 0 var(--sp-2);font-size:var(--fs-large-title);line-height:var(--lh-large-title);letter-spacing:var(--track-display);line-height:var(--lh-title-2);font-weight:var(--fw-semibold);letter-spacing:var(--track-title)}
 .sessact{position:sticky;bottom:calc(var(--dockh) + var(--sp-5) + env(safe-area-inset-bottom,0px));z-index:var(--z-sticky);margin:0 calc(-1*var(--sp-4));padding:var(--sp-3) var(--sp-4) var(--sp-4);border-radius:0 0 var(--group-radius) var(--group-radius);background:var(--surface);box-shadow:0 -1px 0 var(--bar-line)}
 .sessact.anchored:not(.okbar){background:none!important;box-shadow:none!important}
 .sessact.anchored:not(.okbar) .btn{box-shadow:var(--shadow-float)}
@@ -442,7 +443,7 @@ body.typing .sessact.anchored{display:none}
 /* pillar pastille: a line number in its line colour */
 .dot{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--white);font-size:var(--fs-caption-1);font-weight:var(--fw-semibold);font-variant-numeric:lining-nums}
 .exl li{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-0-5) var(--sp-3);padding:var(--sp-3) 0;border-top:1px solid var(--separator);font-size:var(--fs-body);min-height:46px}
-.exl li span:first-child{flex:1 1 5em}
+.exl li span:first-child{flex:1 1 5em;min-width:0;overflow-wrap:anywhere}
 .exl li span+span{margin-left:auto;padding:var(--sp-0-5) var(--sp-2);border-radius:var(--r-full);background:var(--fill);color:var(--text);font-weight:var(--fw-semibold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .prow .trail{max-width:55%;overflow:hidden;text-overflow:ellipsis}
 .prow .trail.on{color:var(--text)}
@@ -560,6 +561,9 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 .set{position:relative;width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--control-border);color:var(--text-secondary);font-size:var(--fs-footnote);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;transition:background-color var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard),transform var(--dur-press) var(--ease-standard)}
 .set::after{content:"";position:absolute;inset:-6px -4px}
 .set:active{transform:scale(.97)}
+:is(.chip,.misschip,.lnk,.hdrbtn,.restb,.restq,.restbar button){transition-property:transform,background-color,color,box-shadow;transition-duration:var(--dur-press);transition-timing-function:var(--ease-out)}
+:is(.chip,.misschip,.lnk,.hdrbtn,.restb,.restq,.restbar button):active{transform:scale(.97)}
+.link:active{opacity:.55}
 .set.next{box-shadow:inset 0 0 0 2.5px var(--text);color:var(--text)}
 .set.on{background:var(--on);box-shadow:none;color:var(--on-mark)}
 .set svg{width:14px;height:14px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -1014,7 +1018,7 @@ function vTodos(){
  const bump=prevDayDone!==null&&done>prevDayDone,arrive=complete&&prevComplete===false;prevDayDone=done;prevComplete=complete;
  const prog=total?`<div class="dayprog ${complete?'ok':''} ${arrive?'arrive':''}" role="status"><div class="row">${complete?ic('check')+'Journée bouclée':`<span><b class="${bump?'bump':''}">${done}</b> sur ${total} terminée${total>1?'s':''}</span>`}</div>${total<=12?`<div class="line ${total===1?'one':''}" aria-hidden="true" style="--lp:${total>1&&done?(Math.min(done,total)-1)/(total-1):0}">${Array.from({length:total},(_,k)=>`<i class="${k<done?'on':''} ${k===done&&!complete?'next':''}"></i>`).join('')}</div>`:`<div class="track" aria-hidden="true"><div data-p="${Math.round(done/total*100)}" style="transform:translateX(${(prevPct??Math.round(done/total*100))-100}%)"></div></div>`}</div>`:'';
  const sessRow=hasSess?`<div class="cell sessrow ${sessDone?'done':''} ${sessDone&&justDone==='sess'?'justdone':''}"><button class="chk sessck ${sessDone?'on':''}" data-act="sessdone" data-i="${i}" aria-pressed="${sessDone}" aria-label="${sessDone?'Séance faite, décocher':'Marquer la séance comme faite'}">${ic('check')}</button>
-   <button class="main rowbtn" data-act="opensess" aria-label="Séance ${esc(sd.title)}, ${sd.items.length} exercices. Voir le détail"><span class="tx"><span class="st">${esc(sd.title)}</span></span><small>${sd.sub?esc(sd.sub):'Séance de sport'}${!sd.sub&&sd.items.length?' · '+sd.items.length+' exercice'+(sd.items.length>1?'s':''):''}</small></button></div>`:'';
+   <button class="main rowbtn" data-act="opensess" aria-label="Séance ${esc(sd.title)}, ${sd.items.length} exercices. Voir le détail"><span class="tx"><span class="st">${esc(sd.title)}</span></span><small>${sd.sub?esc(sd.sub):'Séance de sport'}${(()=>{const t=sd.items.reduce((n,e)=>n+setsN(e),0),d=sd.items.reduce((n,e)=>n+setsDone(i,e),0);return d&&!sessDone?` · ${d} série${d>1?'s':''} sur ${t}`:!sd.sub&&sd.items.length?' · '+sd.items.length+' exercice'+(sd.items.length>1?'s':''):''})()}</small></button></div>`:'';
  const pins=S.notes.items.filter(n=>n.pin).sort((a,b)=>b.ts-a.ts).slice(0,3);
  const groups={};later.forEach(t=>(groups[t.due]=groups[t.due]||[]).push(t));
  const CAP=50,fin=showAllDone?finished:finished.slice(0,CAP);
@@ -1167,7 +1171,7 @@ function vSport(){
  else if(!p)lead=`<div class="hdr" role="heading" aria-level="2">Autre programme</div><div class="group"><div class="empty" style="padding-bottom:var(--sp-3)">Pars d'un modèle, ou touche un jour plus bas pour créer ta séance.</div>
    <button class="cell tap" data-act="preset" data-p="fb"><div class="main">Full body<small>3 séances : lundi, mercredi, vendredi</small></div>${chev}</button>
    <button class="cell tap" data-act="preset" data-p="ppl"><div class="main">Push / Pull / Legs<small>3 séances : lundi, mercredi, vendredi</small></div>${chev}</button></div>`;
- else if(td.title){const did=w.includes(i);lead=`<div class="group sess" data-blk><div class="sesshd">${sessHead(i,`<h3>${esc(td.title)}</h3>`)}</div>${sessBody(i)}
+ else if(td.title){const did=w.includes(i);lead=`<div class="group sess" data-blk><div class="sesshd">${sessHead(i,`<h3${td.title.length>18?' class="long"':''}>${esc(td.title)}</h3>`)}</div>${sessBody(i)}
    ${did?sessOk(i)+runLine(i):`<div class="sessact anchored">${liftable(td).length?`<button class="btn" data-act="liftlog" data-i="${i}" data-then="1">Noter les charges</button>`:`<button class="btn" data-act="sessdone" data-i="${i}" aria-pressed="false">Marquer comme faite</button>`}</div>`}</div>`}
  else{const n=nextSession(),nd=D[n];lead=`<div class="group"><div class="cell"><div class="main">Repos aujourd'hui<small>Prochaine séance : ${DAYS_LONG[n].toLowerCase()}, ${esc(nd.title)}</small></div></div></div>`}
  return largeTitle('Sport')+(pl?'':planOffer())+lead+
