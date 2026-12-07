@@ -232,23 +232,26 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 - **Buttons:** ink pill, 54px; done state lemon with ink text; ghost on fill with ink text.
 - **Checkbox:** 26px circle, 2px ink ring, filled with `--on` and a `--on-mark` tick when done.
 - **Chips:** 38px pills on fill; selected in ink.
-- **Segmented control:** pill track on fill, ink thumb.
+- **Segmented control:** pill track on fill, ink thumb, 44px segments.
 - **Exercise rows:** the set count or duration sits in a small fill pill at the end of the row. On another day, an outlined « Récup » pill with a timer icon sits below and starts the rest countdown.
 - **Séance du jour row** (Aujourd'hui): once a set is ticked, its subtitle reads « N séries sur T » until the session is marked done.
 - **Long names:** exercise names wrap anywhere rather than overflow; a session title over 18 characters drops to title-2 size.
 - **Set circles** (today's session only): under each exercise, one 32px ringed circle per set, numbered (a single unnumbered circle when there is one set or a duration). Tapping one ticks it and those before it (ink fill, white tick); tapping a ticked one unticks back to it. A new tick starts that exercise's rest at once; the rest length stays as a quiet secondary timer label at the row's end to start it by hand. The next set to do carries a thicker ink ring, on the exercise in progress or else the first unfinished one. A finished exercise's name turns secondary. When every set is ticked the rest stops; if loads are still to note, the « Charges » sheet opens with the proposed loads already typed in (« Enregistrer et marquer faite » validates, « Annuler » leaves nothing), otherwise a toast says so. Every loaded exercise has a « Série ratée » chip; main lifts follow the max-based target, accessories earn one step (1 kg dumbbell, 2,5 kg bar) after two sessions running with every set ticked at the same load.
-- **Rest bar** (`.restbar`): ink pill in the anchored action's slot above the dock. While it runs it replaces that action, and it leaves room for the « + ». It moves to the top while a sheet is open.
+- **Rest bar** (`.restbar`): ink pill in the anchored action's slot above the dock. While it runs it replaces that action and spans the full column; the « + » steps aside during a live session and a rest, so the bottom holds one floating thing above the dock. The screen-sleep warning shows once per app run. It moves to the top while a sheet is open.
   - Contents: big tabular countdown, −15 / +15 ghost pills, lemon « Stop ».
   - A lemon line along the bottom empties with time. The screen stays on while it runs (Wake Lock).
   - At zero the bar turns lemon, vibrates and beeps.
   - −15 / +15 change this rest only. If the length changed, the bar asks « Toujours 2 min 45 ? » with an ink « Garder » and a ghost « Non ». « Garder » saves it for that exercise, with an undo toast.
 - **Task sheet:** Statut (segmented), then Échéance (Aujourd'hui, Demain, Date…, Sans date), a small « Moment » subhead (Matin, Après-midi, Soir, Heure…), then a « Prioritaire » switch row. Date, moment and priority never share one chip group.
 - **Week strip** (Sport): a done day is a filled circle with a tick, a planned day an ink ring, a planned day already past and not done a dashed ring (spoken « manquée »), rest a dot. Today carries an outer ring; below 360px the circles are 30px and the ring sits closer.
-- **Plan offer** (empty Sport): lemon card with the plan's summary, then an ink pill « Démarrer cette semaine » and a ghost pill « Autre programme… ».
+- **Plan offer** (Sport without the plan): white card, below today's session when one is planned, with the plan's summary, then an ink pill « Démarrer cette semaine » and a ghost pill « Autre programme… ».
 - **Card header action** (`.hdrbtn`): a fill pill at the right of a card title (« Réorganiser »); on the blue card it sits on the darkest blue so its white label stays above 4.5:1. When active it turns into an `--on` pill reading « OK ».
 - **Moment subheads** (`.hdr2.mo`): Matin, Après-midi, Soir, Dans la journée split À faire and Chaque jour. In-progress and late tasks come first in their own group, without a subhead, followed by « Reporter ». The subheads appear only when the remaining items span at least two moments. A time decides the moment (before 12h, 12h to 18h, from 18h). Without a time, the picked chip decides it.
 - **Reorder handle** (`.grip`): three short lines at the row's end, 48px wide. Only items without a time get one. Dragging lifts the row with the float shadow while the others slide. Arrow keys move it one place.
-- **Header button:** 48px white circle; an orange badge when offline.
+- **Header button:** 48px white circle with the cloud icon when synced. Otherwise a white pill with the icon and one word, « Local » or « Hors ligne »; an orange dot at its corner when a backup is due.
+- **Loads sheet** (end of session): a one-line lead, then one row per exercise: name, sets × reps and target, the load field (44px) on the right, and under the name a quiet « Série ratée » toggle (18px box, 44px hit area, red when on). Loads with a target or a history come prefilled. « Enregistrer et marquer faite » sticks to the bottom; the anchored bar then says « Séance faite · N sur P » (or the raised maxima) with no extra toast.
+- **Long-press hint:** a footnote under À faire, until the row menu has been opened once.
+- **Switch:** ink when on (blue stays for cards and links).
 - **Wheel:** one thick ring per pillar, laid on a 14 % tint track of its own colour, rounded ends, 2px gaps. A provisional pillar ends on a white dot. The centre holds the score in big bold Outfit (or « 3/9 évalués » until every factor is rated).
 - **Pillar rows:** name and status, then the percentage in a pill of the pillar colour. The pill is outlined while provisional and grey fill when not rated.
 - **Account table** (`.mtab`): the last card of Vie. While locked it is a single row with a lock icon in a fill circle. Unlocked, it shows:
