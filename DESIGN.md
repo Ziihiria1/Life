@@ -261,6 +261,7 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
   - the ink pill « Nouvelle opération », above the table so it never drifts down as the month fills;
   - the table itself, as a CSS subgrid: day of the month (the navigation already shows the month), name, gain, loss, and a 26px checkbox for « Débité » in a 44px column. The columns size to their content, so the header always lines up.
   - The header row only shows when the month has rows.
+  - « Réorganiser » (a card header pill, shown when a day of the month holds two rows or more) swaps each « Débité » box for a grip on days with several rows. A row moves only among the rows of its own day; days stay in date order. « Verrouiller » hides while reordering, and below 360px it shrinks to a lock icon. Changing the month or locking ends the mode; changing a row's date drops its place.
   - A habitual row carries a 14px secondary repeat icon after its name.
   - Settings close the card as a plain group: « Rester ouvert 5 min » switch, « Empreinte » switch (only where the device offers it), « Changer le code ».
   - Names are hyphenated in French and stop at two lines with an ellipsis; the full name lives in the sheet and in the row's spoken label. The whole row opens the edit sheet, whose amount and date fields are wide enough to read back a figure like « 12 450,00 ».
