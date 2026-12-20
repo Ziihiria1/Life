@@ -649,9 +649,11 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .mtab>.group{grid-column:1/-1}
 .mday{grid-column:1/-1;display:grid;grid-template-columns:subgrid;background:var(--fill);border-radius:var(--group-radius)}
 .mdt{grid-column:1/-1;margin:0;padding:var(--sp-3) var(--sp-3) var(--sp-1);font-size:var(--fs-subhead);line-height:var(--lh-subhead);font-weight:var(--fw-semibold);color:var(--text)}
-.msort{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-4) var(--sp-1) var(--sp-2)}
-.msort>span{font-size:var(--fs-subhead);color:var(--text-secondary)}
-.msort .seg{flex:1;margin:0}
+.msort{display:flex;justify-content:flex-end;margin:var(--sp-3) 0 var(--sp-1)}
+.msortb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 var(--sp-3) 0 var(--sp-2);border-radius:var(--r-full);background:var(--fill);color:var(--text);font-size:var(--fs-footnote);font-weight:var(--fw-semibold);transition:transform var(--dur-press) var(--ease-out)}
+.msortb::after{content:"";position:absolute;inset:-6px 0}
+.msortb:active{transform:scale(.97)}
+.msortb svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .mrow{position:relative;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px}
 .mrow+.mrow::before,.mrow+.empty::before{content:"";position:absolute;top:0;left:var(--sp-3);right:var(--sp-3);height:1px;background:var(--separator)}
 .mcells{grid-column:1/4;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);text-align:left;color:var(--text);font-size:var(--fs-subhead);font-variant-numeric:tabular-nums}
@@ -717,7 +719,7 @@ const P={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
- play:'<path d="M7 5v14l12-7z"/>',rep:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',finger:'<path d="M12 11.5v3a6 6 0 0 1-1.3 3.7"/><path d="M8.5 9.3A4 4 0 0 1 16 11.5v2a10 10 0 0 1-.8 3.9"/><path d="M6.2 7.4A7 7 0 0 1 19 11.5v1"/><path d="M5 11.5a7 7 0 0 0 .3 2M8 12.5v1a9 9 0 0 1-1.7 5.2"/><path d="M8.8 3.8A9 9 0 0 1 20.7 8"/>',del:'<path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a2 2 0 0 1-1.5-.7L3 12l4.7-5.8a2 2 0 0 1 1.5-.7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
+ play:'<path d="M7 5v14l12-7z"/>',rep:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',finger:'<path d="M12 11.5v3a6 6 0 0 1-1.3 3.7"/><path d="M8.5 9.3A4 4 0 0 1 16 11.5v2a10 10 0 0 1-.8 3.9"/><path d="M6.2 7.4A7 7 0 0 1 19 11.5v1"/><path d="M5 11.5a7 7 0 0 0 .3 2M8 12.5v1a9 9 0 0 1-1.7 5.2"/><path d="M8.8 3.8A9 9 0 0 1 20.7 8"/>',del:'<path d="M9.2 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2a2 2 0 0 1-1.5-.7L3 12l4.7-5.8a2 2 0 0 1 1.5-.7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',sort:'<path d="M8 19V5M4.5 8.5 8 5l3.5 3.5M16 5v14M12.5 15.5 16 19l3.5-3.5"/>',timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 2.5h5"/>',pause:'<path d="M9 5v14M15 5v14"/>',
  pin:'<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  chev:'<path d="M1.5 1.5L6.5 6.5L1.5 11.5"/>',
@@ -1247,7 +1249,7 @@ function moneyBlock(){
   <div class="group mstats" aria-label="${esc(cap(mLabel(ym)))}"><div><span>Gains du mois</span><b>${eur(g)} €</b></div><div><span>Pertes du mois</span><b>${eur(l)} €</b></div><div><span>Solde du mois</span><b>${sEur(g-l)}</b></div></div>
   <div class="madd"><button class="btn" data-act="madd">Nouvelle opération</button></div>
   ${reoM?'<p class="ftr reohint">Glisse une opération par sa poignée pour la ranger dans sa journée ; les jours restent dans l\'ordre choisi.</p>':''}
-  ${Object.keys(perDay).length>1?`<div class="msort"><span id="msortL">Jours</span>${seg('msort',[['asc','Croissant'],['desc','Décroissant']],S.money.desc?'desc':'asc','data-msort').replace('role="group"','role="group" aria-labelledby="msortL"')}</div>`:''}
+  ${Object.keys(perDay).length>1?`<div class="msort"><button type="button" class="msortb" data-act="msort" aria-label="Jours ${S.money.desc?'du plus récent au plus ancien':'du plus ancien au plus récent'}. Inverser l'ordre">${ic('sort','aria-hidden="true"')}${S.money.desc?'Plus récents d\'abord':'Plus anciens d\'abord'}</button></div>`:''}
   <div class="mtab ${reoM?'reo':''}">${rows.length?`<div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Nom</span><span>Gain</span><span>Perte</span></div><span>${reoM?'':'Débité'}</span></div>`:''}
   ${Object.keys(perDay).sort((a,b)=>(a<b?-1:1)*dir).map(day=>{const dd=new Date(day+'T12:00'),dt=cap(dd.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));return `<section class="mday" aria-label="${esc(dt)}"><h3 class="mdt">${esc(dt)}</h3>${rows.filter(r=>r.d===day).map(r=>{const d=dd,dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}" data-kind="money" data-id="${esc(r.id)}" data-day="${r.d}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}${r.rec?', habituelle':''}. Modifier"><span class="mn" dir="auto">${esc(r.name)}${r.rec?`<i class="mrec" aria-hidden="true">${ic('rep')}</i>`:''}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button>${reoM?(perDay[r.d]>1?`<button type="button" class="grip mgrip" data-grip="money" data-id="${esc(r.id)}" aria-label="Déplacer « ${esc(r.name)} » parmi les opérations du ${esc(dl)}. Flèches haut et bas"><i></i><i></i><i></i></button>`:'<span></span>'):`<button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button>`}</div>`}).join('')}</section>`}).join('')}
   ${rows.length?'':`<div class="group"><div class="empty"><b>Aucune opération en ${esc(MONTHS_FR[+ym.slice(5)-1])}</b>Touche « Nouvelle opération » pour noter une dépense ou une rentrée.</div></div>`}</div>
@@ -1705,7 +1707,6 @@ document.addEventListener('click',ev=>{
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const fc=ev.target.closest('[data-fill]');if(fc){const inp=$(`.sheet [data-lift="${fc.dataset.fill}"]`),on=fc.getAttribute('aria-pressed')!=='true';inp.value=on?fc.dataset.kg:'';fieldErr(inp,'');fc.setAttribute('aria-pressed',on);fc.classList.toggle('on',on);return}
  const mc=ev.target.closest('[data-miss]');if(mc){const v=mc.getAttribute('aria-pressed')!=='true';mc.setAttribute('aria-pressed',v);mc.classList.toggle('on',v);return}
- const msb=ev.target.closest('[data-msort]');if(msb){const v=msb.dataset.msort==='desc';if(v!==S.money.desc){S.money.desc=v;save('money');flip(render)}return}
  const wv=ev.target.closest('[data-wv]');if(wv){const box=wv.closest('.sesswhere'),i=+box.dataset.i,y=dayYmd(i);if(wv.dataset.wv==='home')S.sport.where[y]='home';else delete S.sport.where[y];save('sport');
   if(sheet&&box.closest('.sheet'))sheet.el.querySelector('.sbody').innerHTML=sessSheetBody(i);else render();
   requestAnimationFrame(()=>{const g=document.querySelector(`.sesswhere[data-i="${i}"] .seg`);if(g)segGo(g)});return}
@@ -1771,6 +1772,7 @@ document.addEventListener('click',ev=>{
  else if(act==='rest')restStart(a.dataset.n,+a.dataset.s);
  else if(act==='set')setTap(+a.dataset.i,+a.dataset.k,+a.dataset.j);
  else if(act==='munlock'){pinSheet(S.money.pin?'enter':'new1');bioTry()}
+ else if(act==='msort'){S.money.desc=!S.money.desc;save('money');flip(render);$('[data-act=msort]')?.focus({preventScroll:true})}
  else if(act==='mlock'){moneyLock();$('[data-act=munlock]')?.focus({preventScroll:true})}
  else if(act==='mpin')pinSheet('old');
  else if(act==='mforgot'){pinSt.mode='forgot';pinRender()}
