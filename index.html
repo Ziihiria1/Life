@@ -564,7 +564,7 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 .grip{flex:none;align-self:stretch;width:48px;margin:calc(-1*var(--cell-pad-y)) calc(-1*var(--cell-pad-x)) calc(-1*var(--cell-pad-y)) 0;display:grid;place-content:center;gap:4px;touch-action:none;cursor:grab;color:var(--text-secondary)}
 .grip i{display:block;width:18px;height:2px;border-radius:var(--r-full);background:currentColor}
 .dragging>:is(.sw,.mrow){transition:transform var(--dur-base) var(--ease-out)}
-.mrow.lift{z-index:3;transition:none;background:var(--surface-hover);box-shadow:var(--shadow-float);border-radius:var(--r-xs)}
+.mrow.lift{z-index:3;transition:none;background:var(--surface);box-shadow:var(--shadow-float);border-radius:var(--r-xs)}
 .mrow.lift::before,.mrow.lift+.mrow::before{opacity:0}
 .mtab .mgrip{width:44px;margin:0;justify-self:center}
 .mtab.reo .mcells{pointer-events:none}
@@ -645,14 +645,19 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .mrec{display:inline-block;margin-left:.35em;vertical-align:-1px;color:var(--text-secondary)}
 .mrec svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .mset{margin-top:var(--sp-5)}
-.mtab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 44px;column-gap:var(--sp-2)}
-.mtab>.empty{grid-column:1/-1}
+.mtab{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;column-gap:var(--sp-2);row-gap:var(--sp-2)}
+.mtab>.group{grid-column:1/-1}
+.mday{grid-column:1/-1;display:grid;grid-template-columns:subgrid;background:var(--fill);border-radius:var(--group-radius)}
+.mdt{grid-column:1/-1;margin:0;padding:var(--sp-3) var(--sp-3) var(--sp-1);font-size:var(--fs-subhead);line-height:var(--lh-subhead);font-weight:var(--fw-semibold);color:var(--text)}
+.msort{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-4) var(--sp-1) var(--sp-2)}
+.msort>span{font-size:var(--fs-subhead);color:var(--text-secondary)}
+.msort .seg{flex:1;margin:0}
 .mrow{position:relative;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px}
 .mrow+.mrow::before,.mrow+.empty::before{content:"";position:absolute;top:0;left:var(--sp-3);right:var(--sp-3);height:1px;background:var(--separator)}
-.mcells{grid-column:1/5;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);text-align:left;color:var(--text);font-size:var(--fs-subhead);font-variant-numeric:tabular-nums}
-.mcells span:nth-child(3),.mcells span:nth-child(4){text-align:right}
+.mcells{grid-column:1/4;display:grid;grid-template-columns:subgrid;align-items:center;min-height:52px;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);text-align:left;color:var(--text);font-size:var(--fs-subhead);font-variant-numeric:tabular-nums}
+.mcells span:nth-child(2),.mcells span:nth-child(3){text-align:right}
 .mcells .mn{font-size:var(--fs-body);line-height:var(--lh-subhead);min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
-.mcells span:nth-child(3),.mcells span:nth-child(4){min-width:3.2em;white-space:nowrap}
+.mcells span:nth-child(2),.mcells span:nth-child(3){min-width:3.2em;white-space:nowrap}
 .mrow .chk{justify-self:center}
 .mhead{min-height:0}
 .mhead .mcells,.mhead>span{min-height:0;padding-top:var(--sp-2);padding-bottom:var(--sp-1);font-size:var(--fs-caption-1);color:var(--text-secondary);letter-spacing:var(--track-small)}
@@ -804,7 +809,7 @@ function sanitize(){
   if(!at&&cur===50&&(v.goal==null||+v.goal===50))cur=null; // the old 50/50 default was never a real rating
   return[id,{cur,goal:v.goal==null?null:clamp(v.goal,0,100),at,mig:cur!=null&&!at&&(fromOld||!!v.mig)}]})))};
  const MO0=S.money&&typeof S.money==='object'?S.money:{},amt=v=>v===''||v==null||!(+v>=0&&+v<=1e7)?null:Math.round(+v*100)/100;
- S.money={pin:/^[0-9a-f]{64}$/.test(MO0.pin||'')?MO0.pin:'',salt:typeof MO0.salt==='string'?MO0.salt.slice(0,64):'',grace:!!MO0.grace,bio:typeof MO0.bio==='string'&&/^[A-Za-z0-9_-]{8,400}$/.test(MO0.bio)?MO0.bio:'',
+ S.money={desc:!!MO0.desc,pin:/^[0-9a-f]{64}$/.test(MO0.pin||'')?MO0.pin:'',salt:typeof MO0.salt==='string'?MO0.salt.slice(0,64):'',grace:!!MO0.grace,bio:typeof MO0.bio==='string'&&/^[A-Za-z0-9_-]{8,400}$/.test(MO0.bio)?MO0.bio:'',
   rows:arr(MO0.rows).filter(r=>isDay(r.d)&&r.d>=M_FIRST&&r.d<=M_LAST&&String(r.name??'').trim()).map(r=>({id:String(r.id||uid()),d:r.d,name:String(r.name).slice(0,80),gain:amt(r.gain),loss:amt(r.loss),deb:!!r.deb,rec:typeof r.rec==='string'&&r.rec?r.rec.slice(0,40):null,ord:Number.isFinite(r.ord)?r.ord:null,ts:+r.ts||Date.now()})).filter(r=>r.gain!=null||r.loss!=null)};
  if(!S.prefs||typeof S.prefs!=='object')S.prefs={name:''};S.prefs.lastBackup=+S.prefs.lastBackup||0;S.prefs.lastNudge=+S.prefs.lastNudge||0;S.prefs.lpSeen=!!S.prefs.lpSeen;
 }
@@ -1232,7 +1237,7 @@ const amtVal=t=>{t=String(t).replace(/[\s  ]/g,'').replace(',','.');if(!t)ret
 const net=r=>(r.gain||0)-(r.loss||0);
 function moneyBlock(){
  if(!moneyOpen)return `<div class="hdr" role="heading" aria-level="2">Compte</div><div class="group"><button class="cell tap mlock" data-act="munlock"><span class="lockic" aria-hidden="true">${ic('lock')}</span><span class="main">${S.money.pin?'Déverrouiller':'Créer ton code'}<small>${S.money.pin?'Code à 6 chiffres':'6 chiffres, demandés à chaque ouverture'}</small></span>${chev}</button></div>`;
- const ym=mCur(),k=M_LIST.indexOf(ym),end=ym+'-31',rows=S.money.rows.filter(r=>r.d.startsWith(ym)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:((a.ord??1e9)-(b.ord??1e9))||a.ts-b.ts);
+ const ym=mCur(),k=M_LIST.indexOf(ym),end=ym+'-31',dir=S.money.desc?-1:1,rows=S.money.rows.filter(r=>r.d.startsWith(ym)).sort((a,b)=>a.d<b.d?-dir:a.d>b.d?dir:((a.ord??1e9)-(b.ord??1e9))||a.ts-b.ts);
  const perDay={};rows.forEach(r=>{perDay[r.d]=(perDay[r.d]||0)+1});const canM=Object.values(perDay).some(n=>n>1);if(reorder==='money'&&!canM)reorder=null;const reoM=reorder==='money';
  const g=rows.reduce((a,r)=>a+(r.gain||0),0),l=rows.reduce((a,r)=>a+(r.loss||0),0),upto=S.money.rows.filter(r=>r.d<=end),cum=upto.reduce((a,r)=>a+net(r),0),pend=upto.filter(r=>!r.deb).reduce((a,r)=>a+net(r),0);
  const arrow=(dir,on)=>`<button class="mnav ${dir}" data-act="mmonth" data-d="${dir==='prev'?-1:1}" ${on?'':'disabled'} aria-label="${dir==='prev'?'Mois précédent':'Mois suivant'}">${chev}</button>`;
@@ -1241,10 +1246,11 @@ function moneyBlock(){
   <div class="mbal"><div><span>Solde fin ${esc(mLabel(ym))}</span><b>${sEur(cum)}</b>${Math.abs(pend)>=.005?`<em class="mdone">Déjà débité : <strong>${sEur(cum-pend)}</strong></em>`:''}</div>${Math.abs(pend)>=.005?`<p class="mpend"><b>${sEur(pend)}</b> à venir<span class="vh">, pas encore débités</span></p>`:upto.length?'<p class="mpend done">Tout est débité</p>':''}</div>
   <div class="group mstats" aria-label="${esc(cap(mLabel(ym)))}"><div><span>Gains du mois</span><b>${eur(g)} €</b></div><div><span>Pertes du mois</span><b>${eur(l)} €</b></div><div><span>Solde du mois</span><b>${sEur(g-l)}</b></div></div>
   <div class="madd"><button class="btn" data-act="madd">Nouvelle opération</button></div>
-  ${reoM?'<p class="ftr reohint">Glisse une opération par sa poignée pour la ranger dans sa journée ; les jours restent dans l\'ordre des dates.</p>':''}
-  <div class="group mtab ${reoM?'reo':''}">${rows.length?`<div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Date</span><span>Nom</span><span>Gain</span><span>Perte</span></div><span>${reoM?'':'Débité'}</span></div>`:''}
-  ${rows.map(r=>{const d=new Date(r.d+'T12:00'),dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}" data-kind="money" data-id="${esc(r.id)}" data-day="${r.d}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}${r.rec?', habituelle':''}. Modifier"><span>${two(d.getDate())}</span><span class="mn" dir="auto">${esc(r.name)}${r.rec?`<i class="mrec" aria-hidden="true">${ic('rep')}</i>`:''}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button>${reoM?(perDay[r.d]>1?`<button type="button" class="grip mgrip" data-grip="money" data-id="${esc(r.id)}" aria-label="Déplacer « ${esc(r.name)} » parmi les opérations du ${esc(dl)}. Flèches haut et bas"><i></i><i></i><i></i></button>`:'<span></span>'):`<button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button>`}</div>`}).join('')}
-  ${rows.length?'':`<div class="empty"><b>Aucune opération en ${esc(MONTHS_FR[+ym.slice(5)-1])}</b>Touche « Nouvelle opération » pour noter une dépense ou une rentrée.</div>`}</div>
+  ${reoM?'<p class="ftr reohint">Glisse une opération par sa poignée pour la ranger dans sa journée ; les jours restent dans l\'ordre choisi.</p>':''}
+  ${Object.keys(perDay).length>1?`<div class="msort"><span id="msortL">Jours</span>${seg('msort',[['asc','Croissant'],['desc','Décroissant']],S.money.desc?'desc':'asc','data-msort').replace('role="group"','role="group" aria-labelledby="msortL"')}</div>`:''}
+  <div class="mtab ${reoM?'reo':''}">${rows.length?`<div class="mrow mhead" aria-hidden="true"><div class="mcells"><span>Nom</span><span>Gain</span><span>Perte</span></div><span>${reoM?'':'Débité'}</span></div>`:''}
+  ${Object.keys(perDay).sort((a,b)=>(a<b?-1:1)*dir).map(day=>{const dd=new Date(day+'T12:00'),dt=cap(dd.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));return `<section class="mday" aria-label="${esc(dt)}"><h3 class="mdt">${esc(dt)}</h3>${rows.filter(r=>r.d===day).map(r=>{const d=dd,dl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return `<div class="mrow ${r.deb?'deb':''}" data-kind="money" data-id="${esc(r.id)}" data-day="${r.d}"><button class="mcells" data-act="medit" data-id="${esc(r.id)}" aria-label="${esc(dl)}, ${esc(r.name)}${r.gain?', gain '+eur(r.gain)+' €':''}${r.loss?', perte '+eur(r.loss)+' €':''}${r.rec?', habituelle':''}. Modifier"><span class="mn" dir="auto">${esc(r.name)}${r.rec?`<i class="mrec" aria-hidden="true">${ic('rep')}</i>`:''}</span><span>${r.gain?eur(r.gain):''}</span><span>${r.loss?eur(r.loss):''}</span></button>${reoM?(perDay[r.d]>1?`<button type="button" class="grip mgrip" data-grip="money" data-id="${esc(r.id)}" aria-label="Déplacer « ${esc(r.name)} » parmi les opérations du ${esc(dl)}. Flèches haut et bas"><i></i><i></i><i></i></button>`:'<span></span>'):`<button class="chk ${r.deb?'on':''}" data-act="mdeb" data-id="${esc(r.id)}" aria-pressed="${r.deb}" aria-label="${esc(r.name)} : ${r.deb?'passé sur le compte. Décocher':'marquer comme passé sur le compte'}">${ic('check')}</button>`}</div>`}).join('')}</section>`}).join('')}
+  ${rows.length?'':`<div class="group"><div class="empty"><b>Aucune opération en ${esc(MONTHS_FR[+ym.slice(5)-1])}</b>Touche « Nouvelle opération » pour noter une dépense ou une rentrée.</div></div>`}</div>
   <div class="group mset"><label class="cell"><span class="main">Rester ouvert 5 min<small>Quand tu passes sur une autre appli ou un autre onglet</small></span><input type="checkbox" class="switch" role="switch" data-mgrace ${S.money.grace?'checked':''}></label>
    ${bioOk?`<label class="cell"><span class="main">Empreinte<small>Proposée avant le code</small></span><input type="checkbox" class="switch" role="switch" data-mbio ${S.money.bio?'checked':''}></label>`:''}
    <button class="cell more" data-act="mpin">Changer le code</button></div>`}
@@ -1699,6 +1705,7 @@ document.addEventListener('click',ev=>{
  const qk=ev.target.closest('[data-qk]');if(qk){quickSwitch(qk.dataset.qk);return}
  const fc=ev.target.closest('[data-fill]');if(fc){const inp=$(`.sheet [data-lift="${fc.dataset.fill}"]`),on=fc.getAttribute('aria-pressed')!=='true';inp.value=on?fc.dataset.kg:'';fieldErr(inp,'');fc.setAttribute('aria-pressed',on);fc.classList.toggle('on',on);return}
  const mc=ev.target.closest('[data-miss]');if(mc){const v=mc.getAttribute('aria-pressed')!=='true';mc.setAttribute('aria-pressed',v);mc.classList.toggle('on',v);return}
+ const msb=ev.target.closest('[data-msort]');if(msb){const v=msb.dataset.msort==='desc';if(v!==S.money.desc){S.money.desc=v;save('money');flip(render)}return}
  const wv=ev.target.closest('[data-wv]');if(wv){const box=wv.closest('.sesswhere'),i=+box.dataset.i,y=dayYmd(i);if(wv.dataset.wv==='home')S.sport.where[y]='home';else delete S.sport.where[y];save('sport');
   if(sheet&&box.closest('.sheet'))sheet.el.querySelector('.sbody').innerHTML=sessSheetBody(i);else render();
   requestAnimationFrame(()=>{const g=document.querySelector(`.sesswhere[data-i="${i}"] .seg`);if(g)segGo(g)});return}
