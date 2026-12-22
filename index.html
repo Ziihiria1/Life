@@ -389,7 +389,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sessact.anchored:not(.okbar) .btn{box-shadow:var(--shadow-float)}
 .sessact.anchored{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));bottom:calc(var(--dockh) + var(--dock-gap) + env(safe-area-inset-bottom,0px));margin:0;border-radius:var(--group-radius) var(--group-radius) 0 0;padding:var(--sp-2);box-shadow:0 -6px 16px -8px rgba(14,27,44,.18)}
 /* after « Marquer comme faite », the bar itself says it, in place, then leaves */
-.okbar{display:flex;align-items:center;gap:var(--sp-2);border-radius:var(--r-full)!important;box-shadow:var(--shadow-float)!important;padding:var(--sp-1) calc(var(--btn-h) + var(--sp-3)) var(--sp-1) var(--sp-4)!important;min-height:calc(var(--btn-h) + 2*var(--sp-1))!important;background:var(--plaque)!important;color:var(--plaque-text);font-weight:var(--fw-semibold);animation:okIn var(--dur-base) var(--ease-out) both;transition:opacity var(--dur-base) var(--ease-out)}
+.okbar{display:flex;align-items:center;gap:var(--sp-2);border-radius:var(--r-full)!important;box-shadow:var(--shadow-float)!important;padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4)!important;min-height:calc(var(--btn-h) + 2*var(--sp-1))!important;background:var(--plaque)!important;color:var(--plaque-text);font-weight:var(--fw-semibold);animation:okIn var(--dur-base) var(--ease-out) both;transition:opacity var(--dur-base) var(--ease-out)}
 .okbar svg{width:20px;height:20px;flex:none}
 .okbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .okbar .lnk{min-height:44px;padding:0 var(--sp-3);color:var(--ink);font-weight:var(--fw-semibold);border-radius:var(--r-full);background:var(--lemon)}
@@ -401,7 +401,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sfoot{margin-top:var(--sp-5)}
 [data-lform] .lfhead{margin:0 0 var(--sp-3);padding:0 var(--sp-1);color:var(--text)}
 :is([data-mform],[data-lform]) .sfoot{position:sticky;bottom:calc(-1*(var(--sp-6) + env(safe-area-inset-bottom,0px)));z-index:1;margin-top:var(--sp-3);padding:var(--sp-2) 0 calc(var(--sp-6) + env(safe-area-inset-bottom,0px));margin-bottom:calc(-1*(var(--sp-6) + env(safe-area-inset-bottom,0px)));background:var(--bg)}
-body:has(.sessact.anchored:not(.okbar)) .fab,body:has(.restbar) .fab{opacity:0;pointer-events:none;transform:scale(.9);visibility:hidden;transition:transform var(--dur-press) var(--ease-standard),opacity var(--dur-fast) var(--ease-out),visibility 0s linear var(--dur-fast)}
+body:has(.sessact.anchored) .fab,body:has(.restbar) .fab{opacity:0;pointer-events:none;transform:scale(.9);visibility:hidden;transition:transform var(--dur-press) var(--ease-standard),opacity var(--dur-fast) var(--ease-out),visibility 0s linear var(--dur-fast)}
 body.typing .sessact.anchored{display:none}
 .sessgap{height:calc(50px + 2*var(--sp-2) + var(--sp-4))}
 .exl{list-style:none;margin:0;padding:0}
@@ -425,7 +425,7 @@ body.typing .sessact.anchored{display:none}
 .runf input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--danger-text)}
 .qsum{gap:var(--sp-2)}
 .qsum .qmore{color:var(--tint);font-weight:var(--fw-semibold)}
-.misschip{display:flex;align-items:center;margin-top:var(--sp-1-5);min-height:var(--chip-h);padding:0 var(--sp-3);border-radius:var(--r-full);background:var(--fill);font-size:var(--fs-footnote);font-weight:var(--fw-semibold);color:var(--text-secondary);width:max-content}
+.misschip{display:flex;align-items:center;margin-top:var(--sp-1-5);min-height:44px;padding:0 var(--sp-3);border-radius:var(--r-full);background:var(--fill);font-size:var(--fs-footnote);font-weight:var(--fw-semibold);color:var(--text-secondary);width:max-content}
 .misschip.on{background:var(--danger-text);color:var(--text-on-tint)}
 .runf .u{color:var(--text-secondary);font-size:var(--fs-subhead)}
 .runf input::placeholder{color:var(--text-placeholder-on-fill)}
@@ -446,9 +446,21 @@ body.typing .sessact.anchored{display:none}
 .pline i.cur{background:var(--blue-500);box-shadow:none}
 .plab{position:relative;height:18px;margin-top:var(--sp-1-5);font-size:var(--fs-caption-1);color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .plab span{position:absolute;top:0;white-space:nowrap}
-.plab span:nth-child(2){left:calc(4.5/16*100%);transform:translateX(-50%)}
-.plab span:nth-child(3){left:calc(11.5/16*100%);transform:translateX(-50%)}
-.plab span:last-child{right:0}
+.plab span[style]{left:calc((var(--at) - .5)/16*100%);transform:translateX(-50%)}
+.plab span.end{right:0}
+.pline i.t{box-shadow:inset 0 0 0 1.5px var(--text)}
+.pline i.cur.x,.pline i.cur.t{box-shadow:inset 0 0 0 2px var(--lemon)}
+.jj{color:var(--text);font-weight:var(--fw-semibold)}
+.cues{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:var(--sp-1-5)}
+.cues input{min-width:0;height:var(--chip-h);min-height:44px;padding:0 var(--sp-3);border:1px solid var(--control-border);border-radius:var(--r-md);background:var(--surface);font:inherit;font-size:var(--fs-body);color:var(--text)}
+.cues input:focus-visible{outline:2px solid var(--blue-500);outline-offset:1px}
+.cuebig{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);margin:0 0 var(--sp-3);font-size:var(--fs-title-2);line-height:var(--lh-title-2);font-weight:var(--fw-semibold);letter-spacing:var(--track-title)}
+.cuebig span::before{content:'« '}.cuebig span::after{content:' »'}
+.salert{margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-md);background:var(--fill);font-size:var(--fs-footnote);line-height:var(--lh-footnote);color:var(--text);text-wrap:pretty}
+.prow .trail.miss{color:var(--danger-text)}
+button.wd{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.wd i{transition:transform var(--dur-press) var(--ease-standard)}
+button.wd:active i{transform:scale(.92)}
 /* a run's steps drawn to length: easy parts light, work parts dark */
 .rbar{display:flex;gap:3px;height:12px;margin:0 0 var(--sp-3);border-radius:var(--r-full);overflow:hidden}
 .rbar i{background:var(--fill-strong);border-radius:var(--r-full)}
@@ -590,6 +602,12 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 .restq{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--sp-1);color:var(--text-secondary);font-size:var(--fs-subhead);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
 .restq svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .exl li.done>span:first-child{color:var(--text-secondary)}
+.durb{position:relative;margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:var(--sp-0-5) var(--sp-2) var(--sp-0-5) var(--sp-1-5);border-radius:var(--r-full);background:var(--fill);color:var(--text);font-weight:var(--fw-semibold);white-space:nowrap;font-variant-numeric:tabular-nums;transition:transform var(--dur-press) var(--ease-out),background-color var(--dur-press) var(--ease-out)}
+.durb:active{background:var(--fill-strong);transform:scale(.97)}
+.durb::after{content:'';position:absolute;inset:-10px -4px}
+.durb svg{width:18px;height:18px;padding:4px;border-radius:50%;background:var(--ink);fill:var(--white);stroke:none}
+.restbar.work:not(.done) .rb-n{display:block}
+.restbar.paused .rb-c{opacity:.5}
 .restb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 var(--sp-3) 0 var(--sp-2);border-radius:var(--r-full);box-shadow:inset 0 0 0 1.5px var(--fill-strong);color:var(--text);font-size:var(--fs-subhead);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
 .restb::after{content:"";position:absolute;inset:-5px 0}
 .restb svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -613,7 +631,7 @@ body.sheet-on .restbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(-
 .restbar.done .rb-x{background:var(--ink);color:var(--white)}
 .restbar .rb-m{flex:1 0 auto}
 .restbar.done .rb-m{flex:1 1 0}
-@media (max-width:359px){.restbar{padding-left:var(--sp-3);gap:2px}.restbar button{min-width:44px;padding:0 var(--sp-1-5)}.restbar .rb-c{font-size:var(--fs-title-3);margin-right:var(--sp-1)}}
+@media (max-width:359px){.okbar .lnk{padding:0 var(--sp-2)}.restbar{padding-left:var(--sp-3);gap:2px}.restbar button{min-width:44px;padding:0 var(--sp-1-5)}.restbar .rb-c{font-size:var(--fs-title-3);margin-right:var(--sp-1)}}
 .nums.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nums.n4 label:nth-child(odd){border-left:0}
 .nums.n4 label:nth-child(n+3){border-top:1px solid var(--separator)}
@@ -793,6 +811,7 @@ function sanitize(){
  for(const k in S.sport.done){S.sport.done[k]=Array.isArray(S.sport.done[k])?[...new Set(S.sport.done[k].map(Number).filter(n=>n>=0&&n<7))]:[]}
  const R0=sp.runs&&typeof sp.runs==='object'?sp.runs:{},W0=sp.where&&typeof sp.where==='object'?sp.where:{};
  S.sport.plan=sp.plan&&typeof sp.plan==='object'&&isDay(sp.plan.start)?{id:'mma',start:sp.plan.id==='mma'?sp.plan.start:'2027-01-11'}:null;
+ if(S.sport.plan&&sp.plan.id==='mma'){const f=sp.plan.f2,n=isDay(f)?Math.round((isoMs(f)-isoMs(S.sport.plan.start))/DAY):-1;if(f==='')S.sport.plan.f2='';else if(n>=98&&n<=111)S.sport.plan.f2=f}
  S.sport.runs={};for(const k in R0){const r=R0[k];if(isDay(k)&&r&&+r.sec>0&&+r.km>0)S.sport.runs[k]={sec:Math.round(+r.sec),km:Math.round(+r.km*100)/100,t:['30','5','10'].includes(r.t)?r.t:''}}
  const L0=sp.lifts&&typeof sp.lifts==='object'?sp.lifts:{};S.sport.lifts={};
  for(const k in L0){if(!isDay(k)||!L0[k]||typeof L0[k]!=='object')continue;const o={};for(const n in L0[k]){const v=+L0[k][n];if(n&&n.length<=80&&v>0&&v<=500)o[n]=Math.round(v*4)/4}if(Object.keys(o).length)S.sport.lifts[k]=o}
@@ -801,6 +820,7 @@ function sanitize(){
  for(const k in X0)if(isDay(k)&&Array.isArray(X0[k])){const v=X0[k].map(String).filter(n=>n.length<=80);if(v.length)S.sport.miss[k]=[...new Set(v)]}
  const RS0=sp.rest&&typeof sp.rest==='object'?sp.rest:{};S.sport.rest={};for(const n in RS0){const v=+RS0[n];if(n.length<=80&&v>=0&&v<=900)S.sport.rest[n]=Math.round(v)}
  const ST0=sp.sets&&typeof sp.sets==='object'?sp.sets:{};S.sport.sets={};for(const k in ST0){if(!isDay(k)||k<plusDays(-35)||!ST0[k]||typeof ST0[k]!=='object')continue;const o={};for(const n in ST0[k]){const v=+ST0[k][n];if(n&&n.length<=80&&Number.isInteger(v)&&v>0&&v<=10)o[n]=v}if(Object.keys(o).length)S.sport.sets[k]=o}
+ S.sport.cues=[0,1].map(j=>String((Array.isArray(sp.cues)?sp.cues[j]:'')??'').replace(/\s+/g,' ').slice(0,24));
  S.sport.where={};for(const k in W0)if(isDay(k)&&k>=plusDays(-30)&&W0[k]==='home')S.sport.where[k]='home';
  const L=S.life&&typeof S.life==='object'?S.life:{},src=L.f&&typeof L.f==='object'?L.f:null,old=arr(L.cats);
  const OLD={sante:['sport'],famille:['famille'],loisirs:['loisirs']};
@@ -861,17 +881,35 @@ async function restoreData(file){let v;try{v=JSON.parse(await file.text())}catch
 const openTasks=()=>S.todos.items.filter(t=>!t.done);
 const wk=()=>S.sport.done[weekKey()]||[];
 // ---------- MMA + 10 km plan: 16 weeks from Monday 11 January 2027. Mon A, Tue easy run, Wed MMA, Thu B, Fri mental (camps), Sat run, Sun C or cardio combat.
-// Fight 1 on Wednesday of week 5, fight 2 (to confirm) on Wednesday of week 16. Weeks before the start are a « mise en route ».
-const PLAN_W=16,PLAN_FROM='2027-01-11',LIGHT=[4,5,6,10,15,16];
-const PH=w=>w<1?'pre':w<=3||w===13||w===14?'camp':w===4||w===15?'taper':w===5||w===16?'fight':w===6?'recup':w===10?'deload':'build';
-const PHASE=w=>w<1?'Mise en route':w<=3?'Camp 1':w===4||w===15?'Affûtage':w===5?'Semaine du combat':w===16?'Semaine du combat 2':w===6?'Récupération':w===10?'Allègement':w<=9?'Construction':w<=12?'Force et vitesse':'Camp 2';
-// [week, day index, label]
-const KEYS=[[1,5,'Test 30 min'],[5,2,'Combat · 3 × 5 min'],[10,5,'Bilan 5 km'],[12,5,'10 km sous 60 min'],[16,2,'Combat 2 · à confirmer']];
+// Fight 1 on Wednesday of week 5. Fight 2 defaults to Wednesday of week 16 and can be moved within weeks 15–16 or dropped (plan.f2: '' = none).
+// Weeks before the start are a « mise en route ».
+const PLAN_W=16,PLAN_FROM='2027-01-11';
+const isoMs=d=>{const [y,m,x]=d.split('-').map(Number);return +new Date(y,m-1,x)};
+const pYmd=(w,i)=>{const d=new Date(isoMs(S.sport.plan.start));d.setDate(d.getDate()+(w-1)*7+i);return ymd(d)};
+// fight 2 as {w, d, set}; null when dropped
+function F2(){const pl=S.sport.plan;if(!pl)return null;if(pl.f2==='')return null;
+ if(pl.f2){const n=Math.round((isoMs(pl.f2)-isoMs(pl.start))/DAY);return {w:Math.floor(n/7)+1,d:n%7,set:true}}
+ return {w:16,d:2,set:false}}
+const fightDay=w=>w===5?2:(f=>f&&f.w===w?f.d:-1)(F2());
+function PH(w){if(w<1)return'pre';if(w<=3)return'camp';if(w===4)return'taper';if(w===5)return'fight';if(w===6)return'recup';
+ const f=F2();if(f){if(w===f.w)return'fight';if(w===f.w-1)return'taper';if(w===f.w-2||w===f.w-3)return'camp';if(w===f.w+1)return'recup'}
+ return w===10||(!f&&w===15)?'deload':'build'}
+const lightW=w=>['taper','fight','recup','deload'].includes(PH(w));
+const PHASE=w=>({pre:'Mise en route',camp:w<=3?'Camp 1':'Camp 2',taper:'Affûtage',fight:w===5?'Semaine du combat':'Semaine du combat 2',recup:'Récupération',deload:'Allègement'})[PH(w)]||(w<=9?'Construction':'Force et vitesse');
+const k10=()=>{const f=F2();return f&&f.w===15?11:12};
+// key dates: [week, day, label, test]
+function keys(){const f=F2();return [[1,5,'Test 30 min','30'],[5,2,'Combat · 3 × 5 min',''],[10,5,'Bilan 5 km','5'],[k10(),5,'10 km sous 60 min','10']].concat(f?[[f.w,f.d,f.set?'Combat 2 · 3 × 5 min':'Combat 2 · à confirmer','',1]]:[])}
+// load share of the 2-in-reserve weight: heavy triples in the camps, ~77 % of max in construction, 60–70 % around the fights
+function wmod(w){const ph=PH(w),f=F2();if(ph==='pre')return .97;if(ph==='camp')return w<=3?[.97,.99,1][w-1]:(f&&w===f.w-3?1:1.01);
+ return {taper:.85,fight:.75,recup:.8,deload:.85}[ph]||({7:.95,8:.98,9:1,11:1.01,12:1.03,13:1.02,14:1.03,16:.95}[w]||1)}
+// position in a camp: 1, 2, 3 for camp 1; 1, 2 for camp 2; 4 for a taper
+const campIdx=w=>PH(w)==='taper'?4:w<=3?w:(f=>f?w-(f.w-4):1)(F2());
 // Saturday run per week: [title, minutes, steps [label, value], test]
 const WARM=["Échauffement facile + 3 accélérations","12 min"],COOL=["Retour au calme facile","10 min"],
  R_COMBAT=n=>["Fractionné combat",n>3?45:40,[WARM,["5 min de 30 s vite / 30 s footing, puis 1 min de marche",`× ${n}`],COOL]],
  R_SPEED=["Rappel de vitesse",35,[["Échauffement facile","12 min"],["1 min vite + 1 min 30 lent","× 5"],COOL]],
- R_EASY=["Footing de récupération",20,[["Footing très facile, ou marche rapide","20 min"]]];
+ R_EASY=["Footing de récupération",20,[["Footing très facile, ou marche rapide","20 min"]]],
+ R_F4=["Fractionné 4 min",50,[WARM,["4 min vite + 3 min footing","× 4"],COOL]];
 const RUN0=["Sortie facile",40,[["Footing facile","40 min"],["Accélérations progressives de 20 s","× 4"]]];
 const RUNS=[
  ["Test 30 min",40,[["Échauffement : marche puis footing très lent","10 min"],["Course la plus régulière possible ; note la distance","30 min"]],"30"],
@@ -884,11 +922,14 @@ const RUNS=[
  ["Bilan 5 km",45,[["Échauffement facile + 3 accélérations","15 min"],["5 km chronométrés, effort régulier","5 km"],["Retour au calme","10 min"]],"5"],
  ["Allure 10 km",60,[["Échauffement facile","12 min"],["12 min allure 10 km + 3 min facile","× 3"],["Retour au calme facile","3 min"]]],
  ["10 km",75,[["Échauffement facile + 3 accélérations","15 min"],["10 km réguliers ; les 2 derniers plus vite si tu te sens bien","10 km"],["Retour au calme","5 min"]],"10"],
- ["Fractionné 4 min",50,[WARM,["4 min vite + 3 min footing","× 4"],COOL]],
- R_COMBAT(4),R_SPEED,R_EASY];
+ ["Allure 10 km",60,[["Échauffement facile","12 min"],["12 min allure 10 km + 3 min facile","× 3"],["Retour au calme facile","3 min"]]],
+ ["Sortie longue",60,[["Footing facile, dont 3 blocs de 5 min à allure 10 km","60 min"]]]];
+function satRun(w){const ph=PH(w);if(w<1)return RUN0;if(w<=4)return RUNS[w-1];if(w===k10())return RUNS[11];
+ if(ph==='recup'||ph==='deload'&&w!==10)return RUNS[5];if(ph==='camp')return campIdx(w)===1?R_F4:R_COMBAT(4);if(ph==='taper')return R_SPEED;
+ return w<=11?RUNS[w-1]:w===16?RUNS[6]:RUNS[w-1]}
 // [gym, home, sets, reps gym, reps home]
 const S2=(g,h)=>[g,h||g];
-function RFx(k,w){const ph=PH(w),camp=ph==='camp'||ph==='taper',F=w>=11&&w<=12,cop=w>=7?'Copenhague, appui sur le pied':'Copenhague, appui sur le genou';
+function RFx(k,w,ph=PH(w)){const camp=ph==='camp'||ph==='taper',F=ph==='build'&&w>=11,cop=w>=7?'Copenhague, appui sur le pied':'Copenhague, appui sur le genou';
  if(k==='A')return camp?["Renfo A","Force et puissance, volume réduit",[
    [...S2("Sauts en longueur, réception stable"),3,"3","3"],
    ["Squat barre","Goblet squat kettlebell, descente en 3 s",3,"3","8"],
@@ -924,7 +965,7 @@ function RFx(k,w){const ph=PH(w),camp=ph==='camp'||ph==='taper',F=w>=11&&w<=12,c
    ["Farmer walk","Farmer walk, haltères ou kettlebell",3,"40 s","40 s"],
    ["Rotations externes d'épaule, poulie","Rotations externes d'épaule, élastique",2,"15","15"],
    [...S2("Nuque : flexion et extension, élastique"),2,"15","15"]]];
- if(k==='K'){const n={1:3,2:4,3:5,4:4,13:4,14:5,15:4}[w]||3;return ["Cardio combat","Rounds de 5 min + gainage",[
+ if(k==='K'){const n=[3,4,5,4][campIdx(w)-1]||4;return ["Cardio combat","Rounds de 5 min + gainage",[
    ["Kettlebell swing","Swing kettlebell ou haltère",3,"10","10"],
    ["Rounds : 30 s shadow, 10 s d'explosion (sprawl, frappes au sac), 20 s de gainage dynamique, en boucle","Rounds : 30 s shadow, 10 s d'explosion (sprawl, frappes dans le vide), 20 s de gainage dynamique, en boucle",n,"5 min","5 min"],
    ["Pallof press, poulie","Pallof press, élastique",2,"10 / côté","10 / côté"],
@@ -936,7 +977,6 @@ function RFx(k,w){const ph=PH(w),camp=ph==='camp'||ph==='taper',F=w>=11&&w<=12,c
   ["Pallof press, poulie","Pallof press, élastique",3,"10 / côté","10 / côté"],
   [...S2("Dead bug"),3,"10","10"],
   ["Finisher 40 s / 20 s : rameur, sprawls, bear crawl, gainage dynamique","Finisher 40 s / 20 s : shadow, sprawls, bear crawl, gainage dynamique",1,"4 tours","4 tours"]]]}
-const isoMs=d=>{const [y,m,x]=d.split('-').map(Number);return +new Date(y,m-1,x)};
 const planW=()=>{const pl=S.sport.plan;return pl?Math.floor(Math.round((weekStart()-isoMs(pl.start))/DAY)/7)+1:0};
 // weeks before the start run the « mise en route »; the plan ends after week 16
 const planOn=()=>!!S.sport.plan&&planW()<=PLAN_W;
@@ -947,51 +987,60 @@ const kmFr=k=>String(k).replace('.',',');
 // 10 km pace from the latest test (Riegel, exponent 1.06); 6:00/km until one is logged
 function pace10(){const t=Object.entries(S.sport.runs).filter(([,r])=>r.t).sort((a,b)=>a[0]<b[0]?1:-1)[0];
  if(!t)return {p:360,src:''};const r=t[1];return {p:r.sec*Math.pow(10/r.km,1.06)/10,src:t[0]}}
-const it=(name,reps,sets)=>({name,sets:sets||'',reps:reps||'',load:''});
+const it=(name,reps,sets,x)=>({name,sets:sets||'',reps:reps||'',load:'',...(x||{})});
 const MIND={1:'des échanges qui tournent en ta faveur : ton jab, tes entrées en lutte, tes enchaînements',2:'les moments durs : dos à la cage, en dessous au sol, fatigué au 3e round, et ta réponse calme',3:'le combat entier, 3 rounds en temps réel, du vestiaire au verdict',4:'ta journée de combat, du réveil à ton entrée'};
-function planDay(w,i,home){const ph=PH(w),light=LIGHT.includes(w),fight=ph==='fight',camp=ph==='camp'||ph==='taper';
- const L=k=>{const [title,sub,ex]=RFx(k,w);return {title,sub,kind:'renfo',light,
-  items:[it(home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors','6 min'),it('Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques','4 min'),it(`Équilibre : sur un pied, ${w<=4?'yeux ouverts':'yeux fermés'}, 30 s par jambe`,'× 2')].concat(ex.map(([g,h,n,rg,rh])=>it(home?h:g,home?rh:rg,n>1?String(light?Math.max(2,Math.round(n*.6)):n):''))),
+const BREATH=it('Respiration lente : inspire 4 s par le nez, expire 6 s','5 min');
+function planDay(w,i,home){const ph0=PH(w),fd=fightDay(w),
+ // in a fight week, the days more than two before the fight run as a taper
+ ph=ph0==='fight'&&i<fd-2?'taper':ph0,light=lightW(w),fight=ph==='fight',camp=ph==='camp'||ph==='taper',f2=F2();
+ const L=k=>{const [title,sub,ex]=RFx(k,w,ph);return {title,sub,kind:'renfo',light,
+  items:[it(home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors','6 min'),it('Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques','4 min'),it(`Équilibre : sur un pied, ${w<=4?'yeux ouverts':'yeux fermés'}`,'30 s / jambe','2')].concat(ex.map(([g,h,n,rg,rh])=>it(home?h:g,home?rh:rg,n>1?String(light?Math.max(2,Math.round(n*.6)):n):'',k==='K'?{nl:1}:null))),
   note:(ph==='recup'?'Semaine de récupération : charges à 60–70 %, aucune série difficile. ':light?'Semaine allégée : moins de séries, charges un peu plus légères. ':ph==='pre'?'Mise en route : garde trois répétitions de marge. ':'')
    +(k==='K'?'Les rounds copient le combat : 5 min, 1 min de pause. Jambes lourdes du fractionné de la veille ? Garde le rythme, remplace les sprawls par du shadow.'
     :k==='C'?'Première séance à sauter si la semaine déborde ; ne la rattrape pas le lendemain.'
     :k==='B'?'Lendemain de sparring : si tu as pris des coups à la tête ou au cou, saute la nuque et garde trois répétitions de marge.'
     :camp?'Peu de séries, charges lourdes, deux répétitions de marge : on garde la force sans fatigue pour le sparring.':'Garde deux répétitions de marge ; quand toutes les séries passent proprement, monte la charge.')}};
  const {p,src}=pace10(),easy=`${mmss(p+60)} à ${mmss(p+90)}/km`;
- if(i===0){if(!fight)return L('A');
-  return {title:'Activation',sub:'Court et vif · 30 min',kind:'renfo',light:true,items:[it(home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors','6 min'),it('Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques','4 min'),
-   it('Sauts en longueur, réception stable','3','2'),it(home?'Goblet squat kettlebell, descente en 3 s':'Squat barre',home?'5':'3','2'),it(home?'Pompes explosives, sur les genoux si besoin':'Lancers de medecine-ball contre un mur','3','2'),it(home?'Pallof press, élastique':'Pallof press, poulie','8 / côté','2')],
-   note:'Charges légères, vitesse maximale, aucune fatigue en sortant : le but est de garder le corps réactif.'}}
- if(i===1){if(fight)return {title:'Veille de combat',sub:'Déblocage · 25 min',kind:'act',items:[it('Footing très facile','15 min'),it('Accélérations progressives de 20 s','× 3'),it('Shadow léger, sans forcer','2 × 2 min'),it('Visualisation : ton entrée, ton premier échange, ton plan','5 min')],
+ if(fight){
+  if(i===fd){const two=w!==5;return {title:two?'Combat 2':'Combat',sub:'Jour J · 3 × 5 min',kind:'act',fight:1,
+   items:[it('Repas 3 à 4 h avant : féculents, un peu de protéines, peu de fibres et de gras'),it('Boire régulièrement jusqu\'à 1 h avant, puis par petites gorgées'),it('Échauffement : mobilité, shadow de plus en plus vif, 3 accélérations','20 min'),it('Respiration : inspire 4 s, expire 6 s','2 min'),it('Tes 2 mots-clés, répétés avant d\'entrer','','',{cue:1})],
+   alert:'Sonné, K.-O., maux de tête, vertiges ou gêne à la lumière après le combat : consulte un médecin, et aucun sport avant son feu vert.',
+   note:(two&&!f2.set?'Date fictive : remplace-la dans Dates clés, ou fais un sparring en conditions réelles (3 × 5 min) avec ton coach. ':'')+'Rien de nouveau aujourd\'hui : ni aliment, ni équipement, ni routine. Après : boire et manger dans l\'heure.'}}
+  if(i===fd-1)return {title:'Veille de combat',sub:'Déblocage · 25 min',kind:'act',items:[it('Footing très facile','15 min'),it('Accélérations progressives de 20 s','× 3'),it('Shadow léger, sans forcer','2 min','2'),it('Visualisation : ton entrée, ton premier échange, ton plan','5 min')],
    note:'Juste réveiller le corps. Ce soir : repas habituel, rien de nouveau, coucher à heure fixe. Une nuit agitée la veille pèse peu si les nuits d\'avant étaient bonnes.'};
-  const min={pre:30,camp:w===1?30:35,taper:25,recup:25,deload:30}[ph]||(w===7?35:w<=9?40:45),hill=ph==='build'&&w>=8,nx=light?4:6;
-  return {title:'Footing facile',sub:`Course · ${min+12} min`,kind:'run',light,items:[it('Gammes : montées de genoux, talons-fesses, pas chassés, 2\u00a0×\u00a020\u00a0m chacun','4 min'),it('Footing facile',`${min} min`),it(hill?'Sprints en côte de 10 s, retour en marchant':'Accélérations progressives de 20 s',`× ${nx}`),it('Mobilité : mollets, fléchisseurs de hanche, ischios','5 min')],
+  if(i===fd-2)return {title:'Activation',sub:'Court et vif · 30 min',kind:'renfo',light:true,items:[it(home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors','6 min'),it('Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques','4 min'),
+   it('Sauts en longueur, réception stable','3','2'),it(home?'Goblet squat kettlebell, descente en 3 s':'Squat barre',home?'5':'3','2'),it(home?'Pompes explosives, sur les genoux si besoin':'Lancers de medecine-ball contre un mur','3','2'),it(home?'Pallof press, élastique':'Pallof press, poulie','8 / côté','2')],
+   note:'Charges légères, vitesse maximale, aucune fatigue en sortant : le but est de garder le corps réactif.'};
+  if(i===5&&i-fd>=3){const [title,min,steps]=R_EASY;return {title,sub:`Course · ${min} min`,kind:'run',light:true,items:steps.map(([n,v])=>it(n,v)),note:'Seulement si tu n\'as aucun symptôme depuis le combat (maux de tête, vertiges, nausées, gêne à la lumière). Sinon : repos, médecin, puis reprise par étapes.'}}
+  return {title:'',items:[]}}
+ if(i===0)return L('A');
+ if(i===1){const min={pre:30,camp:w===1?30:35,taper:25,recup:25,deload:30}[ph]||(w===7?35:w<=9?40:45),hill=ph==='build'&&w>=8,nx=light?4:6;
+  return {title:'Footing facile',sub:`Course · ${min+12} min`,kind:'run',light,items:[it('Gammes : montées de genoux, talons-fesses, pas chassés, 2 × 20 m chacun','4 min'),it('Footing facile',`${min} min`),it(hill?'Sprints en côte de 10 s, retour en marchant':'Accélérations progressives de 20 s',`× ${nx}`),it('Mobilité : mollets, fléchisseurs de hanche, ischios','5 min')],
    note:`Facile : ${easy}, tu dois pouvoir parler. ${hill?'Les sprints en côte : 10 s à fond sur une pente moyenne, redescente en marchant ; ils construisent la vitesse et la puissance sans choc.':'Les accélérations : 20 s de plus en plus vite, retour en marchant.'}`}}
- if(i===2){if(fight){const two=w===16;return {title:two?'Combat 2':'Combat',sub:'3 × 5 min',kind:'act',items:[it('Repas 3 à 4 h avant : féculents, un peu de protéines, peu de fibres et de gras'),it('Boire régulièrement jusqu\'à 1 h avant, puis par petites gorgées'),it('Échauffement : mobilité, shadow de plus en plus vif, 3 accélérations','20 min'),it('Respiration : inspire 4 s, expire 6 s','2 min'),it('Tes 2 mots-clés, répétés avant d\'entrer')],
-   note:(two?'Date fictive : remplace-la par un vrai combat, ou par un sparring en conditions réelles (3 × 5 min) avec ton coach. ':'')+'Rien de nouveau aujourd\'hui : ni aliment, ni équipement, ni routine. Après : boire et manger dans l\'heure. Sonné, K.-O., maux de tête, vertiges ou gêne à la lumière : consulte un médecin, et aucun sport avant son feu vert.'}}
-  const t={camp:['Technique et sparring',w===3||w===14?'Dernier sparring dur avant le combat ; ensuite, sparring léger seulement.':'Sparring en rounds de 5 min. Demain, renfo du haut : si le sparring a été dur, garde de la marge.'],
+ if(i===2){const last=w===3||(f2&&w===f2.w-2);
+  const t=ph0==='fight'?['Technique légère, sans sparring','Semaine du combat : pas de sparring, juste des automatismes et du rythme.']
+   :{camp:['Technique et sparring',last?'Dernier sparring dur avant le combat ; ensuite, sparring léger seulement.':'Sparring en rounds de 5 min. Demain, renfo du haut : si le sparring a été dur, garde de la marge.'],
    taper:['Technique et sparring léger','Pas de sparring dur à moins de 10 jours du combat : la forme ne monte plus, le risque de blessure, si.'],
    recup:['Technique seulement','Pas de sparring cette semaine : les tissus et la tête récupèrent. Après un K.-O. ou des symptômes, le contact attend le feu vert du médecin.'],
    deload:['Technique et sparring léger','Semaine allégée : sparring à 50 %, priorité à la technique.']}[ph]||['Technique et sparring','Demain, renfo du haut du corps : si le sparring a été dur, garde de la marge.'];
   return {title:'MMA',sub:t[0],kind:'jjb',items:[],note:t[1]}}
- if(i===3)return fight?{title:'',items:[]}:L('B');
- if(i===4){if(camp){const m=MIND[w===13?1:w===14?2:ph==='taper'?4:w];return {title:'Prépa mentale',sub:'15 min, au calme',kind:'act',items:[it('Respiration lente : inspire 4 s par le nez, expire 6 s','5 min'),it(`Visualisation : ${m}`,'10 min'),it(w===1||w===13?'Choisis 2 mots-clés courts pour le combat, ex. « mains hautes », « respire »':'Répète tes 2 mots-clés','1 min')],
+ if(i===3)return L('B');
+ if(i===4){if(camp){const ci=campIdx(w);return {title:'Prépa mentale',sub:'15 min, au calme',kind:'act',items:[BREATH,it(`Visualisation : ${MIND[ci]}`,'10 min'),it(ci===1?'Choisis 2 mots-clés courts pour le combat, par exemple « mains hautes », « respire »':'Relis tes 2 mots-clés, change-les s\'ils ne sonnent pas juste','','',{cue:1})],
    note:'Visualise à la première personne, avec les sensations : bruit, souffle, chaleur des gants. Refais 5 min de visualisation au coucher, les soirs de sparring.'};}
-  if(ph==='recup')return {title:'Bilan du combat',sub:'10 min, à froid',kind:'act',items:[it('Note 3 choses qui ont marché'),it('Note 1 priorité à travailler, et parles-en à ton coach'),it('Respiration lente : inspire 4 s, expire 6 s','5 min')],note:'Factuel, sans te juger : ce bilan oriente le bloc de construction qui commence lundi.'};
+  if(ph==='recup')return {title:'Bilan du combat',sub:'10 min, à froid',kind:'act',items:[it('Note 3 choses qui ont marché, dans Idées'),it('Note 1 priorité à travailler, et parles-en à ton coach'),BREATH],note:'Factuel, sans te juger : ce bilan oriente le bloc qui commence lundi.'};
   return {title:'',items:[]}}
- if(i===5){const [title,min,steps,test]=w<1?RUN0:RUNS[w-1],rec=title==='Footing de récupération',frac=/^(Fractionné|Rappel)/.test(title);
+ if(i===5){const [title,min,steps,test]=satRun(w),frac=/^(Fractionné|Rappel)/.test(title);
   return {title,sub:`Course · ${min} min`,kind:'run',test:test||'',light,items:steps.map(([name,v])=>it(name,v)),
-   note:rec?'Seulement si tu n\'as aucun symptôme depuis le combat (maux de tête, vertiges, nausées, gêne à la lumière). Sinon : repos, médecin, puis reprise par étapes.'
-    :test==='10'?`Objectif : moins de 60 min (6:00/km) en restant à l'aise : une phrase courte doit encore passer au 8e km. Note ensuite le temps et la distance.`
+   note:test==='10'?`Objectif : moins de 60 min (6:00/km) en restant à l'aise : une phrase courte doit encore passer au 8e km. Note ensuite le temps et la distance.`
     :test?'Effort régulier du début à la fin, puis note le temps et la distance : ils recalent tes allures.'
     :frac?`Vite : environ ${mmss(p-20)}/km, un effort à 8 sur 10 que tu peux tenir jusqu'à la dernière répétition. Récupération en footing très lent.${/combat/.test(title)?' Le format copie un combat : 5 min d\'efforts répétés, 1 min de pause.':''}`
     :`Allure 10 km : ${mmss(p)}/km · facile : ${easy}${src?'':' (estimation de départ, recalée par le test)'}.`}}
- if(i===6)return fight?{title:'',items:[]}:L(camp?'K':'C');
+ if(i===6)return L(camp?'K':'C');
  return {title:'',items:[]}}
 // French punctuation: a no-break space keeps « ; » and « : » off the start of a line
-const nbsp=t=>t.replace(/ ([;:!?])/g,'\u00a0$1');
+const nbsp=t=>t.replace(/ ([;:!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/(\d) (min|s|km|kg|h|%|×|jours?|semaines?|rounds?|tours?)(?![\wà-ü])/g,'$1\u00a0$2').replace(/(×|J|S) (\d)/g,'$1\u00a0$2');
 const REST=DAYS.map(()=>({title:'',items:[]}));
-const sdays=()=>S.sport.plan?(planOn()?DAYS.map((_,i)=>{const d=planDay(planW(),i,atHome(i));if(d.note)d.note=nbsp(d.note);if(d.items)d.items=d.items.map(e=>({...e,name:nbsp(e.name)}));return d}):REST):S.sport.days;
+const sdays=()=>S.sport.plan?(planOn()?DAYS.map((_,i)=>{const d=planDay(planW(),i,atHome(i));if(d.note)d.note=nbsp(d.note);if(d.sub)d.sub=nbsp(d.sub);if(d.alert)d.alert=nbsp(d.alert);if(d.items)d.items=d.items.map(e=>({...e,name:nbsp(e.name)}));return d}):REST):S.sport.days;
 const planned=()=>sdays().map((d,i)=>d.title?i:-1).filter(i=>i>=0);
 function needAt(t,p){const pl=S.sport.plan;if(!pl)return p;const w=Math.floor(Math.round((t-isoMs(pl.start))/DAY)/7)+1;return w<=PLAN_W?DAYS.filter((_,i)=>planDay(w,i,false).title).length:p}
 function streak(){let k=weekKey(),t=weekStart(),n=0;const p=planned().length;if(!p)return 0;if((S.sport.done[k]||[]).length<p){k=prevWeek(k);t-=7*DAY}
@@ -1131,8 +1180,8 @@ function vTodos(){
 }
 function nextSession(){const D=sdays();for(let k=1;k<=7;k++){const i=(dow()+k)%7;if(D[i].title)return i}return -1}
 function weekCard(){const D=sdays(),w=wk(),p=planned().length,d=w.length,i=dow(),st=streak();
- return `<div class="group"><div class="week" role="list" aria-label="Semaine">${DAYS.map((n,k)=>{const x=D[k];const c=w.includes(k)?'done':x.title?(k<i?'plan miss':'plan'):'';
-  return `<div class="wd ${c} ${k===i?'today':''}" role="listitem"><span aria-hidden="true">${DL[k]}</span><i aria-hidden="true">${w.includes(k)?ic('check'):''}</i><span class="vh">${DAYS_LONG[k]}${k===i?" (aujourd'hui)":''} : ${x.title?esc(x.title)+(w.includes(k)?', faite':k<i?', manquée':', prévue'):'repos'}</span></div>`}).join('')}</div>
+ return `<div class="group"><div class="week" aria-label="Semaine">${DAYS.map((n,k)=>{const x=D[k];const c=w.includes(k)?'done':x.title?(k<i?'plan miss':'plan'):'',tag=x.title?'button':'div';
+  return `<${tag} class="wd ${c} ${k===i?'today':''}"${x.title?` data-act="opensess" data-i="${k}"`:''}><span aria-hidden="true">${DL[k]}</span><i aria-hidden="true">${w.includes(k)?ic('check'):''}</i><span class="vh">${DAYS_LONG[k]}${k===i?" (aujourd'hui)":''} : ${x.title?esc(x.title)+(w.includes(k)?', faite':k<i?', manquée':', prévue')+'. Voir la séance':'repos'}</span></${tag}>`}).join('')}</div>
   <div class="wsum"><b>${d}</b> sur ${p} séance${p>1?'s':''} cette semaine${st?` · série de ${st} semaine${st>1?'s':''} complète${st>1?'s':''}`:''}</div></div>`}
 const exLine=e=>(e.sets&&e.reps?`${esc(e.sets)} × ${esc(e.reps)}`:esc(e.sets||e.reps||''))+(e.load?' · '+esc(e.load):'');
 // minutes in a run step: « 10 min », or « × 6 » applied to the minutes and seconds named in the step
@@ -1140,17 +1189,19 @@ const stepMin=e=>{const sum=t=>[...t.matchAll(/(\d+)\s*min/g)].reduce((a,m)=>a+ 
 const runBar=items=>{const m=items.map(stepMin);if(!m.some(v=>v>0))return'';return `<div class="rbar" aria-hidden="true">${items.map((e,k)=>m[k]>0?`<i class="${/chauffement|calme|^Footing facile$|^Gammes|^Mobilité/i.test(e.name)?'':'w'}" style="flex:${m[k].toFixed(2)}"></i>`:'').join('')}</div>`};
 // one session's content: subtitle, gym / home switch for renfo, exercises or run steps, coaching note
 function sessInner(i){return sessHead(i)+sessBody(i)}
-function sessHead(i,h=''){const td=sdays()[i];
- return `${h}${td.sub?`<p class="sesssub">${esc(td.sub)}${td.light?' · semaine allégée':''}</p>`:''}
+function sessHead(i,h=''){const td=sdays()[i],cw=S.sport.cues.filter(Boolean);
+ return `${h}${td.sub?`<p class="sesssub">${esc(td.sub)}${td.light?' · semaine allégée':''}</p>`:''}${td.fight&&cw.length?`<p class="cuebig" aria-label="Tes mots-clés : ${esc(cw.join(', '))}">${cw.map(c=>`<span>${esc(c)}</span>`).join('')}</p>`:''}
   ${td.kind==='renfo'?`<div class="sesswhere" data-i="${i}">${seg('where',[['gym','Salle'],['home','Maison']],atHome(i)?'home':'gym','data-wv')}</div>`:''}`}
+// the two cue words chosen on mental-prep Fridays, reread before the fight
+const cueFields=i=>`<div class="cues" role="group" aria-label="Tes 2 mots-clés">${[0,1].map(j=>`<input data-cue="${j}" data-i="${i}" maxlength="24" autocomplete="off" autocapitalize="none" enterkeyhint="${j?'done':'next'}" placeholder="${j?'Mot-clé 2':'Mot-clé 1'}" aria-label="Mot-clé ${j+1}" value="${esc(S.sport.cues[j])}">`).join('')}</div>`;
 function sessBody(i){const td=sdays()[i];
- return `${td.kind==='run'&&td.items.length?runBar(td.items):''}${td.items.length?`${exList(i)}${liftLine(i)}`:td.kind==='jjb'?'':'<p class="ftr" style="margin:0 0 var(--sp-1)">Aucun exercice détaillé.</p>'}
+ return `${td.alert?`<p class="salert">${esc(td.alert)}</p>`:''}${td.kind==='run'&&td.items.length?runBar(td.items):''}${td.items.length?`${exList(i)}${liftLine(i)}`:td.kind==='jjb'?'':'<p class="ftr" style="margin:0 0 var(--sp-1)">Aucun exercice détaillé.</p>'}
   ${td.note?`<p class="ftr sessnote">${esc(td.note)}</p>`:''}`}
 // today's session can be followed set by set: one circle per set, ticking one starts the rest
 const setsN=e=>Math.max(1,Math.min(10,parseInt(e.sets)||1));
 const setsDone=(i,e)=>Math.min(setsN(e),((S.sport.sets||{})[dayYmd(i)]||{})[e.name]||0);
 function exList(i){const td=sdays()[i],live=i===dow(),nx=live?(k=>k>=0?k:td.items.findIndex(e=>setsDone(i,e)<setsN(e)))(td.items.findIndex(e=>setsDone(i,e)>0&&setsDone(i,e)<setsN(e))):-1;
- return `<ul class="exl" data-exl="${i}">${td.items.map((e,k)=>{const kg=td.kind==='renfo'?(S.sport.lifts[dayYmd(i)]||{})[e.name]:null;const tg=kg==null&&td.kind==='renfo'?liftTarget(e.name,parseInt(e.reps),planW(),dayYmd(i),setsN(e)):null;const r=restOf(e,k,td),ns=setsN(e),nd=live?setsDone(i,e):0;return `<li class="${live&&nd>=ns?'done':''}"><span>${esc(e.name)}</span>${(()=>{const v=exLine(e)+(kg!=null?` · ${kgFr(kg)} kg`:tg?` · cible ${kgFr(tg.kg)} kg`:'');return v?`<span>${v}</span>`:''})()}${live?`<div class="sets" role="group" aria-label="Séries : ${esc(e.name)}">${Array.from({length:ns},(_,j)=>`<button type="button" class="set ${j<nd?'on':''} ${k===nx&&j===nd?'next':''}" data-act="set" data-i="${i}" data-k="${k}" data-j="${j}" aria-pressed="${j<nd}" aria-label="${ns>1?`Série ${j+1} sur ${ns}`:'Fait'} : ${esc(e.name)}">${j<nd?ic('check'):ns>1?j+1:''}</button>`).join('')}${r?`<button type="button" class="restq" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}${fmtRest(r)}</button>`:''}</div>`:r?`<div class="restw"><button type="button" class="restb" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}Récup ${fmtRest(r)}</button></div>`:''}</li>`}).join('')}</ul>`}
+ return `<ul class="exl" data-exl="${i}">${td.items.map((e,k)=>{const kg=td.kind==='renfo'?(S.sport.lifts[dayYmd(i)]||{})[e.name]:null;const tg=kg==null&&td.kind==='renfo'?liftTarget(e.name,parseInt(e.reps),planW(),dayYmd(i),setsN(e)):null;const r=restOf(e,k,td),ns=setsN(e),nd=live?setsDone(i,e):0;return `<li class="${live&&nd>=ns?'done':''}"><span>${esc(e.name)}</span>${(()=>{const v=exLine(e)+(kg!=null?` · ${kgFr(kg)} kg`:tg?` · cible ${kgFr(tg.kg)} kg`:'');return v?(live&&td.kind!=='run'&&workPlan(e)?`<button type="button" class="durb" data-act="work" data-i="${i}" data-wk="${k}" aria-label="Lancer le minuteur : ${v}, ${esc(e.name)}">${ic('play')}${v}</button>`:`<span>${v}</span>`):''})()}${e.cue&&!(td.fight&&S.sport.cues.some(Boolean))?cueFields(i):''}${live?`<div class="sets" role="group" aria-label="Séries : ${esc(e.name)}">${Array.from({length:ns},(_,j)=>`<button type="button" class="set ${j<nd?'on':''} ${k===nx&&j===nd?'next':''}" data-act="set" data-i="${i}" data-k="${k}" data-j="${j}" aria-pressed="${j<nd}" aria-label="${ns>1?`Série ${j+1} sur ${ns}`:'Fait'} : ${esc(e.name)}">${j<nd?ic('check'):ns>1?j+1:''}</button>`).join('')}${r?`<button type="button" class="restq" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}${fmtRest(r)}</button>`:''}</div>`:r?`<div class="restw"><button type="button" class="restb" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}Récup ${fmtRest(r)}</button></div>`:''}</li>`}).join('')}</ul>`}
 // tap a set: ticks it and those before it, or unticks back to it; a new tick starts the rest unless the session is over
 function setTap(i,k,j){const td=sdays()[i],e=td.items[k];if(!e)return;const y=dayYmd(i),o={...((S.sport.sets||{})[y]||{})},d=setsDone(i,e),nd=j<d?j:j+1;
  if(nd)o[e.name]=nd;else delete o[e.name];S.sport.sets=S.sport.sets||{};if(Object.keys(o).length)S.sport.sets[y]=o;else delete S.sport.sets[y];save('sport');
@@ -1175,7 +1226,7 @@ function restParse(t){t=String(t).trim().toLowerCase().replace(',','.');if(!t)re
  if((m=/^(\d{1,3})\s*(?:s|sec|")?$/.exec(t)))return +m[1];return NaN}
 // loads: one working weight per exercise and date; the footing (first row) and the finisher take none
 const NOLOAD=/^(Mobilité|Équilibre|Sauts|Lancers|Pompes explosives|Finisher|Planche|Dead bug|Releveurs de cheville$|Hip thrust sur une jambe|Nordic|Copenhague|Rounds)|élastique/;
-const liftable=(td)=>td.kind==='renfo'?td.items.filter((e,k)=>k>0&&!NOLOAD.test(e.name)):[];
+const liftable=(td)=>td.kind==='renfo'?td.items.filter((e,k)=>k>0&&!e.nl&&!NOLOAD.test(e.name)):[];
 // a typed load: '' = none, NaN = invalid, else kg
 const kgVal=s=>{s=String(s).trim();if(!s)return'';const v=/^\d{1,3}([.,]\d{1,2})?$/.test(s)?parseFloat(s.replace(',','.')):NaN;return v>0&&v<=500?v:NaN};
 // inline error under a field, announced through aria-describedby
@@ -1185,7 +1236,6 @@ const kgFr=v=>String(v).replace('.',',');
 // main lifts get a target load from an estimated max (Epley); accessories stay by feel
 const MAIN=['Squat barre','Soulevé de terre jambes tendues, barre','Développé couché barre','Développé militaire, haltères','Rowing barre'];
 // share of the 2-in-reserve load each week: heavy triples in the camps, ~77 % of max in construction, 60–70 % around the fights
-const WMOD=[.97,.99,1,.85,.75,.8,.95,.98,1,.85,1.01,1.03,1,1.01,.85,.75];
 const e1rm=(kg,reps)=>reps<=1?kg:kg*(1+reps/30);
 function liftTarget(name,reps,w,y,sets){const main=MAIN.includes(name);if(main?!reps:!sets)return null;
  const hist=Object.keys(S.sport.lifts).filter(k=>k<y&&S.sport.lifts[k][name]!=null).sort(),missed=k=>!!k&&(S.sport.miss[k]||[]).includes(name);
@@ -1193,10 +1243,10 @@ function liftTarget(name,reps,w,y,sets){const main=MAIN.includes(name);if(main?!
  // accessories: double progression — every set ticked at the same load two sessions running earns one step
  if(!main){if(!last)return null;const L=S.sport.lifts[last][name],full=k=>(((S.sport.sets||{})[k]||{})[name]||0)>=sets,wi=Math.min(Math.max(w,1),PLAN_W);
   if(missed(last))return{kg:L,why:'hold'};
-  return prev&&!missed(prev)&&S.sport.lifts[prev][name]===L&&full(last)&&full(prev)&&!LIGHT.includes(wi)?{kg:L+step,why:'acc'}:{kg:L,why:''}}
+  return prev&&!missed(prev)&&S.sport.lifts[prev][name]===L&&full(last)&&full(prev)&&!lightW(wi)?{kg:L+step,why:'acc'}:{kg:L,why:''}}
  if(missed(last))return missed(prev)?{kg:r(S.sport.lifts[last][name]*.9),why:'reset'}:{kg:S.sport.lifts[last][name],why:'hold'};
  // never below the last clean load plus one step (a light week's load does not count), except in a light week
- const m=S.sport.maxes[name],wi=Math.min(Math.max(w,1),PLAN_W),pct=m?r(m.kg/(1+(reps+2)/30)*WMOD[wi-1]):0,up=last&&!LIGHT.includes(wi)?Math.max(S.sport.lifts[last][name],prev&&!missed(prev)?S.sport.lifts[prev][name]:0)+step:0;
+ const m=S.sport.maxes[name],wi=Math.min(Math.max(w,1),PLAN_W),pct=m?r(m.kg/(1+(reps+2)/30)*wmod(wi)):0,up=last&&!lightW(wi)?Math.max(S.sport.lifts[last][name],prev&&!missed(prev)?S.sport.lifts[prev][name]:0)+step:0;
  return pct||up?(up>pct?{kg:up,why:'up'}:{kg:pct,why:''}):null}
 const WHY={acc:'toutes les séries faites deux fois à cette charge',up:'un cran au-dessus de tes dernières séances',hold:'charge gardée après une série ratée',reset:'−10 % après deux séances bloquées'};
 function liftLine(i){const td=sdays()[i];const ex=liftable(td);if(!ex.length)return'';const o=S.sport.lifts[dayYmd(i)]||{},n=ex.filter(e=>o[e.name]!=null).length;
@@ -1205,7 +1255,7 @@ let liftQuiet=false,liftNote='';
 function liftSheet(i,then,pre){const td=sdays()[i],y=dayYmd(i),o=S.sport.lifts[y]||{},ex=liftable(td),fin=then&&!wk().includes(i);let chips=0,hasMain=false;
  const body=`<div data-lform>${pre?`<p class="ftr lfhead">${ex.some(e=>o[e.name]==null&&(liftTarget(e.name,parseInt(e.reps),planW(),y,setsN(e))||lastLift(e.name,y)))?'Toutes les séries sont faites. Les charges proposées sont remplies : corrige seulement celles qui diffèrent.':'Toutes les séries sont faites. Note la charge de chaque exercice : la prochaine séance partira de là.'}</p>`:''}<div class="group">${ex.map((e,k)=>{const last=lastLift(e.name,y),tg=liftTarget(e.name,parseInt(e.reps),planW(),y,setsN(e)),mi=(S.sport.miss[y]||[]).includes(e.name),sug=tg?tg.kg:last?last.kg:null,cur=o[e.name]??(pre&&sug!=null?sug:undefined);if(sug!=null)chips++;if(MAIN.includes(e.name))hasMain=true;return `<div class="cell runf liftrow"><span class="main">${esc(e.name)}<small>${exLine(e)}${tg?` · cible ${kgFr(tg.kg)} kg${tg.why?` (${WHY[tg.why]})`:''}`:''}${last?` · dernière : ${kgFr(last.kg)} kg`:''}</small><span class="lacts">${sug!=null&&!pre?`<button type="button" class="misschip fill ${cur===sug?'on':''}" data-fill="${k}" data-kg="${kgFr(sug)}" aria-pressed="${cur===sug}">Fait : ${kgFr(sug)} kg</button>`:''}<button type="button" class="missto ${mi?'on':''}" data-miss="${k}" aria-pressed="${mi}"><i aria-hidden="true">${ic('check')}</i>Série ratée</button></span><small class="ferr" id="lerr${k}" hidden></small></span><input data-lift="${k}" inputmode="decimal" maxlength="6" placeholder="—" value="${cur!=null?kgFr(cur):''}" aria-label="Charge, ${esc(e.name)}" aria-describedby="lerr${k}"><span class="u">kg</span></div>`}).join('')}</div>
   ${(()=>{const t=[chips&&!pre?'« Fait » note la charge proposée ; tape-la seulement si elle diffère.':'',ex.some(e=>/^Tractions/.test(e.name))?'Pour les tractions, le lest ajouté.':'','« Série ratée » garde la même charge la fois suivante.'].filter(Boolean).join(' ');return t?`<p class="ftr">${t}</p>`:''})()}
-  ${hasMain&&!Object.keys(S.sport.maxes).length?`<div class="group" style="margin-top:var(--sp-3)"><button class="cell more" data-act="maxset" data-n="${MAIN.indexOf((ex.find(e=>MAIN.includes(e.name))||{}).name)}">Renseigner mes maxima pour avoir des charges cibles</button></div>`:''}
+  ${(nm=>nm?`<div class="group" style="margin-top:var(--sp-3)"><button class="cell more" data-act="maxset" data-n="${MAIN.indexOf(nm.name)}">Sans max, pas de charge cible pour ${esc(nm.name.charAt(0).toLowerCase()+nm.name.slice(1))} : le renseigner</button></div>`:'')(ex.find(e=>MAIN.includes(e.name)&&!S.sport.maxes[e.name]))}
   <div class="sfoot"><button class="btn" data-act="liftsave"${fin?` data-done="${i}"`:''}>${fin?'Enregistrer et marquer faite':'Enregistrer'}</button></div></div>`;
  openSheet({title:'Charges · '+td.title,body,focus:!chips,cancel:()=>{},commit:()=>{const next={...o};let n=0;
   let bad=0;document.querySelectorAll('.sheet [data-lift]').forEach(inp=>{const e=ex[+inp.dataset.lift],v=kgVal(inp.value);if(v==='')delete next[e.name];else if(Number.isNaN(v)){bad++;if(next[e.name]!=null)n++}else{next[e.name]=Math.round(v*4)/4;n++}});
@@ -1227,6 +1277,7 @@ function maxSheet(k){const n=MAIN[k],m=S.sport.maxes[n];
   <div class="cell runf"><span class="main">Répétitions</span><input id="mReps" inputmode="numeric" maxlength="2" placeholder="—" aria-label="Répétitions" aria-describedby="mRepsErr"><span class="u">reps</span></div><p class="ferr cellerr" id="mRepsErr" hidden></p></div>
   <p class="ftr" id="mEst" aria-live="polite">${m?`Max actuel : ${kgFr(m.kg)} kg`:'Max estimé : —'}</p>
   <p class="ftr">Une série récente, faite proprement jusqu'à une ou deux répétitions de l'échec, entre 1 et 12 répétitions. Avec 1 répétition, c'est ton max réel.${/haltères/.test(n)?' Charge d\'un seul haltère.':''}</p>
+  <p class="ftr">Le max fixe les charges cibles : environ 77 % en construction, des triples lourds pendant les camps, 60 à 70 % autour des combats. Il monte tout seul quand une charge notée sans série ratée le dépasse.</p>
   <div class="sfoot"><button class="btn" data-act="maxsave">Enregistrer</button></div>
   ${m?`<div class="group" style="margin-top:var(--sp-3)"><button class="cell danger" data-act="maxdel" data-n="${k}">Effacer ce max</button></div>`:''}`;
  openSheet({title:n,body,cancel:()=>{},commit:()=>{const{kg,r,touched}=maxRead(false);if(!(kg&&r)){if(touched)toast('Max non enregistré : charge ou répétitions manquantes');return false}
@@ -1234,20 +1285,45 @@ function maxSheet(k){const n=MAIN[k],m=S.sport.maxes[n];
 const runRes=y=>{const r=S.sport.runs[y];return r?`${kmFr(r.km)} km en ${mmss(r.sec)} · ${mmss(r.sec/r.km)}/km`:''};
 const runLine=i=>sdays()[i].kind==='run'&&wk().includes(i)?`<div class="runlog"><span>${runRes(dayYmd(i))||'Temps et distance à noter'}</span><button class="lnk" data-act="runlog" data-i="${i}">${S.sport.runs[dayYmd(i)]?'Modifier':'Noter'}</button></div>`:'';
 const pDate=(w,i,o)=>{const d=new Date(isoMs(S.sport.plan.start));d.setDate(d.getDate()+(w-1)*7+i);return d.toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})};
-function planSection(){const pw=planW(),D=sdays(),{p,src}=pace10(),di=dow();
+// key-date state: past, missed (a test with no run logged that week), or upcoming
+function keyState(w,i,t,pw,di){const past=w<pw||(w===pw&&i<di);if(!past)return '';
+ if(t&&!Object.entries(S.sport.runs).some(([k,r])=>r.t===t&&k>=pYmd(w,0)&&k<=pYmd(w,6)))return 'miss';return 'past'}
+let keysOpen=false;
+function planSection(){const pw=planW(),{p,src}=pace10(),di=dow(),ty=today();
  if(!planOn())return `<div class="group" style="margin-top:var(--section-gap-lg)"><button class="cell more" data-act="planstop">Revenir à mon ancien programme</button></div>`;
- const nx=KEYS.find(([w,i])=>w>pw||(w===pw&&i>=di)),short={weekday:'short',day:'numeric',month:'short'};
+ const K=keys(),f2=F2(),k10w=k10(),short={day:'numeric',month:'short'},long={weekday:'long',day:'numeric',month:'long'};
+ const nx=K.filter(([w,i])=>w>pw||(w===pw&&i>=di)).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
+ const fights=K.filter(k=>/^Combat/.test(k[2])).map(([w,i])=>pYmd(w,i)).filter(d=>d>=ty).sort(),fn=fights[0],
+  dn=fn?Math.round((isoMs(fn)-isoMs(ty))/DAY):-1,fdate=fn?new Date(isoMs(fn)).toLocaleDateString('fr-FR',long):'';
+ const sub=pw<1?`Semaine 1 le ${esc(pDate(1,0))} · premier combat le ${esc(pDate(5,2))}`
+  :dn===0?'<b class="jj">Aujourd\'hui : combat</b>'
+  :dn>0&&dn<=35?`<b class="jj">Combat ${dn===1?'demain':`dans ${dn} jours`}</b> · ${esc(fdate)}`
+  :nx?`Prochaine date clé : ${esc(nx[2])}, ${esc(pDate(nx[0],nx[1]))}`:'Dernière semaine du cycle';
+ // track: fights and the 10 km in lemon, the two run tests outlined
+ const mark=w=>K.some(k=>k[0]===w&&(!k[3]||k[3]==='10'))?'x':K.some(k=>k[0]===w)?'t':'',at=w=>`style="--at:${w}"`;
+ const lab=`<span>S1</span><span ${at(5)}>Combat</span><span ${at(k10w)}>10 km</span>${f2?(f2.w===16?'<span class="end">Combat</span>':`<span ${at(f2.w)}>Combat</span><span class="end">S16</span>`):'<span class="end">S16</span>'}`;
+ // dates: the next one, the rest behind « Voir les dates »; fight 2 opens its date sheet
+ const row=([w,i,t,test,two])=>{const st=keyState(w,i,test,pw,di),d=new Date(isoMs(pYmd(w,i))).toLocaleDateString('fr-FR',st?short:{weekday:'short',...short}),
+   trail=`<span class="trail ${st?(st==='miss'?'miss':''):'on'}">${st==='miss'?'Manqué · ':st?'Passé · ':''}${esc(d)}</span>`;
+  return two&&!st?`<button class="cell tap prow" data-act="f2set" aria-label="${esc(t)}, ${esc(d)}. Changer la date"><span class="main">${esc(t)}</span>${trail}${chev}</button>`:`<div class="cell prow"><span class="main">${esc(t)}</span>${trail}</div>`};
+ const none=!f2&&ty<=pYmd(16,6)?`<button class="cell tap prow" data-act="f2set" aria-label="Combat 2 : aucun. Ajouter une date"><span class="main">Combat 2</span><span class="trail">Aucun</span>${chev}</button>`:'';
+ const shown=keysOpen||!nx?K:[nx];
  return `<div class="hdr" role="heading" aria-level="2">Prépa MMA + 10 km</div>
-  <div class="group"><div class="cell"><div class="main">${pw<1?`Mise en route<small>Semaine 1 le ${esc(pDate(1,0))} · premier combat le ${esc(pDate(5,2))}</small>`:`Semaine ${pw} sur ${PLAN_W} · ${PHASE(pw)}${LIGHT.includes(pw)&&PH(pw)!=='fight'?' · allégée':''}<small>${nx?`Prochaine date clé : ${esc(nx[2])}, ${esc(pDate(nx[0],nx[1]))}`:'Dernière semaine du cycle'}</small>`}<div class="pline" aria-hidden="true" style="--lp:${Math.max(0,Math.min(pw,PLAN_W)-1)/(PLAN_W-1)}">${Array.from({length:PLAN_W},(_,k)=>`<i class="${k+1<pw?'on':''} ${k+1===pw?'cur':''} ${KEYS.some(([w])=>w===k+1)?'x':''}"></i>`).join('')}</div><div class="plab" aria-hidden="true"><span>S1</span><span>Combat</span><span>10 km</span><span>S16</span></div></div></div>
-  ${D.map((x,k)=>x.title?`<button class="cell tap prow" data-act="opensess" data-i="${k}" aria-label="${DAYS_LONG[k]} : ${esc(x.title)}. Voir la séance"><span class="main">${DAYS_LONG[k]}</span><span class="trail on">${esc(x.title)}</span>${chev}</button>`:`<div class="cell prow"><span class="main">${DAYS_LONG[k]}</span><span class="trail">Repos</span></div>`).join('')}</div>
-  <p class="ftr">Allure 10 km actuelle : ${mmss(p)}/km${src?`, d'après ton test du ${esc(new Date(src+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}`:', estimation de départ'}.</p>
+  <div class="group"><div class="cell"><div class="main">${pw<1?'Mise en route':`Semaine ${pw} sur ${PLAN_W} · ${PHASE(pw)}${lightW(pw)&&PH(pw)!=='fight'?' · allégée':''}`}<small>${sub}</small><div class="pline" aria-hidden="true">${Array.from({length:PLAN_W},(_,k)=>`<i class="${k+1<pw?'on':''} ${k+1===pw?'cur':''} ${mark(k+1)}"></i>`).join('')}</div><div class="plab" aria-hidden="true">${lab}</div></div></div></div>
+  <p class="ftr">Allure 10 km : ${mmss(p)}/km${src?`, d'après ton test du ${esc(new Date(src+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}`:', estimation de départ'} · objectif 6:00/km${src&&p<=360?', atteint':''}.</p>
   <div class="hdr" role="heading" aria-level="2">Dates clés</div>
-  <div class="group">${KEYS.map(([w,i,t])=>{const past=w<pw||(w===pw&&i<di);return `<div class="cell prow"><span class="main">${esc(t)}</span><span class="trail ${past?'':'on'}">${past?'Passé · ':''}${esc(pDate(w,i,short))}</span></div>`}).join('')}</div>
-  <p class="ftr">Les semaines 4 et 15 allègent le volume en gardant l'intensité ; la semaine 6 sert à récupérer du combat.</p>
+  <div class="group">${shown.map(row).join('')}${keysOpen||!nx?none:''}${nx?`<button class="cell more" data-act="keystog" aria-expanded="${keysOpen}">${keysOpen?'Masquer':`Voir les ${K.length+(none?1:0)} dates`}</button>`:''}</div>
   <div class="hdr" role="heading" aria-level="2">Tes maxima</div>
   <div class="group">${MAIN.map((n,k)=>{const m=S.sport.maxes[n];return `<button class="cell tap prow" data-act="maxset" data-n="${k}" aria-label="${esc(n)} : ${m?kgFr(m.kg)+' kg':'à renseigner'}. Modifier"><span class="main">${esc(n)}</span><span class="trail ${m?'on':''}">${m?kgFr(m.kg)+' kg':'À renseigner'}</span>${chev}</button>`}).join('')}</div>
-  <p class="ftr">Ils fixent les charges cibles : environ 77 % du max en construction, des triples lourds pendant les camps, 60 à 70 % autour des combats. Un max monte tout seul quand une charge notée sans série ratée le dépasse. Les autres exercices se règlent au ressenti.</p>
   <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="planstop">Arrêter le programme</button></div>`}
+// fight 2: a date within weeks 15–16, or none
+function f2Sheet(){const pl=S.sport.plan,f=F2(),lo=[pYmd(15,0),today()].sort()[1],hi=pYmd(16,6);
+ openSheet({title:'Combat 2',focus:false,body:`<div class="group"><label class="cell runf"><span class="main">Date</span><input type="date" id="f2D" min="${lo}" max="${hi}" value="${f?pYmd(f.w,f.d):''}" aria-describedby="f2Err"></label><p class="ferr cellerr" id="f2Err" hidden></p></div>
+  <p class="ftr">Entre le ${esc(new Date(isoMs(lo)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))} et le ${esc(new Date(isoMs(hi)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}. Les deux semaines de camp, l'affûtage et la récupération se calent sur cette date ; le test 10 km passe 4 semaines avant.</p>
+  <div class="sfoot"><button class="btn" data-act="f2save">Enregistrer</button></div>
+  ${f?'<div class="group" style="margin-top:var(--sp-3)"><button class="cell danger" data-act="f2none">Pas de combat 2</button></div>':''}`,
+  cancel:()=>{},commit:()=>{const v=$('#f2D')?.value||'';if(!v)return true;if(!isDay(v)||v<lo||v>hi){fieldErr($('#f2D'),'Choisis une date dans la plage indiquée.');return false}
+   if(f&&v===pYmd(f.w,f.d)&&f.set)return true;pl.f2=v;save('sport');toast('Combat 2 le '+new Date(isoMs(v)).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));return true}})}
 const planPre=()=>weekStart()<isoMs(PLAN_FROM);
 const planOffer=()=>`<div class="group planoffer" data-blk data-tone="w"><div class="cell"><div class="main">Prépa MMA + 10 km · 16 semaines<small>Du 11 janvier au 2 mai : premier combat le 10 février, 10 km en moins de 60 min le 3 avril. Renfo lundi et jeudi, MMA le mercredi, course mardi et samedi, cardio combat le dimanche.</small></div></div><div class="offeract"><button class="btn" data-act="planstart">${planPre()?'Démarrer la mise en route':'Démarrer cette semaine'}</button>${!planned().length&&!sportAlt?'<button class="btn ghost" data-act="sportalt" aria-expanded="false">Autre programme…</button>':''}</div></div>`;
 // empty Sport offers one start; the other ways wait behind « Autre programme… »
@@ -1491,7 +1567,28 @@ function restStop(){if(!rb)return;wakeOff();clearInterval(rb.iv);clearTimeout(rb
 function restStart(name,sec){restStop();const b=document.createElement('div');b.className='restbar';b.setAttribute('role','group');b.setAttribute('aria-label','Récupération : '+name);
  b.innerHTML=`<div class="rb-m"><b class="rb-c">${mmss(sec)}</b><span class="rb-n">${esc(name)}</span></div><button type="button" data-rb="-15" aria-label="Moins 15 secondes">−15</button><button type="button" data-rb="15" aria-label="Plus 15 secondes">+15</button><button type="button" class="rb-x" data-rb="x">Stop</button><i class="rb-p" aria-hidden="true"></i><span class="vh" aria-live="assertive"></span>`;
  document.body.appendChild(b);rb={b,name,sec,base:sec,end:Date.now()+sec*1000,iv:setInterval(restTick,250)};beepInit();restTick();tick();wakeOn()}
-function restTick(){if(!rb||rb.done)return;const rem=Math.max(0,rb.end-Date.now());rb.b.querySelector('.rb-c').textContent=mmss(Math.ceil(rem/1000));rb.b.querySelector('.rb-p').style.transform=`scaleX(${(rem/(rb.sec*1000)).toFixed(4)})`;
+// work timer: a timed item runs in the rest bar's slot, phase by phase, with a buzz at each change; at zero it ticks the set, which starts the rest
+const durSec=t=>{const m=/^(\d+)\s*(min|s)\b/.exec(t||'');return m?+m[1]*(m[2]==='min'?60:1):0};
+function workPlan(e){const n=e.name,t=durSec(e.reps),side=/\/\s*(jambe|côté|bras)/.exec(e.reps||'');
+ if(/^Finisher 40\ss\s\/\s20\ss/.test(n)){const ex=n.split(':').slice(1).join(':').split(',').map(x=>x.trim()).filter(Boolean),r=parseInt(e.reps)||4;
+  return {tot:r*ex.length*60,ph:ex.flatMap(x=>[[40,x[0].toUpperCase()+x.slice(1)],[20,'Pause']])}}
+ if(!t)return null;
+ if(/^Rounds/.test(n))return {tot:t,ph:[[30,'Shadow'],[10,'Explosion'],[20,'Gainage']]};
+ if(/inspire 4\ss/.test(n))return {tot:t,ph:[[4,'Inspire'],[6,'Expire']]};
+ if(side){const L={jambe:['Jambe gauche','Jambe droite'],'côté':['Côté gauche','Côté droit'],bras:['Bras gauche','Bras droit']}[side[1]];return {tot:2*t,ph:[[t,L[0]],[t,L[1]]]}}
+ return {tot:t,ph:[[t,/^Visualisation/.test(n)?'Visualisation':'En cours']]}}
+function workStart(i,k){const e=sdays()[i].items[k],w=e&&workPlan(e);if(!w)return;restStop();const b=document.createElement('div');b.className='restbar work';b.setAttribute('role','group');b.setAttribute('aria-label','Minuteur : '+e.name);
+ b.innerHTML=`<div class="rb-m"><b class="rb-c">${mmss(w.ph[0][0])}</b><span class="rb-n">${esc(w.ph[0][1])}</span></div><button type="button" data-rb="pause" aria-pressed="false">Pause</button><button type="button" class="rb-x" data-rb="x">Stop</button><i class="rb-p" aria-hidden="true"></i><span class="vh" aria-live="assertive"></span>`;
+ document.body.appendChild(b);rb={b,work:{i,k,ph:w.ph,cyc:w.ph.reduce((a,x)=>a+x[0],0)},name:e.name,sec:w.tot,base:w.tot,end:Date.now()+w.tot*1000,pi:-1,iv:setInterval(restTick,200)};beepInit();restTick();tick();wakeOn()}
+function workTick(){const W=rb.work,now=rb.paused??Date.now(),rem=Math.max(0,rb.end-now),el=rb.sec*1000-rem,c=Math.floor(el/1000/W.cyc),x=el/1000-c*W.cyc;
+ let a=0,j=0;while(j<W.ph.length-1&&x>=a+W.ph[j][0]){a+=W.ph[j][0];j++}
+ const left=Math.min(Math.ceil(a+W.ph[j][0]-x),Math.ceil(rem/1000)),multi=W.ph.length>1||rb.sec>W.cyc,n=rb.b.querySelector('.rb-n');
+ rb.b.querySelector('.rb-c').textContent=mmss(left);n.textContent=W.ph[j][1]+(multi&&rb.sec>60?' · reste '+mmss(Math.ceil(rem/1000)):'');
+ rb.b.querySelector('.rb-p').style.transform=`scaleX(${(rem/(rb.sec*1000)).toFixed(4)})`;
+ const pi=c*W.ph.length+j;if(pi!==rb.pi&&rem>0){if(rb.pi>=0){try{navigator.vibrate&&navigator.vibrate(W.ph.length>1&&W.ph[0][0]<8?40:[120,60,120])}catch(e){}rb.b.querySelector('.vh').textContent=W.ph[j][1]}rb.pi=pi}
+ if(rem>0)return;rb.done=true;clearInterval(rb.iv);wakeOff();try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();
+ const {i,k}=W,e=sdays()[i].items[k];restStop();if(e&&i===dow()&&setsDone(i,e)<setsN(e))setTap(i,k,setsDone(i,e));else toast('Temps écoulé')}
+function restTick(){if(rb&&rb.work&&!rb.done)return workTick();if(!rb||rb.done)return;const rem=Math.max(0,rb.end-Date.now());rb.b.querySelector('.rb-c').textContent=mmss(Math.ceil(rem/1000));rb.b.querySelector('.rb-p').style.transform=`scaleX(${(rem/(rb.sec*1000)).toFixed(4)})`;
  if(rem>0)return;rb.done=true;clearInterval(rb.iv);wakeOff();const b=rb.b,changed=rb.sec!==rb.base;b.classList.add('done');b.querySelector('.vh').textContent='Récupération terminée';
  b.querySelectorAll('[data-rb="-15"],[data-rb="15"]').forEach(x=>x.hidden=true);b.querySelector('.rb-x').textContent=rb.sec!==rb.base?'Non':'OK';
  b.querySelector('.rb-n').textContent=changed?`Toujours ${fmtRest(rb.sec)} ?`:'C\'est reparti';
@@ -1503,7 +1600,7 @@ function restLabel(name,sec){document.querySelectorAll('[data-act=rest]').forEac
 function restKeep(){if(!rb)return;const {name,sec,base}=rb,had=Object.hasOwn(S.sport.rest,name),prev=S.sport.rest[name];restStop();
  S.sport.rest[name]=sec;save('sport');restLabel(name,sec);
  toast(`Récup gardée : ${fmtRest(sec)}`,()=>{if(had)S.sport.rest[name]=prev;else delete S.sport.rest[name];save('sport');restLabel(name,base)})}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-rb]');if(!x)return;const v=x.dataset.rb;if(v==='x')restStop();else if(v==='keep')restKeep();else restNudge(+v)});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-rb]');if(!x)return;const v=x.dataset.rb;if(v==='x')restStop();else if(v==='pause'){if(!rb||!rb.work)return;if(rb.paused!=null){rb.end+=Date.now()-rb.paused;rb.paused=null;wakeOn()}else{rb.paused=Date.now();wakeOff()}x.textContent=rb.paused!=null?'Reprendre':'Pause';x.setAttribute('aria-pressed',rb.paused!=null);rb.b.classList.toggle('paused',rb.paused!=null)}else if(v==='keep')restKeep();else restNudge(+v)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){restTick();wakeOn()}});
 let fabT=0;function fabCheck(){fabT=0;document.body.classList.toggle('tp-on',!!tp);const f=$('.fab');if(!f)return;f.classList.remove('aside');const r=f.getBoundingClientRect();
  const hit=[...document.querySelectorAll('main .btn,main .tp-act button')].some(b=>{if(b.closest('.sessact.anchored'))return false;const q=b.getBoundingClientRect();return q.width&&q.right>r.left-4&&q.left<r.right+4&&q.bottom>r.top-4&&q.top<r.bottom+4});
@@ -1628,7 +1725,7 @@ function runRead(){const m=parseInt($('#rMin')?.value||'0',10)||0,x=parseInt($('
  return sec>0&&sec<36000&&x<60&&km>0&&km<100?{sec,km:Math.round(km*100)/100}:null}
 function runPace(){const r=runRead(),el=$('#rPace');if(el)el.textContent=r?`Allure : ${mmss(r.sec/r.km)}/km`:'Allure : —'}
 function runSheet(i){const y=dayYmd(i),r=S.sport.runs[y],d=sdays()[i];
- const body=`<div class="group"><div class="cell runf"><span class="main">Durée</span><input id="rMin" inputmode="numeric" maxlength="3" placeholder="—" value="${r?Math.floor(r.sec/60):''}" aria-label="Minutes"><span class="u">min</span><input id="rSec" inputmode="numeric" maxlength="2" placeholder="—" value="${r?r.sec%60:''}" aria-label="Secondes"><span class="u">s</span></div>
+ const body=`<div class="group"><div class="cell runf"><span class="main">Durée</span><input id="rMin" inputmode="numeric" maxlength="3" placeholder="—" value="${r?Math.floor(r.sec/60):d.test==='30'?30:''}" aria-label="Minutes"><span class="u">min</span><input id="rSec" inputmode="numeric" maxlength="2" placeholder="—" value="${r?r.sec%60:d.test==='30'?0:''}" aria-label="Secondes"><span class="u">s</span></div>
   <div class="cell runf"><span class="main">Distance</span><input id="rKm" inputmode="decimal" maxlength="5" placeholder="—" value="${r?kmFr(r.km):''}" aria-label="Distance en kilomètres"><span class="u">km</span></div></div>
   <p class="ftr" id="rPace" aria-live="polite">Allure : ${r?mmss(r.sec/r.km)+'/km':'—'}</p>${d.test?'<p class="ftr">Ce test recale les allures des séances suivantes.</p>':''}
   <div class="sfoot"><button class="btn" data-act="runsave">Enregistrer</button></div>
@@ -1833,6 +1930,10 @@ document.addEventListener('click',ev=>{
  else if(act==='liftlog')liftSheet(+a.dataset.i,!!a.dataset.then);
  else if(act==='liftsave'){const bad=$('.sheet [data-lift][aria-invalid="true"]');if(bad){bad.focus();return}const di=a.dataset.done,fin=di!=null&&!wk().includes(+di);liftQuiet=fin;liftNote='';closeSheet(false);liftQuiet=false;if(fin)sessToggle(+di,false,tab==='sport')}
  else if(act==='maxset')maxSheet(+a.dataset.n);
+ else if(act==='f2set')f2Sheet();
+ else if(act==='f2save'){const i=$('#f2D'),v=i?.value||'',lo=i?.min,hi=i?.max;if(v&&(v<lo||v>hi)){fieldErr(i,'Choisis une date dans la plage indiquée.');i.focus();return}closeSheet(false)}
+ else if(act==='f2none'){const pl=S.sport.plan,prev=pl.f2;pl.f2='';save('sport');sheet.settled=true;closeSheet(false);render();toast('Combat 2 retiré : les semaines 13 à 16 repassent en construction',()=>{pl.f2=prev;if(prev===undefined)delete pl.f2;save('sport');render()})}
+ else if(act==='keystog'){keysOpen=!keysOpen;render();$('[data-act="keystog"]')?.focus({preventScroll:true})}
  else if(act==='maxsave'){const{kg,r}=maxRead(true);if(!(kg&&r)){$('.sheet [aria-invalid="true"]')?.focus();return}closeSheet(false)}
  else if(act==='maxdel'){const n=MAIN[+a.dataset.n],prev=S.sport.maxes[n];delete S.sport.maxes[n];save('sport');if(sheet)sheet.settled=true;closeSheet(false);render();toast('Max effacé',()=>{S.sport.maxes[n]=prev;save('sport');render()})}
  else if(act==='runsave'){if(!runRead()){toast('Indique une durée et une distance');return}closeSheet(false)}
@@ -1848,6 +1949,7 @@ document.addEventListener('click',ev=>{
  else if(act==='sessdone'){const inSheet=!!sheet;if(inSheet)closeSheet(false);sessToggle(+a.dataset.i,inSheet,!inSheet&&tab==='sport'&&!!a.closest('.sessact.anchored'))}
  else if(act==='editday')dayEditor(+a.dataset.i);
  else if(act==='rest')restStart(a.dataset.n,+a.dataset.s);
+ else if(act==='work')workStart(+a.dataset.i,+a.dataset.wk);
  else if(act==='set')setTap(+a.dataset.i,+a.dataset.k,+a.dataset.j);
  else if(act==='munlock'){pinSheet(S.money.pin?'enter':'new1');bioTry()}
  else if(act==='msort'){S.money.desc=!S.money.desc;save('money');flip(render);$('[data-act=msort]')?.focus({preventScroll:true})}
@@ -1905,7 +2007,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 document.addEventListener('change',ev=>{if(ev.target.id==='restoreIn'){const f=ev.target.files&&ev.target.files[0];if(f)restoreData(f);return}if(ev.target.id==='qDue'&&sheet){quick.due=ev.target.value||'';quick.rep=false;$('#qChips').innerHTML=qChips();return}if(ev.target.id==='eDue'&&edit){edit.due=ev.target.value||'';$('#eChips').innerHTML=eChips();return}if(ev.target.id==='dueIn'){draft.due=ev.target.value||'';draft.rep=false;render();$('#taskIn')?.focus();return}
 });
 document.addEventListener('pointerup',ev=>{const sl=ev.target.closest&&ev.target.closest('input[data-sl].unset');if(sl)setTimeout(()=>{if(sl.classList.contains('unset'))sl.dispatchEvent(new Event('input',{bubbles:true}))},0)});
-document.addEventListener('input',ev=>{if(ev.target.closest&&ev.target.closest('.runf')){runPace();maxEst();const t=ev.target;
+document.addEventListener('input',ev=>{if(ev.target.matches&&ev.target.matches('[data-cue]')){S.sport.cues[+ev.target.dataset.cue]=ev.target.value.replace(/\s+/g,' ').slice(0,24);save('sport');return}if(ev.target.closest&&ev.target.closest('.runf')){runPace();maxEst();const t=ev.target;
   if(t.dataset.lift!=null){const v=kgVal(t.value);fieldErr(t,Number.isNaN(v)?'Charge entre 0,5 et 500 kg, par exemple 62,5.':'');const f=$(`.sheet [data-fill="${t.dataset.lift}"]`);if(f){const on=t.value.trim()===f.dataset.kg;f.setAttribute('aria-pressed',on);f.classList.toggle('on',on)}}
   else if((t.id==='mKg'||t.id==='mReps')&&t.getAttribute('aria-invalid')==='true')maxRead(true);return}
  const sl=ev.target.closest('[data-sl]');
