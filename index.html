@@ -613,6 +613,12 @@ body.sheet-on .toast.show{transform:translate(-50%,0)}
 .restb svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .restbar{--rbw:min(calc(100% - 2*var(--gutter)),calc(var(--content-max) - 2*var(--sp-4)));position:fixed;left:calc(50% - var(--rbw)/2);z-index:var(--z-toast);width:var(--rbw);bottom:calc(var(--dockh) + var(--dock-gap) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:var(--sp-1);min-height:calc(var(--btn-h) + 2*var(--sp-1));padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);border-radius:var(--r-full);background:var(--plaque);color:var(--plaque-text);box-shadow:var(--shadow-float);overflow:hidden;animation:rbIn var(--dur-base) var(--ease-out) both}
 @keyframes rbIn{from{opacity:.4;transform:scale(.98)}}
+@keyframes rbOut{to{opacity:0;transform:translateY(8px)}}
+.restbar{transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.restbar.out{animation:rbOut 150ms var(--ease-out) forwards;pointer-events:none}
+@keyframes setPop{from{transform:scale(.85)}}
+.set.pop{animation:setPop 180ms var(--ease-out)}
+.set.pop svg path{stroke-dasharray:24;animation:draw-check 180ms 60ms var(--ease-out) both}
 .restbar.done .rb-c{display:none}
 .restbar .rb-k{background:var(--ink);color:var(--white)}
 .restbar.done .rb-k~.rb-x{background:rgba(21,21,21,.1);color:var(--ink)}
@@ -1207,6 +1213,7 @@ function setTap(i,k,j){const td=sdays()[i],e=td.items[k];if(!e)return;const y=da
  if(nd)o[e.name]=nd;else delete o[e.name];S.sport.sets=S.sport.sets||{};if(Object.keys(o).length)S.sport.sets[y]=o;else delete S.sport.sets[y];save('sport');
  document.querySelectorAll(`[data-exl="${i}"]`).forEach(ul=>{const t=document.createElement('div');t.innerHTML=exList(i);ul.replaceWith(t.firstElementChild)});
  const f=document.querySelector(`[data-exl="${i}"] [data-k="${k}"][data-j="${j}"]`);if(f)f.focus({preventScroll:true});
+ if(nd>d)for(let q=d;q<nd;q++)document.querySelectorAll(`[data-exl="${i}"] [data-k="${k}"][data-j="${q}"]`).forEach(x=>x.classList.add('pop'));
  if(nd<=d){tick(4);return}tick();const all=td.items.every(x=>setsDone(i,x)>=setsN(x)),r=restOf(e,k,td);
  if(all){restStop();const lo=S.sport.lifts[dayYmd(i)]||{},open=liftable(td).some(x=>lo[x.name]==null);
   if(open&&!sheet){liftSheet(i,true,true);return}
@@ -1563,7 +1570,7 @@ function beep(){if(!actx)return;try{const t=actx.currentTime;[0,.2,.4].forEach(d
 // the screen stays on while a rest runs, so the signal comes on time; Android releases the lock when the app is hidden
 async function wakeOn(){if(!rb||rb.done||rb.wl||document.hidden)return;try{rb.wl=await navigator.wakeLock.request('screen');rb.wl.addEventListener('release',()=>{if(rb)rb.wl=null})}catch(e){if(rb&&!wlWarned){wlWarned=true;toast('L\'écran peut se mettre en veille : le signal arrivera à ton retour dans l\'appli')}}}
 const wakeOff=()=>{try{rb&&rb.wl&&rb.wl.release()}catch(e){}if(rb)rb.wl=null};
-function restStop(){if(!rb)return;wakeOff();clearInterval(rb.iv);clearTimeout(rb.out);rb.b.remove();rb=null}
+function restStop(fade){if(!rb)return;wakeOff();clearInterval(rb.iv);clearTimeout(rb.out);const b=rb.b;rb=null;if(fade===true&&!RM){b.classList.add('out');b.removeAttribute('role');setTimeout(()=>b.remove(),160)}else b.remove()}
 function restStart(name,sec){restStop();const b=document.createElement('div');b.className='restbar';b.setAttribute('role','group');b.setAttribute('aria-label','Récupération : '+name);
  b.innerHTML=`<div class="rb-m"><b class="rb-c">${mmss(sec)}</b><span class="rb-n">${esc(name)}</span></div><button type="button" data-rb="-15" aria-label="Moins 15 secondes">−15</button><button type="button" data-rb="15" aria-label="Plus 15 secondes">+15</button><button type="button" class="rb-x" data-rb="x">Stop</button><i class="rb-p" aria-hidden="true"></i><span class="vh" aria-live="assertive"></span>`;
  document.body.appendChild(b);rb={b,name,sec,base:sec,end:Date.now()+sec*1000,iv:setInterval(restTick,250)};beepInit();restTick();tick();wakeOn()}
@@ -1593,14 +1600,14 @@ function restTick(){if(rb&&rb.work&&!rb.done)return workTick();if(!rb||rb.done)r
  b.querySelectorAll('[data-rb="-15"],[data-rb="15"]').forEach(x=>x.hidden=true);b.querySelector('.rb-x').textContent=rb.sec!==rb.base?'Non':'OK';
  b.querySelector('.rb-n').textContent=changed?`Toujours ${fmtRest(rb.sec)} ?`:'C\'est reparti';
  if(changed)b.querySelector('.rb-x').insertAdjacentHTML('beforebegin','<button type="button" class="rb-k" data-rb="keep">Garder</button>');
- try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();rb.out=setTimeout(restStop,changed?20000:8000)}
+ try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();rb.out=setTimeout(()=>restStop(true),changed?20000:8000)}
 // −15 / +15 change this rest only; at zero the bar offers to keep the new length for the exercise
 function restNudge(d){if(!rb||rb.done)return;const sec=Math.max(15,Math.min(600,rb.sec+d));d=sec-rb.sec;if(!d)return;rb.sec=sec;rb.end=Math.max(Date.now()+1000,rb.end+d*1000);restTick()}
 function restLabel(name,sec){document.querySelectorAll('[data-act=rest]').forEach(x=>{if(x.dataset.n===name){x.dataset.s=sec;x.lastChild.textContent='Récup '+fmtRest(sec);x.setAttribute('aria-label',`Lancer ${fmtRest(sec)} de récupération : ${name}`)}})}
 function restKeep(){if(!rb)return;const {name,sec,base}=rb,had=Object.hasOwn(S.sport.rest,name),prev=S.sport.rest[name];restStop();
  S.sport.rest[name]=sec;save('sport');restLabel(name,sec);
  toast(`Récup gardée : ${fmtRest(sec)}`,()=>{if(had)S.sport.rest[name]=prev;else delete S.sport.rest[name];save('sport');restLabel(name,base)})}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-rb]');if(!x)return;const v=x.dataset.rb;if(v==='x')restStop();else if(v==='pause'){if(!rb||!rb.work)return;if(rb.paused!=null){rb.end+=Date.now()-rb.paused;rb.paused=null;wakeOn()}else{rb.paused=Date.now();wakeOff()}x.textContent=rb.paused!=null?'Reprendre':'Pause';x.setAttribute('aria-pressed',rb.paused!=null);rb.b.classList.toggle('paused',rb.paused!=null)}else if(v==='keep')restKeep();else restNudge(+v)});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-rb]');if(!x)return;const v=x.dataset.rb;if(v==='x')restStop(true);else if(v==='pause'){if(!rb||!rb.work)return;if(rb.paused!=null){rb.end+=Date.now()-rb.paused;rb.paused=null;wakeOn()}else{rb.paused=Date.now();wakeOff()}x.textContent=rb.paused!=null?'Reprendre':'Pause';x.setAttribute('aria-pressed',rb.paused!=null);rb.b.classList.toggle('paused',rb.paused!=null)}else if(v==='keep')restKeep();else restNudge(+v)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){restTick();wakeOn()}});
 let fabT=0;function fabCheck(){fabT=0;document.body.classList.toggle('tp-on',!!tp);const f=$('.fab');if(!f)return;f.classList.remove('aside');const r=f.getBoundingClientRect();
  const hit=[...document.querySelectorAll('main .btn,main .tp-act button')].some(b=>{if(b.closest('.sessact.anchored'))return false;const q=b.getBoundingClientRect();return q.width&&q.right>r.left-4&&q.left<r.right+4&&q.bottom>r.top-4&&q.top<r.bottom+4});
@@ -1628,7 +1635,11 @@ function render(){shownDay=today();
  dayJustClosed=tab==='todos'&&wasComplete===false&&prevComplete===true;if(dayJustClosed)tick([10,70,22]);
  justDone=null;
 }
-function go(t){if(t===tab){window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return}if(t!=='life')moneyAway();tab=t;if(t==='life')moneyBack();try{history.replaceState(null,'','#'+t)}catch(e){}render();const mh=t==='life'&&moneyOpen&&$('.mhdr');if(mh)mh.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
+// soft arrivals: never delay content, never block taps; reduced motion keeps the fade only
+const EO='cubic-bezier(.16,1,.3,1)';
+function viewIn(){const v=$('#view');if(!v||!v.animate)return;v.getAnimations().forEach(a=>a.cancel());v.animate([{opacity:0},{opacity:1}],{duration:RM?120:160,easing:EO})}
+function reveal(els){[...els].forEach((e,k)=>{if(!e||!e.animate)return;e.animate(RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:RM?150:250,delay:Math.min(k,6)*40,easing:EO,fill:'backwards'})})}
+function go(t){if(t===tab){window.scrollTo({top:0,behavior:RM?'auto':'smooth'});return}if(t!=='life')moneyAway();tab=t;if(t==='life')moneyBack();try{history.replaceState(null,'','#'+t)}catch(e){}render();viewIn();const mh=t==='life'&&moneyOpen&&$('.mhdr');if(mh)mh.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
 function onScroll(){$('#navbar').classList.toggle('show',window.scrollY>48)}
 addEventListener('scroll',onScroll,{passive:true});
 
@@ -1924,7 +1935,7 @@ document.addEventListener('click',ev=>{
  else if(act==='postpone'){const od=S.todos.items.filter(t=>!t.done&&t.due&&t.due<today()),prev=od.map(t=>[t,t.due]);const tm=plusDays(1);od.forEach(t=>t.due=tm);save('todos');render();toast(od.length+' tâches reportées à demain',()=>{prev.forEach(([t,d])=>t.due=d);save('todos');render()})}
  else if(act==='opensess')sessSheet(a.dataset.i!=null?+a.dataset.i:dow());
  else if(act==='runlog')runSheet(+a.dataset.i);
- else if(act==='sportalt'){sportAlt=true;render();$('[data-act="preset"]')?.focus()}
+ else if(act==='sportalt'){sportAlt=true;render();{const g=$('[data-act="preset"]');if(g)reveal([g.closest('.group')])}$('[data-act="preset"]')?.focus()}
  else if(act==='showdaily'){showDaily=true;render()}
  else if(act==='reorder'){const w=a.dataset.w;reorder=reorder===w?null:w;flip(render);$(`[data-act=reorder][data-w=${w}]`)?.focus({preventScroll:true})}
  else if(act==='liftlog')liftSheet(+a.dataset.i,!!a.dataset.then);
@@ -1933,7 +1944,7 @@ document.addEventListener('click',ev=>{
  else if(act==='f2set')f2Sheet();
  else if(act==='f2save'){const i=$('#f2D'),v=i?.value||'',lo=i?.min,hi=i?.max;if(v&&(v<lo||v>hi)){fieldErr(i,'Choisis une date dans la plage indiquée.');i.focus();return}closeSheet(false)}
  else if(act==='f2none'){const pl=S.sport.plan,prev=pl.f2;pl.f2='';save('sport');sheet.settled=true;closeSheet(false);render();toast('Combat 2 retiré : les semaines 13 à 16 repassent en construction',()=>{pl.f2=prev;if(prev===undefined)delete pl.f2;save('sport');render()})}
- else if(act==='keystog'){keysOpen=!keysOpen;render();$('[data-act="keystog"]')?.focus({preventScroll:true})}
+ else if(act==='keystog'){keysOpen=!keysOpen;render();if(keysOpen)reveal($('[data-act="keystog"]')?.parentElement.querySelectorAll('.prow')||[]);$('[data-act="keystog"]')?.focus({preventScroll:true})}
  else if(act==='maxsave'){const{kg,r}=maxRead(true);if(!(kg&&r)){$('.sheet [aria-invalid="true"]')?.focus();return}closeSheet(false)}
  else if(act==='maxdel'){const n=MAIN[+a.dataset.n],prev=S.sport.maxes[n];delete S.sport.maxes[n];save('sport');if(sheet)sheet.settled=true;closeSheet(false);render();toast('Max effacé',()=>{S.sport.maxes[n]=prev;save('sport');render()})}
  else if(act==='runsave'){if(!runRead()){toast('Indique une durée et une distance');return}closeSheet(false)}

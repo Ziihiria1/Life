@@ -279,6 +279,7 @@ Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a 
 
 - **Curves:** one strong ease-out (`--ease-out`, `cubic-bezier(.16,1,.3,1)`) for anything that enters, leaves or moves; never `ease-in`. Durations: 100ms press, 180ms state change, 250ms movement; only rare moments (a day closed, the wheel's first draw) run longer.
 - **Press:** every pressable thing answers on touch-down: buttons, chips, set circles, card header actions and the rest bar's keys shrink to `scale(.97)` for 100ms; text links in sheet bars dim; rows darken. A check mark grows from `scale(.8)` with a fade. Control labels are not selectable and never open the long-press callout; content text stays selectable.
+- **Arrivals:** a tab switch fades the new view in over 160ms (opacity only, content never waits). Content opened by a toggle (« Voir les dates », « Autre programme… ») rises 4px and fades in over 250ms, 40ms apart. A set circle just ticked grows from 85 % in 180ms and draws its tick. A rest or work bar ended by « Stop », « OK » or its timeout slides 8px down and fades in 150ms; its switch to lemon at zero cross-fades in 180ms. With reduced motion, only the fades remain.
 - **Sheets:** a spring that follows the finger, can be caught mid-way, and closes on a flick.
 - **Lists:** rows glide to their new place (FLIP, 280ms) and new rows fade in. Ticking a task draws its strike once, then the row moves; the strike is never replayed.
 - **Reduced motion:** movement goes, fades and colour changes stay (sheets and the long-press menu fade).
