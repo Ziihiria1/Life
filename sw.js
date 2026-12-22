@@ -23,11 +23,18 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const isPage = req.mode === 'navigate';
   if (isPage) {
-    e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+    // a weak signal must not leave the app on a blank screen: after 3 s the offline copy answers, and the network
+    // copy still replaces it in the background once it arrives; only a good response (2xx) may become that copy
+    const net = fetch(req);
+    e.waitUntil(net.then(res => { if (res.ok) { const copy = res.clone(); return caches.open(CACHE).then(c => c.put('./index.html', copy)); } }).catch(() => {}));
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const send = r => { if (!done && r) { done = true; clearTimeout(t); resolve(r); } };
+      const offline = () => caches.match('./index.html');
+      const t = setTimeout(() => offline().then(send), 3000);
+      net.then(res => res.ok ? send(res) : offline().then(hit => send(hit || res)),
+               () => offline().then(hit => send(hit || Response.error())));
+    }));
     return;
   }
   e.respondWith(
