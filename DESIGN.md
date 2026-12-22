@@ -169,7 +169,7 @@ This world replaced the « Ligne » signage world (bleu nuit plaques, transit st
 
 ### Card tones
 Cards re-map the semantic tokens, so every component inside adapts without its own rules.
-- **Lemon** (lemon) = sport: the Séance du jour card on Aujourd'hui, the head panel of the session card on Sport (title, subtitle, Salle / Maison; the exercise list stays white), the 10 km plan offer. Ink text, ink controls; separators and fills are ink at low alpha.
+- **Lemon** (lemon) = sport: the Séance du jour card on Aujourd'hui, the head panel of the session card on Sport (title, subtitle, Salle / Maison; the exercise list stays white), the plan offer. Ink text, ink controls; separators and fills are ink at low alpha.
 - **Blue** (blue) = the day's tasks: À faire on Aujourd'hui, nothing else. White text (5.8:1), white checkboxes with a blue tick, white links; overdue is a solid « en retard » badge (red text on a white pill), the same badge as on light cards (red text on a pale red pill).
 - **White** (card-white): everything else, including the wheel (its four pillar colours read best on white), the week, the plan, the maxima, ideas.
 
@@ -222,7 +222,7 @@ Flat colour fields. Shadows only for: the dock and quick add (`shadow-float`), t
 
 ## Shapes
 
-Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a full circle. Progress is drawn as rounded segments: one per planned item on Aujourd'hui (done in ink, next in lemon with an ink outline), sixteen on the 10 km plan (done in ink, current in blue, S8 and S16 in lemon), run steps as rounded bars sized to their duration.
+Radii: 10, 14, 20, 28, 30 and pill. Every checkbox, week mark and pastille is a full circle. Progress is drawn as rounded segments: one per planned item on Aujourd'hui (done in ink, next in lemon with an ink outline), sixteen on the MMA + 10 km plan (done in ink, current in blue, the key weeks S1, S5, S10, S12 and S16 in lemon; labels S1, Combat, 10 km, S16 under them). A « Dates clés » group under the week lists each key date with its short date, « Passé · » once gone, run steps as rounded bars sized to their duration.
 
 ## Components
 

@@ -446,7 +446,8 @@ body.typing .sessact.anchored{display:none}
 .pline i.cur{background:var(--blue-500);box-shadow:none}
 .plab{position:relative;height:18px;margin-top:var(--sp-1-5);font-size:var(--fs-caption-1);color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .plab span{position:absolute;top:0;white-space:nowrap}
-.plab span:nth-child(2){left:calc(7.5/16*100%);transform:translateX(-50%)}
+.plab span:nth-child(2){left:calc(4.5/16*100%);transform:translateX(-50%)}
+.plab span:nth-child(3){left:calc(11.5/16*100%);transform:translateX(-50%)}
 .plab span:last-child{right:0}
 /* a run's steps drawn to length: easy parts light, work parts dark */
 .rbar{display:flex;gap:3px;height:12px;margin:0 0 var(--sp-3);border-radius:var(--r-full);overflow:hidden}
@@ -791,7 +792,7 @@ function sanitize(){
  S.sport={days:DAYS.map((_,i)=>{const d=days[i]&&typeof days[i]==='object'?days[i]:{};return{title:String(d.title??'').slice(0,60),items:arr(d.items).map(e=>({name:String(e.name??'').slice(0,60),sets:String(e.sets??'').slice(0,12),reps:String(e.reps??'').slice(0,12),load:String(e.load??'').slice(0,12)}))}}),done:sp.done&&typeof sp.done==='object'&&!Array.isArray(sp.done)?sp.done:{}};
  for(const k in S.sport.done){S.sport.done[k]=Array.isArray(S.sport.done[k])?[...new Set(S.sport.done[k].map(Number).filter(n=>n>=0&&n<7))]:[]}
  const R0=sp.runs&&typeof sp.runs==='object'?sp.runs:{},W0=sp.where&&typeof sp.where==='object'?sp.where:{};
- S.sport.plan=sp.plan&&typeof sp.plan==='object'&&isDay(sp.plan.start)?{id:'10k',start:sp.plan.start}:null;
+ S.sport.plan=sp.plan&&typeof sp.plan==='object'&&isDay(sp.plan.start)?{id:'mma',start:sp.plan.id==='mma'?sp.plan.start:'2027-01-11'}:null;
  S.sport.runs={};for(const k in R0){const r=R0[k];if(isDay(k)&&r&&+r.sec>0&&+r.km>0)S.sport.runs[k]={sec:Math.round(+r.sec),km:Math.round(+r.km*100)/100,t:['30','5','10'].includes(r.t)?r.t:''}}
  const L0=sp.lifts&&typeof sp.lifts==='object'?sp.lifts:{};S.sport.lifts={};
  for(const k in L0){if(!isDay(k)||!L0[k]||typeof L0[k]!=='object')continue;const o={};for(const n in L0[k]){const v=+L0[k][n];if(n&&n.length<=80&&v>0&&v<=500)o[n]=Math.round(v*4)/4}if(Object.keys(o).length)S.sport.lifts[k]=o}
@@ -859,56 +860,86 @@ async function restoreData(file){let v;try{v=JSON.parse(await file.text())}catch
 // ---------- derived ----------
 const openTasks=()=>S.todos.items.filter(t=>!t.done);
 const wk=()=>S.sport.done[weekKey()]||[];
-// ---------- 10 km plan: 16 weeks from the Monday it starts; Mon A, Wed jujitsu, Thu B, Sat run, Sun C ----------
-const PLAN_W=16,LIGHT=[4,8,12,15],PHASE=w=>w<=4?'Base':w<=8?'Développement':w<=12?'Spécifique':'Affûtage';
-// [title, minutes, steps [label, value], test]
+// ---------- MMA + 10 km plan: 16 weeks from Monday 11 January 2027. Mon A, Tue easy run, Wed MMA, Thu B, Fri mental (camps), Sat run, Sun C or cardio combat.
+// Fight 1 on Wednesday of week 5, fight 2 (to confirm) on Wednesday of week 16. Weeks before the start are a « mise en route ».
+const PLAN_W=16,PLAN_FROM='2027-01-11',LIGHT=[4,5,6,10,15,16];
+const PH=w=>w<1?'pre':w<=3||w===13||w===14?'camp':w===4||w===15?'taper':w===5||w===16?'fight':w===6?'recup':w===10?'deload':'build';
+const PHASE=w=>w<1?'Mise en route':w<=3?'Camp 1':w===4||w===15?'Affûtage':w===5?'Semaine du combat':w===16?'Semaine du combat 2':w===6?'Récupération':w===10?'Allègement':w<=9?'Construction':w<=12?'Force et vitesse':'Camp 2';
+// [week, day index, label]
+const KEYS=[[1,5,'Test 30 min'],[5,2,'Combat · 3 × 5 min'],[10,5,'Bilan 5 km'],[12,5,'10 km sous 60 min'],[16,2,'Combat 2 · à confirmer']];
+// Saturday run per week: [title, minutes, steps [label, value], test]
+const WARM=["Échauffement facile + 3 accélérations","12 min"],COOL=["Retour au calme facile","10 min"],
+ R_COMBAT=n=>["Fractionné combat",n>3?45:40,[WARM,["5 min de 30 s vite / 30 s footing, puis 1 min de marche",`× ${n}`],COOL]],
+ R_SPEED=["Rappel de vitesse",35,[["Échauffement facile","12 min"],["1 min vite + 1 min 30 lent","× 5"],COOL]],
+ R_EASY=["Footing de récupération",20,[["Footing très facile, ou marche rapide","20 min"]]];
+const RUN0=["Sortie facile",40,[["Footing facile","40 min"],["Accélérations progressives de 20 s","× 4"]]];
 const RUNS=[
  ["Test 30 min",40,[["Échauffement : marche puis footing très lent","10 min"],["Course la plus régulière possible ; note la distance","30 min"]],"30"],
- ["Fractionné court",40,[["Échauffement facile","10 min"],["2 min soutenu + 2 min facile","× 6"],["Retour au calme facile","6 min"]]],
- ["Allure 10 km",45,[["Échauffement facile","10 min"],["6 min allure 10 km + 2 min facile","× 3"],["Retour au calme facile","11 min"]]],
+ ["Fractionné 3 min",45,[WARM,["3 min vite + 2 min footing","× 5"],["Retour au calme facile","8 min"]]],
+ R_COMBAT(3),R_SPEED,R_EASY,
  ["Footing facile",35,[["Footing facile","35 min"],["Accélérations progressives de 20 s","× 4"]]],
- ["Fractionné 1 min",50,[["Échauffement facile","10 min"],["1 min vite + 1 min 30 lent","× 8"],["Footing facile","20 min"]]],
- ["Allure 10 km",55,[["Échauffement facile","10 min"],["8 min allure 10 km + 2 min facile","× 3"],["Retour au calme facile","15 min"]]],
- ["Allure 10 km",60,[["Échauffement facile","15 min"],["12 min allure 10 km + 3 min facile","× 2"],["Retour au calme facile","15 min"]]],
+ ["Sortie facile",45,[["Footing facile","45 min"],["Accélérations progressives de 20 s","× 4"]]],
+ ["Allure 10 km",50,[["Échauffement facile","12 min"],["8 min allure 10 km + 2 min facile","× 3"],["Retour au calme facile","8 min"]]],
+ ["Sortie longue",55,[["Footing facile, dont 3 blocs de 4 min à allure 10 km","55 min"]]],
  ["Bilan 5 km",45,[["Échauffement facile + 3 accélérations","15 min"],["5 km chronométrés, effort régulier","5 km"],["Retour au calme","10 min"]],"5"],
- ["Allure 5 km",60,[["Échauffement facile","15 min"],["4 min allure 5 km + 2 min facile","× 5"],["Retour au calme facile","15 min"]]],
- ["Allure 10 km",65,[["Échauffement facile","10 min"],["12 min allure 10 km + 2 min facile","× 3"],["Retour au calme facile","13 min"]]],
- ["Sortie progressive",70,[["Footing facile","50 min"],["Finir à allure 10 km","15 min"],["Retour au calme","5 min"]]],
- ["Footing facile",45,[["Footing facile","45 min"],["Accélérations progressives de 20 s","× 6"]]],
- ["Allure 10 km longue",70,[["Échauffement facile","15 min"],["20 min allure 10 km + 3 min facile","× 2"],["Retour au calme facile","12 min"]]],
- ["Sortie longue",70,[["Footing facile, dont 3 blocs de 5 min à allure 10 km","70 min"]]],
- ["Rappel d'allure",45,[["Échauffement facile","15 min"],["5 min allure 10 km + 2 min facile","× 4"],["Retour au calme facile","5 min"]]],
- ["Test 10 km",75,[["Échauffement facile + 3 accélérations","15 min"],["10 km chronométrés","10 km"],["Retour au calme","5 min"]],"10"]];
+ ["Allure 10 km",60,[["Échauffement facile","12 min"],["12 min allure 10 km + 3 min facile","× 3"],["Retour au calme facile","3 min"]]],
+ ["10 km",75,[["Échauffement facile + 3 accélérations","15 min"],["10 km réguliers ; les 2 derniers plus vite si tu te sens bien","10 km"],["Retour au calme","5 min"]],"10"],
+ ["Fractionné 4 min",50,[WARM,["4 min vite + 3 min footing","× 4"],COOL]],
+ R_COMBAT(4),R_SPEED,R_EASY];
 // [gym, home, sets, reps gym, reps home]
-const RF={
- A:["Renfo A","Force bas du corps + prévention",[
-  ["Sauts en longueur, réception stable","Sauts en longueur, réception stable",3,"3","3"],
-  ["Squat barre","Goblet squat kettlebell, descente en 3 s",4,"5","8–10"],
-  ["Soulevé de terre jambes tendues, barre","Soulevé de terre jambes tendues, haltères",3,"6","10"],
-  ["Fentes bulgares, haltères","Fentes bulgares, haltères",3,"8 / jambe","8 / jambe"],
-  ["Hip thrust barre","Hip thrust sur une jambe",3,"8","12 / jambe"],
-  ["Mollets sur une jambe, haltère","Mollets sur une jambe, haltère",3,"12 / jambe","12 / jambe"],
-  ["Planche latérale adducteurs","Planche latérale adducteurs",3,"20 s / côté","20 s / côté"],
-  ["Releveurs de cheville","Releveurs de cheville, élastique",2,"15","15"]]],
- B:["Renfo B","Force haut du corps + grip",[
-  ["Lancers de medecine-ball contre un mur","Pompes explosives, sur les genoux si besoin",3,"5","5"],
-  ["Développé couché barre","Développé haltères au sol",4,"5","8–10"],
-  ["Tractions, assistées si besoin","Rowing haltère un bras",4,"5","8 / bras"],
-  ["Développé militaire, haltères","Développé militaire, haltères",3,"8","8"],
-  ["Rowing barre","Rowing élastique",3,"8","12"],
-  ["Farmer walk","Farmer walk, haltères ou kettlebell",3,"40 s","40 s"],
-  ["Rotations externes d'épaule, poulie","Rotations externes d'épaule, élastique",2,"15","15"],
-  ["Nuque : flexion et extension, élastique","Nuque : flexion et extension, élastique",2,"15","15"]]],
- C:["Renfo C","Volume haut du corps + gainage + cardio combat",[
+const S2=(g,h)=>[g,h||g];
+function RFx(k,w){const ph=PH(w),camp=ph==='camp'||ph==='taper',F=w>=11&&w<=12,cop=w>=7?'Copenhague, appui sur le pied':'Copenhague, appui sur le genou';
+ if(k==='A')return camp?["Renfo A","Force et puissance, volume réduit",[
+   [...S2("Sauts en longueur, réception stable"),3,"3","3"],
+   ["Squat barre","Goblet squat kettlebell, descente en 3 s",3,"3","8"],
+   ["Soulevé de terre jambes tendues, barre","Soulevé de terre jambes tendues, haltères",2,"5","10"],
+   [...S2("Fentes bulgares, haltères"),2,"6 / jambe","8 / jambe"],
+   ["Nordic ischios, chevilles calées","Nordic ischios, chevilles sous un meuble lourd",2,"4","4"],
+   [...S2("Mollets sur une jambe, haltère"),2,"12 / jambe","12 / jambe"],
+   [...S2(cop),2,"20 s / côté","20 s / côté"]]]
+  :["Renfo A",F?"Force maximale bas du corps + prévention":"Force bas du corps + prévention",[
+   [...S2("Sauts en longueur, réception stable"),3,"3","3"],
+   ["Squat barre","Goblet squat kettlebell, descente en 3 s",4,F?"3":"5","8–10"],
+   ["Soulevé de terre jambes tendues, barre","Soulevé de terre jambes tendues, haltères",3,"6","10"],
+   [...S2("Fentes bulgares, haltères"),3,"8 / jambe","8 / jambe"],
+   ["Nordic ischios, chevilles calées","Nordic ischios, chevilles sous un meuble lourd",3,w>=7?"5":"4",w>=7?"5":"4"],
+   [...S2("Mollets sur une jambe, haltère"),3,"12 / jambe","12 / jambe"],
+   [...S2(cop),3,"20 s / côté","20 s / côté"],
+   ["Releveurs de cheville","Releveurs de cheville, élastique",2,"15","15"]]];
+ if(k==='B')return camp?["Renfo B","Force haut du corps, volume réduit",[
+   ["Lancers de medecine-ball contre un mur","Pompes explosives, sur les genoux si besoin",3,"5","5"],
+   ["Développé couché barre","Développé haltères au sol",3,"3","8"],
+   ["Tractions, assistées si besoin","Rowing haltère un bras",3,"4","8 / bras"],
+   [...S2("Développé militaire, haltères"),2,"6","8"],
+   ["Rowing barre","Rowing élastique",2,"6","12"],
+   ["Farmer walk","Farmer walk, haltères ou kettlebell",2,"40 s","40 s"],
+   ["Rotations externes d'épaule, poulie","Rotations externes d'épaule, élastique",2,"15","15"],
+   [...S2("Nuque : flexion et extension, élastique"),3,"15","15"]]]
+  :["Renfo B","Force haut du corps + nuque + grip",[
+   ["Lancers de medecine-ball contre un mur","Pompes explosives, sur les genoux si besoin",3,"5","5"],
+   ["Développé couché barre","Développé haltères au sol",4,F?"4":"5","8–10"],
+   ["Tractions, assistées si besoin","Rowing haltère un bras",4,F?"4":"5","8 / bras"],
+   [...S2("Développé militaire, haltères"),3,"8","8"],
+   ["Rowing barre","Rowing élastique",3,"8","12"],
+   ["Farmer walk","Farmer walk, haltères ou kettlebell",3,"40 s","40 s"],
+   ["Rotations externes d'épaule, poulie","Rotations externes d'épaule, élastique",2,"15","15"],
+   [...S2("Nuque : flexion et extension, élastique"),2,"15","15"]]];
+ if(k==='K'){const n={1:3,2:4,3:5,4:4,13:4,14:5,15:4}[w]||3;return ["Cardio combat","Rounds de 5 min + gainage",[
+   ["Kettlebell swing","Swing kettlebell ou haltère",3,"10","10"],
+   ["Rounds : 30 s shadow, 10 s d'explosion (sprawl, frappes au sac), 20 s de gainage dynamique, en boucle","Rounds : 30 s shadow, 10 s d'explosion (sprawl, frappes dans le vide), 20 s de gainage dynamique, en boucle",n,"5 min","5 min"],
+   ["Pallof press, poulie","Pallof press, élastique",2,"10 / côté","10 / côté"],
+   [...S2("Dead bug"),2,"10","10"]]]}
+ return ["Renfo C","Volume haut du corps + gainage + cardio",[
   ["Superset rowing poulie / pompes","Superset rowing élastique / pompes",3,"12 + 12","12 + 12"],
   ["Kettlebell swing","Swing kettlebell ou haltère",3,"12","12"],
   ["Curl biceps + extension triceps","Curl + extension triceps, haltères",3,"12","12"],
   ["Pallof press, poulie","Pallof press, élastique",3,"10 / côté","10 / côté"],
-  ["Dead bug","Dead bug",3,"10","10"],
-  ["Finisher 40 s / 20 s : rameur, sprawls, bear crawl, gainage dynamique","Finisher 40 s / 20 s : shadow, sprawls, bear crawl, gainage dynamique",1,"4 tours","4 tours"]]]};
+  [...S2("Dead bug"),3,"10","10"],
+  ["Finisher 40 s / 20 s : rameur, sprawls, bear crawl, gainage dynamique","Finisher 40 s / 20 s : shadow, sprawls, bear crawl, gainage dynamique",1,"4 tours","4 tours"]]]}
 const isoMs=d=>{const [y,m,x]=d.split('-').map(Number);return +new Date(y,m-1,x)};
 const planW=()=>{const pl=S.sport.plan;return pl?Math.floor(Math.round((weekStart()-isoMs(pl.start))/DAY)/7)+1:0};
-const planOn=()=>{const w=planW();return w>=1&&w<=PLAN_W};
+// weeks before the start run the « mise en route »; the plan ends after week 16
+const planOn=()=>!!S.sport.plan&&planW()<=PLAN_W;
 const dayYmd=i=>{const d=new Date(weekStart());d.setDate(d.getDate()+i);return ymd(d)};
 const atHome=i=>S.sport.where[dayYmd(i)]==='home';
 const mmss=v=>{v=Math.round(v);const h=Math.floor(v/3600),m=Math.floor(v%3600/60),x=v%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -916,28 +947,53 @@ const kmFr=k=>String(k).replace('.',',');
 // 10 km pace from the latest test (Riegel, exponent 1.06); 6:00/km until one is logged
 function pace10(){const t=Object.entries(S.sport.runs).filter(([,r])=>r.t).sort((a,b)=>a[0]<b[0]?1:-1)[0];
  if(!t)return {p:360,src:''};const r=t[1];return {p:r.sec*Math.pow(10/r.km,1.06)/10,src:t[0]}}
-// the Tuesday run came in with the week of 7 December 2026; a plan started earlier gets it from that week on
-const tueFrom=()=>{const pl=S.sport.plan;return pl?Math.max(1,Math.floor(Math.round((isoMs('2026-12-07')-isoMs(pl.start))/DAY)/7)+1):1};
-function planDay(w,i,home){const light=LIGHT.includes(w);
- const L=k=>{const [title,sub,ex]=RF[k];return {title,sub,kind:'renfo',light,
-  items:[{name:home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors',sets:'',reps:'6 min',load:''},{name:'Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques',sets:'',reps:'4 min',load:''},{name:`Équilibre : sur un pied, ${w<=4?'yeux ouverts':'yeux fermés'}, 30 s par jambe`,sets:'',reps:'× 2',load:''}].concat(ex.map(([g,h,n,rg,rh])=>({name:home?h:g,sets:n>1?String(light?Math.max(2,Math.round(n*.6)):n):'',reps:home?rh:rg,load:''}))),
-  note:(light?'Semaine allégée : moins de séries, charges un peu plus légères. ':'')+(k==='C'?'Première séance à sauter si la semaine déborde ; ne la rattrape pas le lendemain.':'Garde deux répétitions de marge ; quand toutes les séries passent proprement, monte la charge.')}};
- if(i===0)return L('A');if(i===3)return L('B');if(i===6)return L('C');
- if(i===1&&w>=tueFrom()){const {p}=pace10(),min=(w<=4?30:w<=8?35:w<=14?40:30)-(light?5:0);
-  const hill=w>=9&&w<=14&&!light,nx=light||w>=15?4:w<=4?4:6;
-  return {title:'Footing facile',sub:`Course · ${min+12} min`,kind:'run',light,items:[{name:'Gammes : montées de genoux, talons-fesses, pas chassés, 2\u00a0×\u00a020\u00a0m chacun',sets:'',reps:'4 min',load:''},{name:'Footing facile',sets:'',reps:`${min} min`,load:''},{name:hill?'Sprints en côte de 10 s, retour en marchant':'Accélérations progressives de 20 s',sets:'',reps:`× ${nx}`,load:''},{name:'Mobilité : mollets, fléchisseurs de hanche, ischios',sets:'',reps:'5 min',load:''}],
-   note:`Facile : ${mmss(p+60)} à ${mmss(p+90)}/km, tu dois pouvoir parler. ${hill?'Les sprints en côte : 10 s à fond sur une pente moyenne, redescente en marchant ; ils construisent la vitesse et la puissance sans choc.':'Les accélérations : 20 s de plus en plus vite, retour en marchant.'}`}}
- if(i===2)return {title:'Jujitsu',sub:'Cours du soir',kind:'jjb',items:[],note:'Demain, renfo du haut du corps : si le combat a été dur, garde de la marge.'};
- if(i===5){const [title,min,steps,test]=RUNS[w-1],{p,src}=pace10();
-  return {title,sub:`Course · ${min} min`,kind:'run',test:test||'',light,items:steps.map(([name,v])=>({name,sets:'',reps:v,load:''})),
-   note:test?'Effort régulier du début à la fin, puis note le temps et la distance : ils recalent tes allures.':`Allure 10 km : ${mmss(p)}/km${/5 km/.test(title)?` · allure 5 km : ${mmss(p-15)}/km`:''} · facile : ${mmss(p+60)} à ${mmss(p+90)}/km${src?'':' (estimation de départ, recalée par le test)'}.`}}
+const it=(name,reps,sets)=>({name,sets:sets||'',reps:reps||'',load:''});
+const MIND={1:'des échanges qui tournent en ta faveur : ton jab, tes entrées en lutte, tes enchaînements',2:'les moments durs : dos à la cage, en dessous au sol, fatigué au 3e round, et ta réponse calme',3:'le combat entier, 3 rounds en temps réel, du vestiaire au verdict',4:'ta journée de combat, du réveil à ton entrée'};
+function planDay(w,i,home){const ph=PH(w),light=LIGHT.includes(w),fight=ph==='fight',camp=ph==='camp'||ph==='taper';
+ const L=k=>{const [title,sub,ex]=RFx(k,w);return {title,sub,kind:'renfo',light,
+  items:[it(home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors','6 min'),it('Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques','4 min'),it(`Équilibre : sur un pied, ${w<=4?'yeux ouverts':'yeux fermés'}, 30 s par jambe`,'× 2')].concat(ex.map(([g,h,n,rg,rh])=>it(home?h:g,home?rh:rg,n>1?String(light?Math.max(2,Math.round(n*.6)):n):''))),
+  note:(ph==='recup'?'Semaine de récupération : charges à 60–70 %, aucune série difficile. ':light?'Semaine allégée : moins de séries, charges un peu plus légères. ':ph==='pre'?'Mise en route : garde trois répétitions de marge. ':'')
+   +(k==='K'?'Les rounds copient le combat : 5 min, 1 min de pause. Jambes lourdes du fractionné de la veille ? Garde le rythme, remplace les sprawls par du shadow.'
+    :k==='C'?'Première séance à sauter si la semaine déborde ; ne la rattrape pas le lendemain.'
+    :k==='B'?'Lendemain de sparring : si tu as pris des coups à la tête ou au cou, saute la nuque et garde trois répétitions de marge.'
+    :camp?'Peu de séries, charges lourdes, deux répétitions de marge : on garde la force sans fatigue pour le sparring.':'Garde deux répétitions de marge ; quand toutes les séries passent proprement, monte la charge.')}};
+ const {p,src}=pace10(),easy=`${mmss(p+60)} à ${mmss(p+90)}/km`;
+ if(i===0){if(!fight)return L('A');
+  return {title:'Activation',sub:'Court et vif · 30 min',kind:'renfo',light:true,items:[it(home?'Cardio au poids du corps, ou footing dehors':'Footing facile, tapis ou dehors','6 min'),it('Mobilité : hanches 90/90, fente avec rotation, rotations thoraciques','4 min'),
+   it('Sauts en longueur, réception stable','3','2'),it(home?'Goblet squat kettlebell, descente en 3 s':'Squat barre',home?'5':'3','2'),it(home?'Pompes explosives, sur les genoux si besoin':'Lancers de medecine-ball contre un mur','3','2'),it(home?'Pallof press, élastique':'Pallof press, poulie','8 / côté','2')],
+   note:'Charges légères, vitesse maximale, aucune fatigue en sortant : le but est de garder le corps réactif.'}}
+ if(i===1){if(fight)return {title:'Veille de combat',sub:'Déblocage · 25 min',kind:'act',items:[it('Footing très facile','15 min'),it('Accélérations progressives de 20 s','× 3'),it('Shadow léger, sans forcer','2 × 2 min'),it('Visualisation : ton entrée, ton premier échange, ton plan','5 min')],
+   note:'Juste réveiller le corps. Ce soir : repas habituel, rien de nouveau, coucher à heure fixe. Une nuit agitée la veille pèse peu si les nuits d\'avant étaient bonnes.'};
+  const min={pre:30,camp:w===1?30:35,taper:25,recup:25,deload:30}[ph]||(w===7?35:w<=9?40:45),hill=ph==='build'&&w>=8,nx=light?4:6;
+  return {title:'Footing facile',sub:`Course · ${min+12} min`,kind:'run',light,items:[it('Gammes : montées de genoux, talons-fesses, pas chassés, 2\u00a0×\u00a020\u00a0m chacun','4 min'),it('Footing facile',`${min} min`),it(hill?'Sprints en côte de 10 s, retour en marchant':'Accélérations progressives de 20 s',`× ${nx}`),it('Mobilité : mollets, fléchisseurs de hanche, ischios','5 min')],
+   note:`Facile : ${easy}, tu dois pouvoir parler. ${hill?'Les sprints en côte : 10 s à fond sur une pente moyenne, redescente en marchant ; ils construisent la vitesse et la puissance sans choc.':'Les accélérations : 20 s de plus en plus vite, retour en marchant.'}`}}
+ if(i===2){if(fight){const two=w===16;return {title:two?'Combat 2':'Combat',sub:'3 × 5 min',kind:'act',items:[it('Repas 3 à 4 h avant : féculents, un peu de protéines, peu de fibres et de gras'),it('Boire régulièrement jusqu\'à 1 h avant, puis par petites gorgées'),it('Échauffement : mobilité, shadow de plus en plus vif, 3 accélérations','20 min'),it('Respiration : inspire 4 s, expire 6 s','2 min'),it('Tes 2 mots-clés, répétés avant d\'entrer')],
+   note:(two?'Date fictive : remplace-la par un vrai combat, ou par un sparring en conditions réelles (3 × 5 min) avec ton coach. ':'')+'Rien de nouveau aujourd\'hui : ni aliment, ni équipement, ni routine. Après : boire et manger dans l\'heure. Sonné, K.-O., maux de tête, vertiges ou gêne à la lumière : consulte un médecin, et aucun sport avant son feu vert.'}}
+  const t={camp:['Technique et sparring',w===3||w===14?'Dernier sparring dur avant le combat ; ensuite, sparring léger seulement.':'Sparring en rounds de 5 min. Demain, renfo du haut : si le sparring a été dur, garde de la marge.'],
+   taper:['Technique et sparring léger','Pas de sparring dur à moins de 10 jours du combat : la forme ne monte plus, le risque de blessure, si.'],
+   recup:['Technique seulement','Pas de sparring cette semaine : les tissus et la tête récupèrent. Après un K.-O. ou des symptômes, le contact attend le feu vert du médecin.'],
+   deload:['Technique et sparring léger','Semaine allégée : sparring à 50 %, priorité à la technique.']}[ph]||['Technique et sparring','Demain, renfo du haut du corps : si le sparring a été dur, garde de la marge.'];
+  return {title:'MMA',sub:t[0],kind:'jjb',items:[],note:t[1]}}
+ if(i===3)return fight?{title:'',items:[]}:L('B');
+ if(i===4){if(camp){const m=MIND[w===13?1:w===14?2:ph==='taper'?4:w];return {title:'Prépa mentale',sub:'15 min, au calme',kind:'act',items:[it('Respiration lente : inspire 4 s par le nez, expire 6 s','5 min'),it(`Visualisation : ${m}`,'10 min'),it(w===1||w===13?'Choisis 2 mots-clés courts pour le combat, ex. « mains hautes », « respire »':'Répète tes 2 mots-clés','1 min')],
+   note:'Visualise à la première personne, avec les sensations : bruit, souffle, chaleur des gants. Refais 5 min de visualisation au coucher, les soirs de sparring.'};}
+  if(ph==='recup')return {title:'Bilan du combat',sub:'10 min, à froid',kind:'act',items:[it('Note 3 choses qui ont marché'),it('Note 1 priorité à travailler, et parles-en à ton coach'),it('Respiration lente : inspire 4 s, expire 6 s','5 min')],note:'Factuel, sans te juger : ce bilan oriente le bloc de construction qui commence lundi.'};
+  return {title:'',items:[]}}
+ if(i===5){const [title,min,steps,test]=w<1?RUN0:RUNS[w-1],rec=title==='Footing de récupération',frac=/^(Fractionné|Rappel)/.test(title);
+  return {title,sub:`Course · ${min} min`,kind:'run',test:test||'',light,items:steps.map(([name,v])=>it(name,v)),
+   note:rec?'Seulement si tu n\'as aucun symptôme depuis le combat (maux de tête, vertiges, nausées, gêne à la lumière). Sinon : repos, médecin, puis reprise par étapes.'
+    :test==='10'?`Objectif : moins de 60 min (6:00/km) en restant à l'aise : une phrase courte doit encore passer au 8e km. Note ensuite le temps et la distance.`
+    :test?'Effort régulier du début à la fin, puis note le temps et la distance : ils recalent tes allures.'
+    :frac?`Vite : environ ${mmss(p-20)}/km, un effort à 8 sur 10 que tu peux tenir jusqu'à la dernière répétition. Récupération en footing très lent.${/combat/.test(title)?' Le format copie un combat : 5 min d\'efforts répétés, 1 min de pause.':''}`
+    :`Allure 10 km : ${mmss(p)}/km · facile : ${easy}${src?'':' (estimation de départ, recalée par le test)'}.`}}
+ if(i===6)return fight?{title:'',items:[]}:L(camp?'K':'C');
  return {title:'',items:[]}}
 // French punctuation: a no-break space keeps « ; » and « : » off the start of a line
 const nbsp=t=>t.replace(/ ([;:!?])/g,'\u00a0$1');
 const REST=DAYS.map(()=>({title:'',items:[]}));
 const sdays=()=>S.sport.plan?(planOn()?DAYS.map((_,i)=>{const d=planDay(planW(),i,atHome(i));if(d.note)d.note=nbsp(d.note);if(d.items)d.items=d.items.map(e=>({...e,name:nbsp(e.name)}));return d}):REST):S.sport.days;
 const planned=()=>sdays().map((d,i)=>d.title?i:-1).filter(i=>i>=0);
-function needAt(t,p){const pl=S.sport.plan;if(!pl)return p;const w=Math.floor(Math.round((t-isoMs(pl.start))/DAY)/7)+1;return w>=1&&w<=PLAN_W?DAYS.filter((_,i)=>planDay(w,i,false).title).length:p}
+function needAt(t,p){const pl=S.sport.plan;if(!pl)return p;const w=Math.floor(Math.round((t-isoMs(pl.start))/DAY)/7)+1;return w<=PLAN_W?DAYS.filter((_,i)=>planDay(w,i,false).title).length:p}
 function streak(){let k=weekKey(),t=weekStart(),n=0;const p=planned().length;if(!p)return 0;if((S.sport.done[k]||[]).length<p){k=prevWeek(k);t-=7*DAY}
  while((S.sport.done[k]||[]).length>=needAt(t,p)){n++;k=prevWeek(k);t-=7*DAY}return n}
 const total=()=>ratedN()<NF?null:Math.round(LIFE.reduce((a,p)=>a+p.factors.reduce((b,[id])=>b+S.life.f[id].cur,0)/p.factors.length,0)/LIFE.length);
@@ -1094,7 +1150,7 @@ function sessBody(i){const td=sdays()[i];
 const setsN=e=>Math.max(1,Math.min(10,parseInt(e.sets)||1));
 const setsDone=(i,e)=>Math.min(setsN(e),((S.sport.sets||{})[dayYmd(i)]||{})[e.name]||0);
 function exList(i){const td=sdays()[i],live=i===dow(),nx=live?(k=>k>=0?k:td.items.findIndex(e=>setsDone(i,e)<setsN(e)))(td.items.findIndex(e=>setsDone(i,e)>0&&setsDone(i,e)<setsN(e))):-1;
- return `<ul class="exl" data-exl="${i}">${td.items.map((e,k)=>{const kg=td.kind==='renfo'?(S.sport.lifts[dayYmd(i)]||{})[e.name]:null;const tg=kg==null&&td.kind==='renfo'?liftTarget(e.name,parseInt(e.reps),planW(),dayYmd(i),setsN(e)):null;const r=restOf(e,k,td),ns=setsN(e),nd=live?setsDone(i,e):0;return `<li class="${live&&nd>=ns?'done':''}"><span>${esc(e.name)}</span><span>${exLine(e)}${kg!=null?` · ${kgFr(kg)} kg`:tg?` · cible ${kgFr(tg.kg)} kg`:''}</span>${live?`<div class="sets" role="group" aria-label="Séries : ${esc(e.name)}">${Array.from({length:ns},(_,j)=>`<button type="button" class="set ${j<nd?'on':''} ${k===nx&&j===nd?'next':''}" data-act="set" data-i="${i}" data-k="${k}" data-j="${j}" aria-pressed="${j<nd}" aria-label="${ns>1?`Série ${j+1} sur ${ns}`:'Fait'} : ${esc(e.name)}">${j<nd?ic('check'):ns>1?j+1:''}</button>`).join('')}${r?`<button type="button" class="restq" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}${fmtRest(r)}</button>`:''}</div>`:r?`<div class="restw"><button type="button" class="restb" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}Récup ${fmtRest(r)}</button></div>`:''}</li>`}).join('')}</ul>`}
+ return `<ul class="exl" data-exl="${i}">${td.items.map((e,k)=>{const kg=td.kind==='renfo'?(S.sport.lifts[dayYmd(i)]||{})[e.name]:null;const tg=kg==null&&td.kind==='renfo'?liftTarget(e.name,parseInt(e.reps),planW(),dayYmd(i),setsN(e)):null;const r=restOf(e,k,td),ns=setsN(e),nd=live?setsDone(i,e):0;return `<li class="${live&&nd>=ns?'done':''}"><span>${esc(e.name)}</span>${(()=>{const v=exLine(e)+(kg!=null?` · ${kgFr(kg)} kg`:tg?` · cible ${kgFr(tg.kg)} kg`:'');return v?`<span>${v}</span>`:''})()}${live?`<div class="sets" role="group" aria-label="Séries : ${esc(e.name)}">${Array.from({length:ns},(_,j)=>`<button type="button" class="set ${j<nd?'on':''} ${k===nx&&j===nd?'next':''}" data-act="set" data-i="${i}" data-k="${k}" data-j="${j}" aria-pressed="${j<nd}" aria-label="${ns>1?`Série ${j+1} sur ${ns}`:'Fait'} : ${esc(e.name)}">${j<nd?ic('check'):ns>1?j+1:''}</button>`).join('')}${r?`<button type="button" class="restq" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}${fmtRest(r)}</button>`:''}</div>`:r?`<div class="restw"><button type="button" class="restb" data-act="rest" data-n="${esc(e.name)}" data-s="${r}" aria-label="Lancer ${fmtRest(r)} de récupération : ${esc(e.name)}">${ic('timer','aria-hidden="true"')}Récup ${fmtRest(r)}</button></div>`:''}</li>`}).join('')}</ul>`}
 // tap a set: ticks it and those before it, or unticks back to it; a new tick starts the rest unless the session is over
 function setTap(i,k,j){const td=sdays()[i],e=td.items[k];if(!e)return;const y=dayYmd(i),o={...((S.sport.sets||{})[y]||{})},d=setsDone(i,e),nd=j<d?j:j+1;
  if(nd)o[e.name]=nd;else delete o[e.name];S.sport.sets=S.sport.sets||{};if(Object.keys(o).length)S.sport.sets[y]=o;else delete S.sport.sets[y];save('sport');
@@ -1108,9 +1164,9 @@ function setTap(i,k,j){const td=sdays()[i],e=td.items[k];if(!e)return;const y=da
 // rest between sets: 2 min 30 on the main lifts, 75 s elsewhere, none for warm-ups, runs and single sets;
 // a value set by hand (editor, or −15 / +15 on the timer) is kept per exercise in S.sport.rest
 const MAINRX=/^(Squat|Soulevé de terre|Développé couché|Développé militaire|Rowing barre)/;
-function restDef(e,k,td){if(td.kind==='run'||td.kind==='jjb'||(td.kind==='renfo'&&k===0)||/^(Mobilité|Équilibre|Gammes|Finisher|Footing|Cardio|Échauffement|Retour au calme)/i.test(e.name))return 0;
+function restDef(e,k,td){if(/^Rounds/.test(e.name))return 60;if(td.kind==='run'||td.kind==='jjb'||td.kind==='act'||(td.kind==='renfo'&&k===0)||/^(Mobilité|Équilibre|Gammes|Finisher|Footing|Cardio|Échauffement|Retour au calme)/i.test(e.name))return 0;
  return parseInt(e.sets)>1?(MAIN.includes(e.name)||MAINRX.test(e.name)?150:75):0}
-const restOf=(e,k,td)=>td.kind==='run'||td.kind==='jjb'?0:Object.hasOwn(S.sport.rest,e.name)?S.sport.rest[e.name]:restDef(e,k,td);
+const restOf=(e,k,td)=>td.kind==='run'||td.kind==='jjb'||td.kind==='act'?0:Object.hasOwn(S.sport.rest,e.name)?S.sport.rest[e.name]:restDef(e,k,td);
 const fmtRest=v=>v<60?`${v} s`:v%60?`${Math.floor(v/60)} min ${two(v%60)}`:`${v/60} min`;
 // « 90 », « 90 s », « 2 min », « 2 min 30 », « 1,5 min », « 2:30 » → seconds; '' → 0; anything else NaN
 function restParse(t){t=String(t).trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
@@ -1118,7 +1174,7 @@ function restParse(t){t=String(t).trim().toLowerCase().replace(',','.');if(!t)re
  if((m=/^(\d+(?:\.\d+)?)\s*(?:min|mn|m|')\s*(\d{1,2})?\s*(?:s|sec)?$/.exec(t)))return Math.round(+m[1]*60+(+m[2]||0));
  if((m=/^(\d{1,3})\s*(?:s|sec|")?$/.exec(t)))return +m[1];return NaN}
 // loads: one working weight per exercise and date; the footing (first row) and the finisher take none
-const NOLOAD=/^(Mobilité|Équilibre|Sauts|Lancers|Pompes explosives|Finisher|Planche|Dead bug|Releveurs de cheville$|Hip thrust sur une jambe)|élastique/;
+const NOLOAD=/^(Mobilité|Équilibre|Sauts|Lancers|Pompes explosives|Finisher|Planche|Dead bug|Releveurs de cheville$|Hip thrust sur une jambe|Nordic|Copenhague|Rounds)|élastique/;
 const liftable=(td)=>td.kind==='renfo'?td.items.filter((e,k)=>k>0&&!NOLOAD.test(e.name)):[];
 // a typed load: '' = none, NaN = invalid, else kg
 const kgVal=s=>{s=String(s).trim();if(!s)return'';const v=/^\d{1,3}([.,]\d{1,2})?$/.test(s)?parseFloat(s.replace(',','.')):NaN;return v>0&&v<=500?v:NaN};
@@ -1128,8 +1184,8 @@ const lastLift=(name,before)=>{const d=Object.keys(S.sport.lifts).filter(k=>k<be
 const kgFr=v=>String(v).replace('.',',');
 // main lifts get a target load from an estimated max (Epley); accessories stay by feel
 const MAIN=['Squat barre','Soulevé de terre jambes tendues, barre','Développé couché barre','Développé militaire, haltères','Rowing barre'];
-// share of the 2-in-reserve load each week: ~75 % of max in S1, up to ~84 % in S14, ~65 % in light weeks
-const WMOD=[.93,.95,.97,.8,.96,.98,1,.8,.99,1.01,1.02,.8,1.02,1.03,.85,.9];
+// share of the 2-in-reserve load each week: heavy triples in the camps, ~77 % of max in construction, 60–70 % around the fights
+const WMOD=[.97,.99,1,.85,.75,.8,.95,.98,1,.85,1.01,1.03,1,1.01,.85,.75];
 const e1rm=(kg,reps)=>reps<=1?kg:kg*(1+reps/30);
 function liftTarget(name,reps,w,y,sets){const main=MAIN.includes(name);if(main?!reps:!sets)return null;
  const hist=Object.keys(S.sport.lifts).filter(k=>k<y&&S.sport.lifts[k][name]!=null).sort(),missed=k=>!!k&&(S.sport.miss[k]||[]).includes(name);
@@ -1177,24 +1233,29 @@ function maxSheet(k){const n=MAIN[k],m=S.sport.maxes[n];
   S.sport.maxes[n]={kg:Math.round(e1rm(kg,r)*2)/2,d:today()};save('sport');toast(`Max ${n.split(',')[0].toLowerCase()} : ${kgFr(S.sport.maxes[n].kg)} kg`);return true}})}
 const runRes=y=>{const r=S.sport.runs[y];return r?`${kmFr(r.km)} km en ${mmss(r.sec)} · ${mmss(r.sec/r.km)}/km`:''};
 const runLine=i=>sdays()[i].kind==='run'&&wk().includes(i)?`<div class="runlog"><span>${runRes(dayYmd(i))||'Temps et distance à noter'}</span><button class="lnk" data-act="runlog" data-i="${i}">${S.sport.runs[dayYmd(i)]?'Modifier':'Noter'}</button></div>`:'';
-const planEnd=()=>{const d=new Date(isoMs(S.sport.plan.start));d.setDate(d.getDate()+(PLAN_W-1)*7+5);return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
-function planSection(){const pw=planW(),D=sdays(),{p,src}=pace10();
+const pDate=(w,i,o)=>{const d=new Date(isoMs(S.sport.plan.start));d.setDate(d.getDate()+(w-1)*7+i);return d.toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})};
+function planSection(){const pw=planW(),D=sdays(),{p,src}=pace10(),di=dow();
  if(!planOn())return `<div class="group" style="margin-top:var(--section-gap-lg)"><button class="cell more" data-act="planstop">Revenir à mon ancien programme</button></div>`;
- return `<div class="hdr" role="heading" aria-level="2">Programme 10 km</div>
-  <div class="group"><div class="cell"><div class="main">Semaine ${pw} sur ${PLAN_W} · ${PHASE(pw)}${LIGHT.includes(pw)?' · allégée':''}<small>10 km en moins de 60 min · test final le ${esc(planEnd())}</small><div class="pline" aria-hidden="true" style="--lp:${(Math.min(pw,PLAN_W)-1)/(PLAN_W-1)}">${Array.from({length:PLAN_W},(_,k)=>`<i class="${k+1<pw?'on':''} ${k+1===pw?'cur':''} ${k===7||k===15?'x':''}"></i>`).join('')}</div><div class="plab" aria-hidden="true"><span>S1</span><span>Bilan S8</span><span>Test S16</span></div></div></div>
+ const nx=KEYS.find(([w,i])=>w>pw||(w===pw&&i>=di)),short={weekday:'short',day:'numeric',month:'short'};
+ return `<div class="hdr" role="heading" aria-level="2">Prépa MMA + 10 km</div>
+  <div class="group"><div class="cell"><div class="main">${pw<1?`Mise en route<small>Semaine 1 le ${esc(pDate(1,0))} · premier combat le ${esc(pDate(5,2))}</small>`:`Semaine ${pw} sur ${PLAN_W} · ${PHASE(pw)}${LIGHT.includes(pw)&&PH(pw)!=='fight'?' · allégée':''}<small>${nx?`Prochaine date clé : ${esc(nx[2])}, ${esc(pDate(nx[0],nx[1]))}`:'Dernière semaine du cycle'}</small>`}<div class="pline" aria-hidden="true" style="--lp:${Math.max(0,Math.min(pw,PLAN_W)-1)/(PLAN_W-1)}">${Array.from({length:PLAN_W},(_,k)=>`<i class="${k+1<pw?'on':''} ${k+1===pw?'cur':''} ${KEYS.some(([w])=>w===k+1)?'x':''}"></i>`).join('')}</div><div class="plab" aria-hidden="true"><span>S1</span><span>Combat</span><span>10 km</span><span>S16</span></div></div></div>
   ${D.map((x,k)=>x.title?`<button class="cell tap prow" data-act="opensess" data-i="${k}" aria-label="${DAYS_LONG[k]} : ${esc(x.title)}. Voir la séance"><span class="main">${DAYS_LONG[k]}</span><span class="trail on">${esc(x.title)}</span>${chev}</button>`:`<div class="cell prow"><span class="main">${DAYS_LONG[k]}</span><span class="trail">Repos</span></div>`).join('')}</div>
-  <p class="ftr">Allure 10 km actuelle : ${mmss(p)}/km${src?`, d'après ton test du ${esc(new Date(src+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}`:', estimation de départ'}. Bilan en semaine 8 avec 5 km chronométrés.</p>
+  <p class="ftr">Allure 10 km actuelle : ${mmss(p)}/km${src?`, d'après ton test du ${esc(new Date(src+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}`:', estimation de départ'}.</p>
+  <div class="hdr" role="heading" aria-level="2">Dates clés</div>
+  <div class="group">${KEYS.map(([w,i,t])=>{const past=w<pw||(w===pw&&i<di);return `<div class="cell prow"><span class="main">${esc(t)}</span><span class="trail ${past?'':'on'}">${past?'Passé · ':''}${esc(pDate(w,i,short))}</span></div>`}).join('')}</div>
+  <p class="ftr">Les semaines 4 et 15 allègent le volume en gardant l'intensité ; la semaine 6 sert à récupérer du combat.</p>
   <div class="hdr" role="heading" aria-level="2">Tes maxima</div>
   <div class="group">${MAIN.map((n,k)=>{const m=S.sport.maxes[n];return `<button class="cell tap prow" data-act="maxset" data-n="${k}" aria-label="${esc(n)} : ${m?kgFr(m.kg)+' kg':'à renseigner'}. Modifier"><span class="main">${esc(n)}</span><span class="trail ${m?'on':''}">${m?kgFr(m.kg)+' kg':'À renseigner'}</span>${chev}</button>`}).join('')}</div>
-  <p class="ftr">Ils fixent les charges cibles : environ 75 % du max en semaine 1, jusqu'à 84 % en fin de cycle. Un max monte tout seul quand une charge notée sans série ratée le dépasse. Les autres exercices se règlent au ressenti.</p>
+  <p class="ftr">Ils fixent les charges cibles : environ 77 % du max en construction, des triples lourds pendant les camps, 60 à 70 % autour des combats. Un max monte tout seul quand une charge notée sans série ratée le dépasse. Les autres exercices se règlent au ressenti.</p>
   <div class="group" style="margin-top:var(--sp-6)"><button class="cell danger" data-act="planstop">Arrêter le programme</button></div>`}
-const planOffer=()=>`<div class="group planoffer" data-blk data-tone="w"><div class="cell"><div class="main">Programme 10 km · 16 semaines<small>Renfo lundi, jeudi et dimanche, jujitsu le mercredi, course le mardi et le samedi. Objectif : 10 km en moins de 60 min.</small></div></div><div class="offeract"><button class="btn" data-act="planstart">Démarrer cette semaine</button>${!planned().length&&!sportAlt?'<button class="btn ghost" data-act="sportalt" aria-expanded="false">Autre programme…</button>':''}</div></div>`;
+const planPre=()=>weekStart()<isoMs(PLAN_FROM);
+const planOffer=()=>`<div class="group planoffer" data-blk data-tone="w"><div class="cell"><div class="main">Prépa MMA + 10 km · 16 semaines<small>Du 11 janvier au 2 mai : premier combat le 10 février, 10 km en moins de 60 min le 3 avril. Renfo lundi et jeudi, MMA le mercredi, course mardi et samedi, cardio combat le dimanche.</small></div></div><div class="offeract"><button class="btn" data-act="planstart">${planPre()?'Démarrer la mise en route':'Démarrer cette semaine'}</button>${!planned().length&&!sportAlt?'<button class="btn ghost" data-act="sportalt" aria-expanded="false">Autre programme…</button>':''}</div></div>`;
 // empty Sport offers one start; the other ways wait behind « Autre programme… »
 let sportAlt=false,showDaily=false;
 function vSport(){
  const D=sdays(),p=planned().length,w=wk(),i=dow(),td=D[i],pl=S.sport.plan;
  let lead;
- if(pl&&!planOn())lead=`<div class="group"><div class="empty"><b>Cycle 10 km terminé</b>Seize semaines bouclées. Relance un cycle quand tu veux : les allures repartent de ton dernier test.</div><button class="cell more" data-act="planstart">Recommencer un cycle cette semaine</button></div>`;
+ if(pl&&!planOn())lead=`<div class="group"><div class="empty"><b>Cycle terminé</b>Seize semaines et deux combats bouclés. Relance un cycle quand tu veux : les allures repartent de ton dernier test.</div><button class="cell more" data-act="planstart">Recommencer un cycle cette semaine</button></div>`;
  else if(!p&&!sportAlt)lead=pl?`<div class="group"><button class="cell more" data-act="sportalt" aria-expanded="false">Autre programme…</button></div>`:'';
  else if(!p)lead=`<div class="hdr" role="heading" aria-level="2">Autre programme</div><div class="group"><div class="empty" style="padding-bottom:var(--sp-3)">Pars d'un modèle, ou touche un jour plus bas pour créer ta séance.</div>
    <button class="cell tap" data-act="preset" data-p="fb"><div class="main">Full body<small>3 séances : lundi, mercredi, vendredi</small></div>${chev}</button>
@@ -1776,7 +1837,7 @@ document.addEventListener('click',ev=>{
  else if(act==='maxdel'){const n=MAIN[+a.dataset.n],prev=S.sport.maxes[n];delete S.sport.maxes[n];save('sport');if(sheet)sheet.settled=true;closeSheet(false);render();toast('Max effacé',()=>{S.sport.maxes[n]=prev;save('sport');render()})}
  else if(act==='runsave'){if(!runRead()){toast('Indique une durée et une distance');return}closeSheet(false)}
  else if(act==='rundel'){const y=dayYmd(+a.dataset.i),prev=S.sport.runs[y];delete S.sport.runs[y];save('sport');if(sheet)sheet.settled=true;closeSheet(false);render();toast('Relevé effacé',()=>{S.sport.runs[y]=prev;save('sport');render()})}
- else if(act==='planstart'){const prev=S.sport.plan;S.sport.plan={id:'10k',start:ymd(new Date(weekStart()))};save('sport');render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});toast(`Programme 10 km lancé · semaine 1 sur ${PLAN_W}`,()=>{S.sport.plan=prev;save('sport');render()})}
+ else if(act==='planstart'){const prev=S.sport.plan;const pre=planPre();S.sport.plan={id:'mma',start:pre?PLAN_FROM:ymd(new Date(weekStart()))};save('sport');render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'});toast(pre?'Mise en route lancée · semaine 1 le lundi 11 janvier':`Prépa lancée · semaine 1 sur ${PLAN_W}`,()=>{S.sport.plan=prev;save('sport');render()})}
  else if(act==='planstop'){const prev=S.sport.plan;S.sport.plan=null;save('sport');render();toast('Programme arrêté',()=>{S.sport.plan=prev;save('sport');render()})}
  else if(act==='lifeguide'){const p=LIFE.find(q=>q.factors.some(([id])=>pend(id)));if(p)pillarSheet(p.id,true)}
  else if(act==='lifenext')lifeNext(id,a.dataset.rev==='1');
